@@ -170,6 +170,12 @@
       border-color: var(--ink);
     }
 
+    /* Progress toward all 50 states */
+    .goal { margin-bottom: 16px; }
+    .goal-text { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+    .goal-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .goal-fill { height: 100%; width: 0; background: var(--visited); border-radius: 3px; }
+
     /* Map: atlas colors, drawn from shape files with no background pictures */
     #map {
       height: clamp(260px, 55vw, 480px);
@@ -202,17 +208,29 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 48px;
-      margin-top: 56px;
+      margin-top: 16px;
     }
     .lists ul { list-style: none; }
-    .lists li {
+    .lists li { border-bottom: 1px solid var(--border); }
+    .lists li button {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 16px;
+      width: 100%;
       padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font: inherit;
       font-size: 0.95rem;
+      color: var(--ink);
+      text-align: left;
+      transition: color 0.2s, padding 0.2s;
     }
+    .lists li button:hover { color: var(--visited); padding-left: 6px; }
+    .lists li button[aria-current="true"] { color: var(--visited); font-weight: 500; }
+    .list-hint { font-size: 0.85rem; color: var(--muted); margin-top: 48px; }
     .lists li:first-child { border-top: 1px solid var(--border); }
     .place-note {
       font-family: var(--mono);
@@ -266,7 +284,19 @@
       </div>
     </div>
 
+    <div class="goal">
+      <div class="goal-text">
+        <span class="stat-label">Road to all 50 states</span>
+        <span class="stat-label" id="goalText"></span>
+      </div>
+      <div class="goal-track" id="goalTrack" role="progressbar" aria-label="US states visited" aria-valuemin="0" aria-valuemax="50">
+        <div class="goal-fill" id="goalFill"></div>
+      </div>
+    </div>
+
     <div id="map"></div>
+
+    <p class="list-hint">Tap a name to find it on the map.</p>
 
     <div class="lists">
       <section>
@@ -303,24 +333,35 @@
       document.getElementById('stateLabel').textContent = 'US states + DC';
     }
 
-    function fillList(id, places) {
+    const percent = Math.round(states.length / 50 * 100);
+    document.getElementById('goalText').textContent = states.length + ' of 50 · ' + percent + '%';
+    document.getElementById('goalTrack').setAttribute('aria-valuenow', states.length);
+    document.getElementById('goalFill').style.width = percent + '%';
+
+    let focusPlace = null; // set once the map has loaded
+
+    function fillList(id, view, places) {
       const list = document.getElementById(id);
       [...places].sort((a, b) => a.name.localeCompare(b.name)).forEach(place => {
         const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => { if (focusPlace) focusPlace(view, place, button); });
         const name = document.createElement('span');
         name.textContent = place.name;
-        item.appendChild(name);
+        button.appendChild(name);
         if (place.note) {
           const note = document.createElement('span');
           note.className = 'place-note';
           note.textContent = place.note;
-          item.appendChild(note);
+          button.appendChild(note);
         }
+        item.appendChild(button);
         list.appendChild(item);
       });
     }
-    fillList('countryList', PLACES.countries);
-    fillList('stateList', PLACES.states);
+    fillList('countryList', 'world', PLACES.countries);
+    fillList('stateList', 'us', PLACES.states);
 
     // Map
     const VIEWS = {
@@ -396,19 +437,23 @@
         .map(f => isUS ? moveInset(f) : f);
 
       const group = L.featureGroup();
+      group.shapes = new Map(); // place -> its outline
+      group.pins = new Map();   // place -> its dot
       L.geoJSON(features, {
         style: f => ({ className: visited.has(f.properties.name) ? 'visited' : 'land', weight: 0.6 }),
         onEachFeature: (f, layer) => {
           const place = visited.get(f.properties.name);
           const label = place || { name: f.properties.name };
+          if (place) group.shapes.set(place, layer);
           layer.bindTooltip(tipText(label), { sticky: true, className: 'place-tip' });
         }
       }).addTo(group);
 
       places.filter(p => p.pin).forEach(place => {
-        L.circleMarker(place.pin, { radius: 5, weight: 1.5, className: 'pin' })
+        const dot = L.circleMarker(place.pin, { radius: 5, weight: 1.5, className: 'pin' })
           .bindTooltip(tipText(place), { className: 'place-tip' })
           .addTo(group);
+        group.pins.set(place, dot);
       });
 
       const found = new Set(features.map(f => f.properties.name));
@@ -416,6 +461,17 @@
         if (!found.has(key)) console.warn('Not found on the map, check the spelling in places.js: ' + place.name);
       });
       return group;
+    }
+
+    // Area and label spot for one place. Countries with far-off pieces use their largest piece.
+    function placeArea(shape) {
+      const rings = [];
+      const collect = list => list.length && list[0].lat !== undefined ? rings.push(L.latLngBounds(list)) : list.forEach(collect);
+      collect(shape.getLatLngs());
+      const size = b => (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+      const largest = rings.reduce((a, b) => size(b) > size(a) ? b : a);
+      const all = shape.getBounds();
+      return { bounds: all.getEast() - all.getWest() > 60 ? largest : all, label: largest.getCenter() };
     }
 
     async function startMap() {
@@ -437,7 +493,18 @@
       };
       let current = 'world';
 
+      let selected = null; // { shape, button, tip }
+
+      function clearSelection() {
+        if (!selected) return;
+        selected.tip.closeTooltip();
+        selected.button.removeAttribute('aria-current');
+        selected = null;
+      }
+
       function show(view) {
+        clearSelection();
+        map.stop();
         map.removeLayer(layers[current]);
         current = view;
         layers[view].addTo(map);
@@ -449,9 +516,38 @@
 
       document.querySelectorAll('.views button').forEach(button =>
         button.addEventListener('click', () => show(button.dataset.view)));
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      focusPlace = (view, place, button) => {
+        // The United States spans too far to zoom to, so open the states view instead
+        const wholeUS = view === 'world' && place.map === 'United States of America';
+        show(wholeUS ? 'us' : view);
+        map.getContainer().scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+        if (wholeUS) return;
+
+        const shape = layers[view].shapes.get(place);
+        const dot = layers[view].pins.get(place);
+        if (!shape && !dot) return;
+        const area = shape ? placeArea(shape) : { bounds: L.latLng(place.pin).toBounds(50000) };
+        const tip = dot || shape;
+        button.setAttribute('aria-current', 'true');
+        selected = { button, tip, area };
+
+        map.once('moveend', () => {
+          if (selected && selected.tip === tip) tip.openTooltip(dot ? dot.getLatLng() : area.label);
+        });
+        const options = { maxZoom: 7, padding: [50, 50] }; // leaves some surroundings in view
+        if (calm.matches) map.fitBounds(area.bounds, { ...options, animate: false });
+        else map.flyToBounds(area.bounds, { ...options, duration: 1.2 });
+      };
+
+      // Refit only when the width changes: phones fire resize just from scrolling
+      let width = window.innerWidth;
       window.addEventListener('resize', () => {
         map.invalidateSize();
-        map.fitBounds(VIEWS[current], { animate: false });
+        if (window.innerWidth === width) return;
+        width = window.innerWidth;
+        map.fitBounds(selected ? selected.area.bounds : VIEWS[current], { maxZoom: 7, animate: false });
       });
       show('world');
     }
