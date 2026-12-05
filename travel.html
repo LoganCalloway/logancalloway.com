@@ -653,10 +653,11 @@
         const us = PLACES.countries.find(place => place.map === 'United States of America');
         if (us) timers.push(setTimeout(() => setPending(worldLayer, us, false), 250));
 
+        // Times are in milliseconds. Raise these to slow the planes down.
         const legs = trips.map((trip, i) => ({
           ...trip,
-          delay: 600 + i * 450,
-          duration: 800 + Math.min(trip.distance / 6000, 900)
+          delay: 600 + i * 650,                                   // gap between takeoffs
+          duration: 1400 + Math.min(trip.distance / 4000, 1300)  // time in the air; longer trips take longer
         }));
         const countTime = Math.max(1600, ...legs.map(leg => leg.delay + leg.duration));
         let began = null;
