@@ -211,6 +211,9 @@
     #map path.pin.pending { opacity: 0; }
     #map path.flight { fill: none; stroke: var(--ink); stroke-opacity: 0.65; }
     #map path.home-dot { fill: var(--ink); fill-opacity: 1; stroke: var(--visited-line); }
+    #map path.road { fill: none; stroke: #fff4dc; animation: fade-in 0.6s both; } /* cream in both themes */
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #map path.road { animation: none; } }
     .plane { color: var(--ink); pointer-events: none; }
     .plane svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px var(--bg)); }
 
@@ -325,6 +328,8 @@
     @media (max-width: 768px) {
       body { padding: 48px 20px; }
       .lists { grid-template-columns: 1fr; gap: 40px; }
+      #map .leaflet-bottom.leaflet-left { margin-bottom: 14px; } /* keeps zoom buttons above the credits */
+      .stamp { width: 70px; top: 8px; right: 8px; } /* small enough not to hide the place */
     }
   </style>
 </head>
@@ -397,6 +402,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha256-Jc0CrkhsxQY+AhWk5M+xXeg3AMh6xIusTVfcaq8+u4k=" crossorigin=""></script>
   <script src="places.js"></script>
+  <script src="iceland-outline.js"></script>
+  <script src="iceland-route.js"></script>
   <script>
     document.getElementById('themeToggle').addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -518,6 +525,8 @@
       const features = topojson.feature(topology, topology.objects[objectName]).features
         .filter(f => f.properties.name !== 'Antarctica')
         .filter(f => !isUS || visited.has(f.properties.name) || !TERRITORIES.includes(f.properties.name))
+        // Iceland gets a finer coastline, so the roads drawn on it stay on land
+        .map(f => f.properties.name === 'Iceland' && typeof ICELAND_OUTLINE !== 'undefined' ? ICELAND_OUTLINE : f)
         .map(f => fixShape(f, isUS))
         .map(f => isUS ? moveInset(f) : f);
 
@@ -584,8 +593,8 @@
       return { bounds: all.getEast() - all.getWest() > 60 ? largest : all, label: largest.getCenter() };
     }
 
-    // On a computer, over the map: two-finger swipe moves the map and pinch zooms it.
-    // Anywhere else the page scrolls as usual. (Phones are already handled by Leaflet.)
+    // On a computer, over the map: the mouse wheel (or two-finger swipe) and pinch zoom in and out.
+    // Anywhere else the page scrolls as usual. Drag to move the map. (Phones are handled by Leaflet.)
     function trackpadControlsMap(map) {
       const box = map.getContainer();
 
@@ -593,25 +602,26 @@
       let lastScroll = 0;
       let startedOnMap = false;
       window.addEventListener('wheel', e => {
-        if (e.timeStamp - lastScroll > 200) {
+        if (e.timeStamp - lastScroll > 400) {
           startedOnMap = box.contains(e.target);
-          if (startedOnMap) map.stop(); // end any zoom animation before moving
+          if (startedOnMap) map.stop(); // end any zoom animation before zooming
         }
         lastScroll = e.timeStamp;
       }, { capture: true, passive: true });
 
+      // Runs before Leaflet's own wheel zoom, which handles an ordinary scroll that began on the map
       box.addEventListener('wheel', e => {
-        const unit = e.deltaMode === 1 ? 16 : 1;
         // Chrome, Edge and Firefox report a pinch as Ctrl + scroll. ⌘ + scroll works too.
         if (e.ctrlKey || e.metaKey) {
           e.preventDefault();
+          e.stopImmediatePropagation();
+          const unit = e.deltaMode === 1 ? 16 : 1;
           const step = Math.max(-0.5, Math.min(0.5, -e.deltaY * unit * 0.01));
           map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + step, { animate: false });
-        } else if (startedOnMap) {
-          e.preventDefault();
-          map.panBy([e.deltaX * unit, e.deltaY * unit], { animate: false });
+        } else if (!startedOnMap) {
+          e.stopImmediatePropagation(); // hide it from Leaflet so the page scrolls
         }
-      }, { passive: false });
+      }, { capture: true, passive: false });
 
       // Safari reports a pinch as "gesture" events
       let startZoom = 0;
@@ -835,11 +845,11 @@
     }
 
     async function startMap() {
-      // zoomSnap 0 lets pinching zoom smoothly. Scrolling is handled in trackpadControlsMap.
-      const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, doubleClickZoom: false, zoomControl: false });
+      // zoomSnap 0 lets pinching zoom smoothly. See trackpadControlsMap for scrolling.
+      const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, doubleClickZoom: false, zoomControl: false });
       trackpadControlsMap(map);
       L.control.zoom({ position: 'bottomleft' }).addTo(map); // top left would cover Alaska
-      map.attributionControl.addAttribution('Map data: Natural Earth, US Census Bureau');
+      map.attributionControl.addAttribution('Natural Earth, US Census');
       map.fitBounds(VIEWS.world);
 
       const [world, us] = await Promise.all(Object.values(MAP_DATA).map(url =>
@@ -879,6 +889,19 @@
         else map.flyToBounds(bounds, { ...options, duration: 1.2 });
       }
 
+      // The roads driven in Iceland, shown once the map is zoomed in on them
+      const road = typeof ICELAND_ROUTE === 'undefined' ? null : L.polyline(ICELAND_ROUTE, {
+        className: 'road', weight: 2, interactive: false,
+        attribution: 'Roads © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      });
+
+      function showRoad() {
+        if (!road) return;
+        const wanted = current === 'world' && map.getZoom() >= 4 && map.getBounds().intersects(road.getBounds());
+        if (wanted && !map.hasLayer(road)) road.addTo(map);
+        if (!wanted && map.hasLayer(road)) road.remove();
+      }
+
       const animations = makeAnimations(map, layers.world, layers.us);
       let statesShown = false;
       let waiting = null; // watches for the map to come on screen before the first tour
@@ -908,6 +931,7 @@
           animations.drawFinished();
         }
         pinsOnTop();
+        showRoad();
         if (view === 'us' && !statesShown && !calm.matches) {
           statesShown = true;
           animations.lightStates();
@@ -983,6 +1007,7 @@
         map.fitBounds(selected ? selected.area.bounds : VIEWS[current], { maxZoom: 7, animate: false });
       });
       show('world');
+      map.on('moveend zoomend', showRoad);
 
       // Play the tour once, as soon as enough of the map is on screen
       if (!calm.matches) {
