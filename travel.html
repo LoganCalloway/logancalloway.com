@@ -188,6 +188,8 @@
     #map path.visited { fill: var(--visited); fill-opacity: 0.9; stroke: var(--visited-line); }
     #map path.visited:hover { fill-opacity: 1; }
     #map path.pin { fill: var(--visited); fill-opacity: 1; stroke: var(--visited-line); }
+    /* No browser box around a clicked shape (shapes aren't reachable with Tab) */
+    #map path.leaflet-interactive:focus { outline: none; }
     #map .leaflet-bar { border: 1px solid var(--border); box-shadow: none; }
     #map .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--border); }
     #map .leaflet-control-attribution { background: var(--bg); color: var(--muted); font-size: 0.62rem; }
