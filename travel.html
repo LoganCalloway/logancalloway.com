@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travel — Logan Calloway</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --ink: #111110;
+      --muted: #888580;
+      --accent: #2563eb;
+      --border: #e2e0da;
+      --water: #b8d3dc;
+      --land: #ecdfbf;
+      --land-line: #a8946a;
+      --visited: #bf5b34;
+      --visited-line: #fff4dc;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #131211;
+      --ink: #f0eee8;
+      --muted: #9c988f;
+      --accent: #529bff;
+      --border: #2b2a26;
+      --water: #14262e;
+      --land: #4a4331;
+      --land-line: #7d7052;
+      --visited: #d9744a;
+      --visited-line: #14262e;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f6f3' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.18'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 80px 28px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :root[data-theme="dark"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paperDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23131211' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperDark)' opacity='0.12'/%3E%3C/svg%3E");
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .home-link {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+    .theme-toggle:hover { color: var(--ink); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    .page-intro {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 480px;
+    }
+
+    .map-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .stats { display: flex; gap: 32px; }
+    .stat-number { display: block; font-size: 1.8rem; line-height: 1.2; }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .views { display: flex; gap: 8px; }
+    .views button {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .views button:hover { color: var(--ink); }
+    .views button[aria-pressed="true"] {
+      color: var(--bg);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* Map: atlas colors, drawn from shape files with no background pictures */
+    #map {
+      height: clamp(260px, 55vw, 480px);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--sans);
+    }
+    #map.leaflet-container { background: var(--water); }
+    #map path.land { fill: var(--land); fill-opacity: 1; stroke: var(--land-line); }
+    #map path.visited { fill: var(--visited); fill-opacity: 0.9; stroke: var(--visited-line); }
+    #map path.visited:hover { fill-opacity: 1; }
+    #map path.pin { fill: var(--visited); fill-opacity: 1; stroke: var(--visited-line); }
+    #map .leaflet-bar { border: 1px solid var(--border); box-shadow: none; }
+    #map .leaflet-bar a { background: var(--bg); color: var(--ink); border-color: var(--border); }
+    #map .leaflet-control-attribution { background: var(--bg); color: var(--muted); font-size: 0.62rem; }
+    #map .leaflet-control-attribution a { color: var(--muted); }
+    .leaflet-tooltip.place-tip {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      box-shadow: none;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+    .leaflet-tooltip.place-tip::before { display: none; }
+    .map-error { padding: 24px; font-size: 0.9rem; color: var(--muted); }
+
+    .lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 56px;
+    }
+    .lists ul { list-style: none; }
+    .lists li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    .lists li:first-child { border-top: 1px solid var(--border); }
+    .place-note {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    footer {
+      margin-top: 80px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-copy { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+    @media (max-width: 768px) {
+      body { padding: 48px 20px; }
+      .lists { grid-template-columns: 1fr; gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="page-header">
+      <a class="home-link" href="/">lc</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="eyebrow">Travel</p>
+    <h1>Places I've been</h1>
+    <p class="page-intro">Countries and states where I've stopped and looked around. Drive-throughs don't count.</p>
+
+    <div class="map-bar">
+      <div class="stats">
+        <div><span class="stat-number" id="countryCount"></span><span class="stat-label">Countries</span></div>
+        <div><span class="stat-number" id="stateCount"></span><span class="stat-label" id="stateLabel">US states</span></div>
+      </div>
+      <div class="views">
+        <button type="button" data-view="world" aria-pressed="true">World</button>
+        <button type="button" data-view="us" aria-pressed="false">United States</button>
+      </div>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="lists">
+      <section>
+        <p class="eyebrow">Countries</p>
+        <ul id="countryList"></ul>
+      </section>
+      <section>
+        <p class="eyebrow">States &amp; DC</p>
+        <ul id="stateList"></ul>
+      </section>
+    </div>
+
+    <footer>
+      <span class="footer-copy">© 2026 Logan Calloway</span>
+    </footer>
+
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha256-Jc0CrkhsxQY+AhWk5M+xXeg3AMh6xIusTVfcaq8+u4k=" crossorigin=""></script>
+  <script src="places.js"></script>
+  <script>
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Counts and lists (these work even if the map fails to load)
+    const states = PLACES.states.filter(p => !p.district);
+    document.getElementById('countryCount').textContent = PLACES.countries.length;
+    document.getElementById('stateCount').textContent = states.length;
+    if (states.length < PLACES.states.length) {
+      document.getElementById('stateLabel').textContent = 'US states + DC';
+    }
+
+    function fillList(id, places) {
+      const list = document.getElementById(id);
+      [...places].sort((a, b) => a.name.localeCompare(b.name)).forEach(place => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = place.name;
+        item.appendChild(name);
+        if (place.note) {
+          const note = document.createElement('span');
+          note.className = 'place-note';
+          note.textContent = place.note;
+          item.appendChild(note);
+        }
+        list.appendChild(item);
+      });
+    }
+    fillList('countryList', PLACES.countries);
+    fillList('stateList', PLACES.states);
+
+    // Map
+    const VIEWS = {
+      world: [[-55, -165], [75, 175]],
+      us:    [[17, -130], [50, -66]]
+    };
+    const MAP_DATA = {
+      world: 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json',
+      us:    'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json'
+    };
+
+    // Shapes that cross the 180° line would otherwise draw stripes across the map
+    function fixRing(ring, keepWest) {
+      let previous = null;
+      const points = ring.map(([x, y]) => {
+        if (previous !== null) {
+          while (x - previous > 180) x -= 360;
+          while (x - previous < -180) x += 360;
+        }
+        previous = x;
+        return [x, y];
+      });
+      const middle = points.reduce((sum, p) => sum + p[0], 0) / points.length;
+      let shift = middle > 180 ? -360 : middle < -180 ? 360 : 0;
+      if (keepWest && middle > 0) shift = -360; // far Aleutian Islands stay beside Alaska
+      return points.map(([x, y]) => [x + shift, y]);
+    }
+
+    function fixShape(feature, keepWest) {
+      const g = feature.geometry;
+      const polygon = rings => rings.map(r => fixRing(r, keepWest));
+      if (g && g.type === 'Polygon') g.coordinates = polygon(g.coordinates);
+      if (g && g.type === 'MultiPolygon') g.coordinates = g.coordinates.map(polygon);
+      return feature;
+    }
+
+    // Shrink Alaska and move it and Hawaii below the other states, like a classroom map
+    const INSETS = {
+      Alaska: { from: [63, -153], to: [24, -117], scale: 0.34 },
+      Hawaii: { from: [20.5, -157.5], to: [22, -103], scale: 1 }
+    };
+    const TERRITORIES = ['American Samoa', 'Guam', 'Commonwealth of the Northern Mariana Islands', 'Puerto Rico', 'United States Virgin Islands'];
+
+    function moveInset(feature) {
+      const inset = INSETS[feature.properties.name];
+      if (!inset) return feature;
+      const flat = L.CRS.EPSG3857;
+      const from = flat.project(L.latLng(inset.from));
+      const to = flat.project(L.latLng(inset.to));
+      const walk = c => {
+        if (typeof c[0] !== 'number') return c.map(walk);
+        const point = flat.project(L.latLng(c[1], c[0]));
+        const moved = flat.unproject(point.subtract(from).multiplyBy(inset.scale).add(to));
+        return [moved.lng, moved.lat];
+      };
+      feature.geometry.coordinates = walk(feature.geometry.coordinates);
+      return feature;
+    }
+
+    function tipText(place) {
+      const text = document.createElement('span');
+      text.textContent = place.note ? place.name + ' · ' + place.note : place.name;
+      return text;
+    }
+
+    function buildLayer(topology, objectName, places) {
+      const isUS = objectName === 'states';
+      const visited = new Map(places.map(p => [p.map || p.name, p]));
+      const features = topojson.feature(topology, topology.objects[objectName]).features
+        .filter(f => f.properties.name !== 'Antarctica')
+        .filter(f => !isUS || visited.has(f.properties.name) || !TERRITORIES.includes(f.properties.name))
+        .map(f => fixShape(f, isUS))
+        .map(f => isUS ? moveInset(f) : f);
+
+      const group = L.featureGroup();
+      L.geoJSON(features, {
+        style: f => ({ className: visited.has(f.properties.name) ? 'visited' : 'land', weight: 0.6 }),
+        onEachFeature: (f, layer) => {
+          const place = visited.get(f.properties.name);
+          const label = place || { name: f.properties.name };
+          layer.bindTooltip(tipText(label), { sticky: true, className: 'place-tip' });
+        }
+      }).addTo(group);
+
+      places.filter(p => p.pin).forEach(place => {
+        L.circleMarker(place.pin, { radius: 5, weight: 1.5, className: 'pin' })
+          .bindTooltip(tipText(place), { className: 'place-tip' })
+          .addTo(group);
+      });
+
+      const found = new Set(features.map(f => f.properties.name));
+      visited.forEach((place, key) => {
+        if (!found.has(key)) console.warn('Not found on the map, check the spelling in places.js: ' + place.name);
+      });
+      return group;
+    }
+
+    async function startMap() {
+      const map = L.map('map', { zoomSnap: 0.1, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, zoomControl: false });
+      L.control.zoom({ position: 'bottomleft' }).addTo(map); // top left would cover Alaska
+      map.attributionControl.addAttribution('Map data: Natural Earth, US Census Bureau');
+      map.fitBounds(VIEWS.world);
+
+      const [world, us] = await Promise.all(Object.values(MAP_DATA).map(url =>
+        fetch(url).then(response => {
+          if (!response.ok) throw new Error('Map data request failed: ' + response.status);
+          return response.json();
+        })
+      ));
+
+      const layers = {
+        world: buildLayer(world, 'countries', PLACES.countries),
+        us:    buildLayer(us, 'states', PLACES.states)
+      };
+      let current = 'world';
+
+      function show(view) {
+        map.removeLayer(layers[current]);
+        current = view;
+        layers[view].addTo(map);
+        layers[view].eachLayer(l => { if (l instanceof L.CircleMarker) l.bringToFront(); });
+        map.fitBounds(VIEWS[view], { animate: false });
+        document.querySelectorAll('.views button').forEach(b =>
+          b.setAttribute('aria-pressed', b.dataset.view === view));
+      }
+
+      document.querySelectorAll('.views button').forEach(button =>
+        button.addEventListener('click', () => show(button.dataset.view)));
+      window.addEventListener('resize', () => {
+        map.invalidateSize();
+        map.fitBounds(VIEWS[current], { animate: false });
+      });
+      show('world');
+    }
+
+    startMap().catch(error => {
+      console.error(error);
+      const box = document.getElementById('map');
+      box.innerHTML = '<p class="map-error">The map could not load. The list below is still up to date.</p>';
+    });
+  </script>
+
+</body>
+</html>

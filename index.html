@@ -497,6 +497,7 @@
           <li><a href="#education">education</a></li>
           <li><a href="#experience">experience</a></li>
           <li><a href="#contact">contact</a></li>
+          <li><a href="/travel">travel</a></li>
         </ul>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -527,6 +528,7 @@
         <li><a href="#education">education</a></li>
         <li><a href="#experience">experience</a></li>
         <li><a href="#contact">contact</a></li>
+        <li><a href="/travel">travel</a></li>
       </ul>
     </div>
   </nav>
@@ -777,11 +779,12 @@
     });
     mobileMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', (e) => {
-        e.preventDefault();
         const targetId = link.getAttribute('href');
         mobileMenu.classList.remove('open');
         navToggle.classList.remove('open');
         navToggle.setAttribute('aria-expanded', 'false');
+        if (!targetId.startsWith('#')) return; // links to other pages open normally
+        e.preventDefault();
         setTimeout(() => {
           const target = document.querySelector(targetId);
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
