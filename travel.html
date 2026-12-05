@@ -176,6 +176,35 @@
     .goal-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
     .goal-fill { height: 100%; width: 0; background: var(--visited); border-radius: 3px; }
 
+    /* Home: a little house with a soft pulsing ring */
+    .home-marker { color: var(--ink); }
+    .home-marker span {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+    }
+    .home-marker span::after {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      animation: pulse 2.4s ease-out infinite;
+      pointer-events: none;
+    }
+    .home-marker svg { width: 12px; height: 12px; }
+    @keyframes pulse {
+      from { transform: scale(1); opacity: 0.8; }
+      to   { transform: scale(2.4); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .home-marker span::after { animation: none; opacity: 0; } }
+
     /* Animations: places light up, flight lines and a small plane */
     #map path.visited, #map path.pin { transition: fill 0.6s, stroke 0.6s, opacity 0.4s; }
     #map path.visited.pending { fill: var(--land); stroke: var(--land-line); }
@@ -520,6 +549,23 @@
         group.pins.set(place, dot);
       });
 
+      if (isUS) {
+        const house = L.marker(HOME, {
+          icon: L.divIcon({ className: 'home-marker', html: HOUSE, iconSize: [22, 22] }),
+          title: '',
+          alt: 'Home: ' + PLACES.home.name,
+          keyboard: false
+        })
+          .bindTooltip(tipText({ name: 'Home · ' + PLACES.home.name }), { className: 'place-tip', direction: 'top', offset: [0, -10] })
+          .addTo(group);
+        // Clicking the house zooms to the state it's in
+        const homeState = places.find(place => place.name === 'North Carolina');
+        house.on('click', e => {
+          L.DomEvent.stopPropagation(e);
+          if (homeState) onPick(homeState, group.shapes.get(homeState));
+        });
+      }
+
       const found = new Set(features.map(f => f.properties.name));
       visited.forEach((place, key) => {
         if (!found.has(key)) console.warn('Not found on the map, check the spelling in places.js: ' + place.name);
@@ -581,7 +627,8 @@
     }
 
     // Flight lines and the load-in animation
-    const HOME = [35.5, -79.4]; // North Carolina
+    const HOME = PLACES.home.at;
+    const HOUSE = '<span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></span>';
     const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.8 0 1.4.9 1.4 2v5.2l8.1 4.9v2.1l-8.1-2.5v4.8l2.3 1.7V22L12 21l-3.7 1v-1.8l2.3-1.7v-4.8l-8.1 2.5v-2.1l8.1-4.9V4c0-1.1.6-2 1.4-2z"/></svg>';
     const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
@@ -613,7 +660,8 @@
     }
 
     const flightLine = path => L.polyline(path, { className: 'flight', weight: 1.4, dashArray: '4 5', interactive: false });
-    const homeDot = () => L.circleMarker(HOME, { radius: 3.5, weight: 1.5, className: 'home-dot', interactive: false });
+    const flightDot = spot => L.circleMarker(spot, { radius: 3.5, weight: 1.5, className: 'home-dot', interactive: false });
+    const homeDot = () => flightDot(HOME);
 
     // Add or remove the "not lit up yet" look on a visited place
     function setPending(layer, place, pending) {
@@ -631,7 +679,8 @@
         .filter(place => place.map !== 'United States of America')
         .map(place => {
           const shape = worldLayer.shapes.get(place);
-          const to = place.pin ? L.latLng(place.pin) : shape && placeArea(shape).label;
+          const spot = place.flyTo || place.pin;
+          const to = spot ? L.latLng(spot) : shape && placeArea(shape).label;
           return to && { place, to, distance: home.distanceTo(to) };
         })
         .filter(Boolean)
@@ -655,7 +704,10 @@
 
       function drawFinished() {
         flights.clearLayers();
-        trips.forEach(trip => flightLine(trip.points).addTo(flights));
+        trips.forEach(trip => {
+          flightLine(trip.points).addTo(flights);
+          if (trip.place.flyTo) flightDot(trip.to).addTo(flights);
+        });
         homeDot().addTo(flights);
       }
 
@@ -707,6 +759,7 @@
             if (share === 1) {
               leg.landed = true;
               flights.removeLayer(leg.plane);
+              if (leg.place.flyTo) flightDot(leg.to).addTo(flights);
               setPending(worldLayer, leg.place, false);
             } else busy = true;
           });
