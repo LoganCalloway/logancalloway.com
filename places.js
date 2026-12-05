@@ -5,7 +5,7 @@
 //   note  optional extra text, such as a year or city:  { name: "Texas", note: "Austin, 2025" }
 //   pin   optional [latitude, longitude] dot for places too small to see on the map
 //   map   only needed if the map data uses a different name
-//   flyTo optional [latitude, longitude] where the plane lands, such as the city you flew into
+//   flyTo optional [latitude, longitude] where the plane lands, such as the airport you flew into
 
 const PLACES = {
   // The house on the US map, and where the flight lines start
@@ -13,7 +13,7 @@ const PLACES = {
 
   countries: [
     { name: "United States", map: "United States of America" },
-    { name: "Iceland", flyTo: [64.15, -21.94] },   // Reykjavík
+    { name: "Iceland", flyTo: [63.985, -22.605] },   // Keflavík Airport (KEF)
     { name: "Costa Rica" },
     { name: "Bahamas", pin: [24.70, -77.80] },
     { name: "Aruba", pin: [12.52, -69.97] },
