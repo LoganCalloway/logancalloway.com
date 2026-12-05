@@ -600,28 +600,54 @@
 
       // A scroll that began outside the map keeps scrolling the page, even as the map passes under the pointer
       let lastScroll = 0;
+      let pause = 0; // time since the scroll before this one
       let startedOnMap = false;
       window.addEventListener('wheel', e => {
-        if (e.timeStamp - lastScroll > 400) {
+        pause = e.timeStamp - lastScroll;
+        if (pause > 400) {
           startedOnMap = box.contains(e.target);
           if (startedOnMap) map.stop(); // end any zoom animation before zooming
         }
         lastScroll = e.timeStamp;
       }, { capture: true, passive: true });
 
-      // Runs before Leaflet's own wheel zoom, which handles an ordinary scroll that began on the map
+      // Glide to the zoom level the wheel asked for. Further clicks of the wheel add to it.
+      let goal = 0;
+      let frame = 0;
+      let around;
+      function stopZooming() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      function zoomStep() {
+        let next = map.getZoom() + (goal - map.getZoom()) * 0.3;
+        const arrived = Math.abs(goal - next) < 0.02;
+        if (arrived) next = goal;
+        map.setZoomAround(around, next, { animate: false });
+        frame = arrived ? 0 : requestAnimationFrame(zoomStep);
+      }
+      window.addEventListener('pointerdown', stopZooming, { capture: true });
+
       box.addEventListener('wheel', e => {
-        // Chrome, Edge and Firefox report a pinch as Ctrl + scroll. ⌘ + scroll works too.
-        if (e.ctrlKey || e.metaKey) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          const unit = e.deltaMode === 1 ? 16 : 1;
-          const step = Math.max(-0.5, Math.min(0.5, -e.deltaY * unit * 0.01));
-          map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + step, { animate: false });
-        } else if (!startedOnMap) {
-          e.stopImmediatePropagation(); // hide it from Leaflet so the page scrolls
+        const pinch = e.ctrlKey || e.metaKey; // Chrome, Edge and Firefox report a pinch as Ctrl + scroll
+        if (!pinch && !startedOnMap) return;  // let the page scroll
+        e.preventDefault();
+        const scrolled = -e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+        around = map.mouseEventToContainerPoint(e);
+        if (pinch) {
+          stopZooming();
+          map.setZoomAround(around, map.getZoom() + Math.max(-0.5, Math.min(0.5, scrolled * 0.01)), { animate: false });
+          return;
         }
-      }, { capture: true, passive: false });
+        if (!scrolled) return;
+        // Some mice report only a few pixels per click, so a click after a pause always zooms at least
+        // WHEEL_CLICK levels. Raise it to zoom faster.
+        const WHEEL_CLICK = 0.45;
+        const size = Math.min(0.75, Math.max(Math.abs(scrolled) * 0.006, pause > 40 ? WHEEL_CLICK : 0));
+        const from = frame ? goal : map.getZoom();
+        goal = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), from + Math.sign(scrolled) * size));
+        if (!frame) frame = requestAnimationFrame(zoomStep);
+      }, { passive: false });
 
       // Safari reports a pinch as "gesture" events
       let startZoom = 0;
@@ -845,8 +871,8 @@
     }
 
     async function startMap() {
-      // zoomSnap 0 lets pinching zoom smoothly. See trackpadControlsMap for scrolling.
-      const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, doubleClickZoom: false, zoomControl: false });
+      // zoomSnap 0 lets pinching zoom smoothly. Scrolling is handled in trackpadControlsMap.
+      const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, doubleClickZoom: false, zoomControl: false });
       trackpadControlsMap(map);
       L.control.zoom({ position: 'bottomleft' }).addTo(map); // top left would cover Alaska
       map.attributionControl.addAttribution('Natural Earth, US Census');
