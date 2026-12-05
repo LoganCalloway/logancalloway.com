@@ -486,18 +486,33 @@
       return { bounds: all.getEast() - all.getWest() > 60 ? largest : all, label: largest.getCenter() };
     }
 
-    // On a computer, pinching a trackpad would zoom the whole page. Zoom the map instead.
-    // (Phones are already handled by Leaflet.)
-    function pinchZoomsMap(map) {
+    // On a computer, over the map: two-finger swipe moves the map and pinch zooms it.
+    // Anywhere else the page scrolls as usual. (Phones are already handled by Leaflet.)
+    function trackpadControlsMap(map) {
       const box = map.getContainer();
 
-      // Chrome, Edge and Firefox report a pinch as Ctrl + scroll. ⌘ + scroll works too.
+      // A scroll that began outside the map keeps scrolling the page, even as the map passes under the pointer
+      let lastScroll = 0;
+      let startedOnMap = false;
+      window.addEventListener('wheel', e => {
+        if (e.timeStamp - lastScroll > 200) {
+          startedOnMap = box.contains(e.target);
+          if (startedOnMap) map.stop(); // end any zoom animation before moving
+        }
+        lastScroll = e.timeStamp;
+      }, { capture: true, passive: true });
+
       box.addEventListener('wheel', e => {
-        if (!e.ctrlKey && !e.metaKey) return;
-        e.preventDefault();
-        const pixels = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-        const step = Math.max(-0.5, Math.min(0.5, -pixels * 0.01));
-        map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + step, { animate: false });
+        const unit = e.deltaMode === 1 ? 16 : 1;
+        // Chrome, Edge and Firefox report a pinch as Ctrl + scroll. ⌘ + scroll works too.
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const step = Math.max(-0.5, Math.min(0.5, -e.deltaY * unit * 0.01));
+          map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + step, { animate: false });
+        } else if (startedOnMap) {
+          e.preventDefault();
+          map.panBy([e.deltaX * unit, e.deltaY * unit], { animate: false });
+        }
       }, { passive: false });
 
       // Safari reports a pinch as "gesture" events
@@ -514,9 +529,9 @@
     }
 
     async function startMap() {
-      // zoomSnap 0 lets pinching zoom smoothly. Plain scrolling still scrolls the page.
+      // zoomSnap 0 lets pinching zoom smoothly. Scrolling is handled in trackpadControlsMap.
       const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, doubleClickZoom: false, zoomControl: false });
-      pinchZoomsMap(map);
+      trackpadControlsMap(map);
       L.control.zoom({ position: 'bottomleft' }).addTo(map); // top left would cover Alaska
       map.attributionControl.addAttribution('Map data: Natural Earth, US Census Bureau');
       map.fitBounds(VIEWS.world);
