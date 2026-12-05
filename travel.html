@@ -298,7 +298,7 @@
 
     <div id="map"></div>
 
-    <p class="list-hint">Tap a name to find it on the map.</p>
+    <p class="list-hint">Tap a place on the map or a name below to zoom in. Tap it again to zoom out.</p>
 
     <div class="lists">
       <section>
@@ -341,6 +341,7 @@
     document.getElementById('goalFill').style.width = percent + '%';
 
     let focusPlace = null; // set once the map has loaded
+    const listButtons = new Map(); // place -> its button in the list
 
     function fillList(id, view, places) {
       const list = document.getElementById(id);
@@ -348,7 +349,7 @@
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
-        button.addEventListener('click', () => { if (focusPlace) focusPlace(view, place, button); });
+        button.addEventListener('click', () => { if (focusPlace) focusPlace(view, place); });
         const name = document.createElement('span');
         name.textContent = place.name;
         button.appendChild(name);
@@ -358,6 +359,7 @@
           note.textContent = place.note;
           button.appendChild(note);
         }
+        listButtons.set(place, button);
         item.appendChild(button);
         list.appendChild(item);
       });
@@ -429,7 +431,7 @@
       return text;
     }
 
-    function buildLayer(topology, objectName, places) {
+    function buildLayer(topology, objectName, places, onPick) {
       const isUS = objectName === 'states';
       const visited = new Map(places.map(p => [p.map || p.name, p]));
       const features = topojson.feature(topology, topology.objects[objectName]).features
@@ -448,6 +450,10 @@
           const label = place || { name: f.properties.name };
           if (place) group.shapes.set(place, layer);
           layer.bindTooltip(tipText(label), { sticky: true, className: 'place-tip' });
+          layer.on('click', e => {
+            L.DomEvent.stopPropagation(e); // so the map doesn't also treat it as a click on water
+            onPick(place || layer, layer, group.pins.get(place));
+          });
         }
       }).addTo(group);
 
@@ -455,6 +461,10 @@
         const dot = L.circleMarker(place.pin, { radius: 5, weight: 1.5, className: 'pin' })
           .bindTooltip(tipText(place), { className: 'place-tip' })
           .addTo(group);
+        dot.on('click', e => {
+          L.DomEvent.stopPropagation(e);
+          onPick(place, group.shapes.get(place), dot);
+        });
         group.pins.set(place, dot);
       });
 
@@ -476,8 +486,37 @@
       return { bounds: all.getEast() - all.getWest() > 60 ? largest : all, label: largest.getCenter() };
     }
 
+    // On a computer, pinching a trackpad would zoom the whole page. Zoom the map instead.
+    // (Phones are already handled by Leaflet.)
+    function pinchZoomsMap(map) {
+      const box = map.getContainer();
+
+      // Chrome, Edge and Firefox report a pinch as Ctrl + scroll. ⌘ + scroll works too.
+      box.addEventListener('wheel', e => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        e.preventDefault();
+        const pixels = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        const step = Math.max(-0.5, Math.min(0.5, -pixels * 0.01));
+        map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + step, { animate: false });
+      }, { passive: false });
+
+      // Safari reports a pinch as "gesture" events
+      let startZoom = 0;
+      box.addEventListener('gesturestart', e => {
+        e.preventDefault();
+        startZoom = map.getZoom();
+      });
+      box.addEventListener('gesturechange', e => {
+        e.preventDefault();
+        if (navigator.maxTouchPoints > 0) return; // touch screens: Leaflet does the zooming
+        map.setZoomAround(map.mouseEventToContainerPoint(e), startZoom + Math.log2(e.scale), { animate: false });
+      });
+    }
+
     async function startMap() {
-      const map = L.map('map', { zoomSnap: 0.1, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, zoomControl: false });
+      // zoomSnap 0 lets pinching zoom smoothly. Plain scrolling still scrolls the page.
+      const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, doubleClickZoom: false, zoomControl: false });
+      pinchZoomsMap(map);
       L.control.zoom({ position: 'bottomleft' }).addTo(map); // top left would cover Alaska
       map.attributionControl.addAttribution('Map data: Natural Earth, US Census Bureau');
       map.fitBounds(VIEWS.world);
@@ -490,18 +529,25 @@
       ));
 
       const layers = {
-        world: buildLayer(world, 'countries', PLACES.countries),
-        us:    buildLayer(us, 'states', PLACES.states)
+        world: buildLayer(world, 'countries', PLACES.countries, pick),
+        us:    buildLayer(us, 'states', PLACES.states, pick)
       };
       let current = 'world';
 
-      let selected = null; // { shape, button, tip }
+      let selected = null; // the place currently zoomed in on: { key, tip, area }
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       function clearSelection() {
         if (!selected) return;
         selected.tip.closeTooltip();
-        selected.button.removeAttribute('aria-current');
+        const button = listButtons.get(selected.key);
+        if (button) button.removeAttribute('aria-current');
         selected = null;
+      }
+
+      function glide(bounds, options) {
+        if (calm.matches) map.fitBounds(bounds, { ...options, animate: false });
+        else map.flyToBounds(bounds, { ...options, duration: 1.2 });
       }
 
       function show(view) {
@@ -516,31 +562,49 @@
           b.setAttribute('aria-pressed', b.dataset.view === view));
       }
 
-      document.querySelectorAll('.views button').forEach(button =>
-        button.addEventListener('click', () => show(button.dataset.view)));
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      focusPlace = (view, place, button) => {
-        // The United States spans too far to zoom to, so open the states view instead
-        const wholeUS = view === 'world' && place.map === 'United States of America';
-        show(wholeUS ? 'us' : view);
-        map.getContainer().scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
-        if (wholeUS) return;
-
-        const shape = layers[view].shapes.get(place);
-        const dot = layers[view].pins.get(place);
-        if (!shape && !dot) return;
-        const area = shape ? placeArea(shape) : { bounds: L.latLng(place.pin).toBounds(50000) };
+      function zoomIn(key, shape, dot) {
+        clearSelection();
+        map.stop();
+        const area = shape ? placeArea(shape) : { bounds: dot.getLatLng().toBounds(50000) };
         const tip = dot || shape;
-        button.setAttribute('aria-current', 'true');
-        selected = { button, tip, area };
+        const button = listButtons.get(key);
+        if (button) button.setAttribute('aria-current', 'true');
+        selected = { key, tip, area };
 
         map.once('moveend', () => {
           if (selected && selected.tip === tip) tip.openTooltip(dot ? dot.getLatLng() : area.label);
         });
-        const options = { maxZoom: 7, padding: [50, 50] }; // leaves some surroundings in view
-        if (calm.matches) map.fitBounds(area.bounds, { ...options, animate: false });
-        else map.flyToBounds(area.bounds, { ...options, duration: 1.2 });
+        glide(area.bounds, { maxZoom: 7, padding: [50, 50] }); // leaves some surroundings in view
+      }
+
+      function zoomOut() {
+        clearSelection();
+        map.eachLayer(l => { if (l.closeTooltip) l.closeTooltip(); });
+        map.stop();
+        glide(VIEWS[current], {});
+      }
+
+      // A click on the map: zoom to that place, or back out if it's already zoomed in
+      function pick(key, shape, dot) {
+        if (selected && selected.key === key) return zoomOut();
+        // The United States spans too far to zoom to, so open the states view instead
+        if (current === 'world' && key.map === 'United States of America') return show('us');
+        zoomIn(key, shape, dot);
+      }
+
+      map.on('click', () => { if (selected) zoomOut(); }); // clicking water also goes back
+
+      document.querySelectorAll('.views button').forEach(button =>
+        button.addEventListener('click', () => show(button.dataset.view)));
+
+      // A click on a name in the list
+      focusPlace = (view, place) => {
+        map.getContainer().scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+        if (selected && selected.key === place && current === view) return zoomOut();
+        if (current !== view) show(view);
+        const shape = layers[view].shapes.get(place);
+        const dot = layers[view].pins.get(place);
+        if (shape || dot) pick(place, shape, dot);
       };
 
       // Refit only when the width changes: phones fire resize just from scrolling
