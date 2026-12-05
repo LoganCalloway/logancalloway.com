@@ -176,6 +176,30 @@
     .goal-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
     .goal-fill { height: 100%; width: 0; background: var(--visited); border-radius: 3px; }
 
+    /* Animations: places light up, flight lines and a small plane */
+    #map path.visited, #map path.pin { transition: fill 0.6s, stroke 0.6s, opacity 0.4s; }
+    #map path.visited.pending { fill: var(--land); stroke: var(--land-line); }
+    #map path.pin.pending { opacity: 0; }
+    #map path.flight { fill: none; stroke: var(--ink); stroke-opacity: 0.65; }
+    #map path.home-dot { fill: var(--ink); fill-opacity: 1; stroke: var(--visited-line); }
+    .plane { color: var(--ink); pointer-events: none; }
+    .plane svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px var(--bg)); }
+
+    .map-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; }
+    .replay {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+    .replay:hover { color: var(--ink); }
+    .replay[hidden] { display: none; }
+
     /* Map: atlas colors, drawn from shape files with no background pictures */
     #map {
       height: clamp(260px, 55vw, 480px);
@@ -210,7 +234,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 48px;
-      margin-top: 16px;
+      margin-top: 40px;
     }
     .lists ul { list-style: none; }
     .lists li { border-bottom: 1px solid var(--border); }
@@ -232,7 +256,7 @@
     }
     .lists li button:hover { color: var(--visited); padding-left: 6px; }
     .lists li button[aria-current="true"] { color: var(--visited); font-weight: 500; }
-    .list-hint { font-size: 0.85rem; color: var(--muted); margin-top: 48px; }
+    .list-hint { font-size: 0.85rem; color: var(--muted); }
     .lists li:first-child { border-top: 1px solid var(--border); }
     .place-note {
       font-family: var(--mono);
@@ -298,7 +322,10 @@
 
     <div id="map"></div>
 
-    <p class="list-hint">Tap a place on the map or a name below to zoom in. Tap it again to zoom out.</p>
+    <div class="map-foot">
+      <p class="list-hint">Tap a place on the map or a name below to zoom in. Tap it again to zoom out.</p>
+      <button type="button" class="replay" id="replay" hidden>Replay</button>
+    </div>
 
     <div class="lists">
       <section>
@@ -329,16 +356,20 @@
 
     // Counts and lists (these work even if the map fails to load)
     const states = PLACES.states.filter(p => !p.district);
-    document.getElementById('countryCount').textContent = PLACES.countries.length;
-    document.getElementById('stateCount').textContent = states.length;
     if (states.length < PLACES.states.length) {
       document.getElementById('stateLabel').textContent = 'US states + DC';
     }
-
-    const percent = Math.round(states.length / 50 * 100);
-    document.getElementById('goalText').textContent = states.length + ' of 50 · ' + percent + '%';
     document.getElementById('goalTrack').setAttribute('aria-valuenow', states.length);
-    document.getElementById('goalFill').style.width = percent + '%';
+
+    // share: 0 shows nothing yet, 1 shows the real totals
+    function showStats(share) {
+      const stateTotal = Math.round(states.length * share);
+      document.getElementById('countryCount').textContent = Math.round(PLACES.countries.length * share);
+      document.getElementById('stateCount').textContent = stateTotal;
+      document.getElementById('goalText').textContent = stateTotal + ' of 50 · ' + Math.round(stateTotal / 50 * 100) + '%';
+      document.getElementById('goalFill').style.width = (states.length * share / 50 * 100) + '%';
+    }
+    showStats(1);
 
     let focusPlace = null; // set once the map has loaded
     const listButtons = new Map(); // place -> its button in the list
@@ -528,6 +559,156 @@
       });
     }
 
+    // Flight lines and the load-in animation
+    const HOME = [35.5, -79.4]; // North Carolina
+    const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.8 0 1.4.9 1.4 2v5.2l8.1 4.9v2.1l-8.1-2.5v4.8l2.3 1.7V22L12 21l-3.7 1v-1.8l2.3-1.7v-4.8l-8.1 2.5v-2.1l8.1-4.9V4c0-1.1.6-2 1.4-2z"/></svg>';
+    const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    // A curved path between two spots, bulging toward the top of the map
+    function arc(from, to, bend) {
+      const flat = L.CRS.EPSG3857;
+      const a = flat.project(L.latLng(from));
+      const b = flat.project(L.latLng(to));
+      const along = b.subtract(a);
+      let side = L.point(-along.y, along.x);
+      if (side.y < 0) side = side.multiplyBy(-1);
+      const control = a.add(b).divideBy(2).add(side.multiplyBy(bend));
+      return Array.from({ length: 61 }, (_, i) => {
+        const t = i / 60;
+        return flat.unproject(a.multiplyBy((1 - t) * (1 - t)).add(control.multiplyBy(2 * (1 - t) * t)).add(b.multiplyBy(t * t)));
+      });
+    }
+
+    // The part of a path flown so far, plus which way the plane is pointing
+    function flown(points, share) {
+      const at = share * (points.length - 1);
+      const i = Math.min(Math.floor(at), points.length - 2);
+      const rest = at - i;
+      const p = points[i], q = points[i + 1];
+      const here = L.latLng(p.lat + (q.lat - p.lat) * rest, p.lng + (q.lng - p.lng) * rest);
+      const flat = L.CRS.EPSG3857;
+      const step = flat.project(q).subtract(flat.project(p));
+      return { path: [...points.slice(0, i + 1), here], here, heading: Math.atan2(step.x, step.y) * 180 / Math.PI };
+    }
+
+    const flightLine = path => L.polyline(path, { className: 'flight', weight: 1.4, dashArray: '4 5', interactive: false });
+    const homeDot = () => L.circleMarker(HOME, { radius: 3.5, weight: 1.5, className: 'home-dot', interactive: false });
+
+    // Add or remove the "not lit up yet" look on a visited place
+    function setPending(layer, place, pending) {
+      [layer.shapes.get(place), layer.pins.get(place)].forEach(part => {
+        const element = part && part.getElement();
+        if (element) element.classList.toggle('pending', pending);
+      });
+    }
+
+    function makeAnimations(map, worldLayer, usLayer) {
+      const flights = L.layerGroup();
+      const home = L.latLng(HOME);
+      // Every country except the US gets a flight, nearest first
+      const trips = PLACES.countries
+        .filter(place => place.map !== 'United States of America')
+        .map(place => {
+          const shape = worldLayer.shapes.get(place);
+          const to = place.pin ? L.latLng(place.pin) : shape && placeArea(shape).label;
+          return to && { place, to, distance: home.distanceTo(to) };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.distance - b.distance)
+        .map((trip, i) => ({ ...trip, points: arc(HOME, trip.to, 0.16 + i * 0.035) }));
+
+      let frame = 0;
+      let timers = [];
+      let running = false;
+
+      function stop() {
+        cancelAnimationFrame(frame);
+        timers.forEach(clearTimeout);
+        timers = [];
+        if (running) showStats(1);
+        running = false;
+        [worldLayer, usLayer].forEach(layer => {
+          [...layer.shapes.keys(), ...layer.pins.keys()].forEach(place => setPending(layer, place, false));
+        });
+      }
+
+      function drawFinished() {
+        flights.clearLayers();
+        trips.forEach(trip => flightLine(trip.points).addTo(flights));
+        homeDot().addTo(flights);
+      }
+
+      // Dim everything, ready for the tour to begin
+      function prepare() {
+        flights.clearLayers();
+        homeDot().addTo(flights);
+        PLACES.countries.forEach(place => setPending(worldLayer, place, true));
+        showStats(0);
+        running = true;
+      }
+
+      function tour() {
+        stop();
+        prepare();
+        const us = PLACES.countries.find(place => place.map === 'United States of America');
+        if (us) timers.push(setTimeout(() => setPending(worldLayer, us, false), 250));
+
+        const legs = trips.map((trip, i) => ({
+          ...trip,
+          delay: 600 + i * 450,
+          duration: 800 + Math.min(trip.distance / 6000, 900)
+        }));
+        const countTime = Math.max(1600, ...legs.map(leg => leg.delay + leg.duration));
+        let began = null;
+
+        function step(now) {
+          if (began === null) began = now;
+          const time = now - began;
+          showStats(ease(Math.min(time / countTime, 1)));
+          let busy = time < countTime;
+
+          legs.forEach(leg => {
+            if (leg.landed || time < leg.delay) { busy = busy || !leg.landed; return; }
+            const share = Math.min((time - leg.delay) / leg.duration, 1);
+            const now = flown(leg.points, ease(share));
+            if (!leg.line) {
+              leg.line = flightLine(now.path).addTo(flights);
+              leg.plane = L.marker(now.here, {
+                icon: L.divIcon({ className: 'plane', html: PLANE, iconSize: [18, 18] }),
+                interactive: false, keyboard: false
+              }).addTo(flights);
+            }
+            leg.line.setLatLngs(now.path);
+            leg.plane.setLatLng(now.here);
+            const picture = leg.plane.getElement().firstChild;
+            picture.style.transform = 'rotate(' + now.heading + 'deg)';
+            if (share === 1) {
+              leg.landed = true;
+              flights.removeLayer(leg.plane);
+              setPending(worldLayer, leg.place, false);
+            } else busy = true;
+          });
+
+          if (busy) frame = requestAnimationFrame(step);
+          else running = false;
+        }
+        frame = requestAnimationFrame(step);
+      }
+
+      // States light up one at a time, starting close to home
+      function lightStates() {
+        stop();
+        const order = PLACES.states
+          .map(place => ({ place, shape: usLayer.shapes.get(place) }))
+          .filter(item => item.shape)
+          .sort((a, b) => home.distanceTo(placeArea(a.shape).label) - home.distanceTo(placeArea(b.shape).label));
+        order.forEach(item => setPending(usLayer, item.place, true));
+        order.forEach((item, i) => timers.push(setTimeout(() => setPending(usLayer, item.place, false), 300 + i * 170)));
+      }
+
+      return { flights, stop, drawFinished, prepare, tour, lightStates };
+    }
+
     async function startMap() {
       // zoomSnap 0 lets pinching zoom smoothly. Scrolling is handled in trackpadControlsMap.
       const map = L.map('map', { zoomSnap: 0, minZoom: 0, maxZoom: 9, scrollWheelZoom: false, doubleClickZoom: false, zoomControl: false });
@@ -565,17 +746,50 @@
         else map.flyToBounds(bounds, { ...options, duration: 1.2 });
       }
 
+      const animations = makeAnimations(map, layers.world, layers.us);
+      let statesShown = false;
+      let waiting = null; // watches for the map to come on screen before the first tour
+
+      const pinsOnTop = () => layers[current].eachLayer(l => { if (l instanceof L.CircleMarker) l.bringToFront(); });
+
+      function stopWaiting() {
+        if (waiting) waiting.disconnect();
+        waiting = null;
+      }
+
       function show(view) {
         clearSelection();
+        stopWaiting();
+        animations.stop();
+        showStats(1);
         map.stop();
         map.removeLayer(layers[current]);
+        map.removeLayer(animations.flights);
         current = view;
         layers[view].addTo(map);
-        layers[view].eachLayer(l => { if (l instanceof L.CircleMarker) l.bringToFront(); });
         map.fitBounds(VIEWS[view], { animate: false });
         document.querySelectorAll('.views button').forEach(b =>
           b.setAttribute('aria-pressed', b.dataset.view === view));
+        if (view === 'world') {
+          animations.flights.addTo(map);
+          animations.drawFinished();
+        }
+        pinsOnTop();
+        if (view === 'us' && !statesShown && !calm.matches) {
+          statesShown = true;
+          animations.lightStates();
+        }
       }
+
+      const replay = document.getElementById('replay');
+      replay.hidden = calm.matches;
+      replay.addEventListener('click', () => {
+        const view = current;
+        statesShown = true;
+        show(view);
+        if (view === 'world') { animations.tour(); pinsOnTop(); }
+        else animations.lightStates();
+      });
 
       function zoomIn(key, shape, dot) {
         clearSelection();
@@ -631,6 +845,18 @@
         map.fitBounds(selected ? selected.area.bounds : VIEWS[current], { maxZoom: 7, animate: false });
       });
       show('world');
+
+      // Play the tour once, as soon as enough of the map is on screen
+      if (!calm.matches) {
+        animations.prepare();
+        waiting = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return;
+          stopWaiting();
+          animations.tour();
+          pinsOnTop();
+        }, { threshold: 0.3 });
+        waiting.observe(map.getContainer());
+      }
     }
 
     startMap().catch(error => {
