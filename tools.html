@@ -464,6 +464,35 @@
 
 /*END pid-css*/
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*BEGIN kirch-css*/
+    /* Kirchhoff's laws */
+    .diagram .kch { fill: none; stroke: var(--accent); stroke-width: 11; stroke-opacity: 0.2; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram .kcn { fill: var(--accent); fill-opacity: 0.16; stroke: var(--accent); stroke-width: 1.6; }
+    .diagram .kcv { fill: var(--accent); font-weight: 500; }
+    .diagram .kci { fill: var(--warm); }
+    .kc-eq { font-family: var(--mono); font-size: 0.8rem; color: var(--ink); margin: 0 0 14px; overflow-wrap: anywhere; line-height: 1.7; }
+    .diagram .kcs { fill: var(--ink); font-size: 14px; font-weight: 600; }
+
+/*END kirch-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -502,7 +531,7 @@
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
     <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, fluids, controls, robotics, and digital logic. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
-    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#kirch">KVL &amp; KCL</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
 
     <div class="divider"></div>
 
@@ -533,6 +562,39 @@
         <dl class="results" id="divResults" aria-live="polite"></dl>
       </div>
     </section>
+
+<!--BEGIN kirch-->
+    <!-- Kirchhoff's laws -->
+    <section class="calc" id="kirch">
+      <p class="calc-course">ECE 200</p>
+      <h2>Kirchhoff’s laws: KCL &amp; KVL</h2>
+      <p class="calc-note">Pick a circuit and change any value. The whole network is solved at once, and then you can check the two laws yourself: tap a node to see every current leaving it add up to zero, or tap a loop to see every voltage around it add up to zero.</p>
+      <p class="formula">KCL: the current into a node equals the current out of it &nbsp;&nbsp; KVL: walk around a loop clockwise and add up the voltages, and the total is 0<br>going around, a part counts +V if you enter it at its + side first, and −V if you hit its − side first (a resistor’s + side is where the current enters)</p>
+      <figure class="diagram">
+        <svg id="kcSvg" viewBox="0 0 640 270" role="img" aria-label="A circuit schematic with node voltages and branch currents"></svg>
+        <div class="diagram-bar">
+          <div class="buttons" id="kcPresets"></div>
+        </div>
+        <div class="diagram-bar">
+          <div class="buttons" id="kcChips"></div>
+        </div>
+        <div class="diagram-bar">
+          <p class="plot-note" id="kcNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div>
+          <div class="fields two" id="kcFields"></div>
+          <dl class="results" id="kcResults" aria-live="polite" style="margin-top:22px"></dl>
+        </div>
+        <div>
+          <p class="kc-eq" id="kcSym"></p>
+          <dl class="results" id="kcEq" aria-live="polite"></dl>
+        </div>
+      </div>
+    </section>
+
+<!--END kirch-->
 
     <!-- RC circuit -->
     <section class="calc" id="rc">
@@ -894,6 +956,40 @@
 
 
 
+<!--BEGIN pid-->
+    <!-- Bode plot and PID tuning -->
+    <section class="calc" id="pid">
+      <p class="calc-course">MAE 435</p>
+      <h2>Bode plot &amp; PID tuning</h2>
+      <p class="calc-note">A PID controller wrapped around a plant. Turn the three gains and watch the open-loop Bode plot, the stability margins, and the closed-loop step response change together. Proportional gain sets how hard it pushes, integral removes leftover error, derivative adds damping.</p>
+      <p class="formula">C(s) = K<sub>p</sub> + K<sub>i</sub>/s + K<sub>d</sub>·N·s / (s + N) &nbsp;&nbsp; L(s) = C(s)·G(s) &nbsp;&nbsp; G(s) = 1 / ((s+p₁)(s+p₂)(s+p₃))<br>phase margin PM = 180° + ∠L(jω<sub>gc</sub>) where |L| = 1 &nbsp;&nbsp; gain margin GM = 1/|L(jω<sub>pc</sub>)| where ∠L = −180° (shown in dB)</p>
+      <figure class="diagram">
+        <svg id="pdBlock" viewBox="0 0 560 110" role="img" aria-label="Feedback loop: reference, summing junction, PID controller, plant, output"></svg>
+        <div class="diagram-bar">
+          <button class="clear" id="pdPlay" type="button">↻ replay step</button>
+          <p class="plot-note" id="pdNote"></p>
+        </div>
+      </figure>
+      <div class="pid-live">
+        <svg class="plot" id="pdStep" viewBox="0 0 480 200" role="img" aria-label="Closed-loop step response"></svg>
+        <p class="plot-note" id="pdLive"></p>
+      </div>
+      <div class="calc-body">
+        <div>
+          <div class="fields" id="pdGains"></div>
+          <div class="fields two" id="pdPlant" style="margin-top:22px"></div>
+        </div>
+        <dl class="results" id="pdResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="pdMag" viewBox="0 0 480 220" role="img" aria-label="Bode magnitude of the open loop"></svg>
+        <svg class="plot" id="pdPhase" viewBox="0 0 480 240" role="img" aria-label="Bode phase of the open loop" style="margin-top:6px"></svg>
+        <p class="plot-note">open loop L(jω). Dashed: 0 dB and −180°. Dots mark the gain crossover ω<sub>gc</sub> and the phase crossover ω<sub>pc</sub>; the bars show the margins</p>
+      </div>
+    </section>
+
+<!--END pid-->
+
 <!--BEGIN kmap-->
     <!-- Karnaugh map -->
     <section class="calc" id="kmap">
@@ -961,39 +1057,14 @@
 
 <!--END fsm-->
 
-<!--BEGIN pid-->
-    <!-- Bode plot and PID tuning -->
-    <section class="calc" id="pid">
-      <p class="calc-course">MAE 435</p>
-      <h2>Bode plot &amp; PID tuning</h2>
-      <p class="calc-note">A PID controller wrapped around a plant. Turn the three gains and watch the open-loop Bode plot, the stability margins, and the closed-loop step response change together. Proportional gain sets how hard it pushes, integral removes leftover error, derivative adds damping.</p>
-      <p class="formula">C(s) = K<sub>p</sub> + K<sub>i</sub>/s + K<sub>d</sub>·N·s / (s + N) &nbsp;&nbsp; L(s) = C(s)·G(s) &nbsp;&nbsp; G(s) = 1 / ((s+p₁)(s+p₂)(s+p₃))<br>phase margin PM = 180° + ∠L(jω<sub>gc</sub>) where |L| = 1 &nbsp;&nbsp; gain margin GM = 1/|L(jω<sub>pc</sub>)| where ∠L = −180° (shown in dB)</p>
-      <figure class="diagram">
-        <svg id="pdBlock" viewBox="0 0 560 110" role="img" aria-label="Feedback loop: reference, summing junction, PID controller, plant, output"></svg>
-        <div class="diagram-bar">
-          <button class="clear" id="pdPlay" type="button">↻ replay step</button>
-          <p class="plot-note" id="pdNote"></p>
-        </div>
-      </figure>
-      <div class="pid-live">
-        <svg class="plot" id="pdStep" viewBox="0 0 480 200" role="img" aria-label="Closed-loop step response"></svg>
-        <p class="plot-note" id="pdLive"></p>
-      </div>
-      <div class="calc-body">
-        <div>
-          <div class="fields" id="pdGains"></div>
-          <div class="fields two" id="pdPlant" style="margin-top:22px"></div>
-        </div>
-        <dl class="results" id="pdResults" aria-live="polite"></dl>
-      </div>
-      <div class="plot-wrap">
-        <svg class="plot" id="pdMag" viewBox="0 0 480 220" role="img" aria-label="Bode magnitude of the open loop"></svg>
-        <svg class="plot" id="pdPhase" viewBox="0 0 480 240" role="img" aria-label="Bode phase of the open loop" style="margin-top:6px"></svg>
-        <p class="plot-note">open loop L(jω). Dashed: 0 dB and −180°. Dots mark the gain crossover ω<sub>gc</sub> and the phase crossover ω<sub>pc</sub>; the bars show the margins</p>
-      </div>
-    </section>
 
-<!--END pid-->
+
+
+
+
+
+
+
 
     <footer>
       <span class="footer-copy">© 2026 Logan Calloway</span>
@@ -3701,6 +3772,188 @@
     })();
 
 /*END pid-js*/
+/*BEGIN kirch-js*/
+    // ---------- Kirchhoff's laws ----------
+    (function () {
+      const svg = $('kcSvg'), eqDl = $('kcEq'), resDl = $('kcResults'), chipsBox = $('kcChips'), presetBox = $('kcPresets'), fieldsBox = $('kcFields');
+      const KI = [['nA', 1e-9], ['µA', 1e-6], ['mA', 1e-3], ['A', 1]], KV = [['µV', 1e-6], ['mV', 1e-3], ['V', 1], ['kV', 1e3]];   // extra small units keep the labels short
+      const fI = x => x !== 0 && Math.abs(x) < 5e-10 ? '≈ 0 A' : withUnit(KI, x), fV = x => x !== 0 && Math.abs(x) < 5e-7 ? '≈ 0 V' : withUnit(KV, x);
+      const R = (n, p, q, v, side) => ({ n, t: 'R', p, q, v, side });
+      const V = (n, p, q, v, side) => ({ n, t: 'V', p, q, v, side });
+      const PRESETS = [
+        { name: 'Two sources',
+          pts: { a: [110, 60, 'A'], X: [300, 60, 'X'], b: [490, 60, 'B'], ga: [110, 220, '0'], gX: [300, 220, '0'], gb: [490, 220, '0'] },
+          wires: [['ga', 'gX'], ['gX', 'gb']], ground: ['gX'],
+          els: [V('V1', 'a', 'ga', 12, 'l'), R('R1', 'a', 'X', 2000), R('R2', 'X', 'b', 1000), R('R3', 'X', 'gX', 3000, 'r'), V('V2', 'b', 'gb', 6, 'r')],
+          labs: { a: [-14, -10, 'end'], X: [10, 46, 'start'], b: [14, -10, 'start'] },
+          loops: [['Loop 1 (left)', ['a', 'X', 'gX', 'ga']], ['Loop 2 (right)', ['X', 'b', 'gb', 'gX']], ['Outer loop', ['a', 'X', 'b', 'gb', 'gX', 'ga']]],
+          note: 'two sources feeding one node X. KCL at X is the junction rule, and the two small loops share R3' },
+        { name: 'Bridge',
+          pts: { tl: [110, 50, 'T'], t1: [240, 50, 'T'], t2: [420, 50, 'T'], l: [240, 135, 'L'], r: [420, 135, 'Rr'], b1: [240, 220, '0'], b2: [420, 220, '0'], bl: [110, 220, '0'] },
+          wires: [['tl', 't1'], ['t1', 't2'], ['bl', 'b1'], ['b1', 'b2']], ground: ['b1'],
+          els: [V('V1', 'tl', 'bl', 10, 'l'), R('R1', 't1', 'l', 1000, 'l'), R('R2', 't2', 'r', 2000, 'r'), R('R3', 'l', 'b1', 3000, 'l'), R('R4', 'r', 'b2', 2200, 'r'), R('Rg', 'l', 'r', 1000)],
+          labs: { tl: [-12, -10, 'end'], l: [-12, -2, 'end'], r: [12, -2, 'start'] },
+          loops: [['Left loop', ['tl', 't1', 'l', 'b1', 'bl']], ['Top loop', ['t1', 't2', 'r', 'l']], ['Bottom loop', ['l', 'r', 'b2', 'b1']]],
+          note: 'a Wheatstone bridge. When R1·R4 = R2·R3 the bridge is balanced and no current flows through Rg' },
+        { name: 'Ladder',
+          pts: { tl: [110, 55, 'S'], n1: [240, 55, 'N1'], n2: [370, 55, 'N2'], n3: [500, 55, 'N3'], gl: [110, 220, '0'], g1: [240, 220, '0'], g2: [370, 220, '0'], g3: [500, 220, '0'] },
+          wires: [['gl', 'g1'], ['g1', 'g2'], ['g2', 'g3']], ground: ['g1'],
+          els: [V('V1', 'tl', 'gl', 12, 'l'), R('R1', 'tl', 'n1', 1000), R('R2', 'n1', 'g1', 2000, 'r'), R('R3', 'n1', 'n2', 1000), R('R4', 'n2', 'g2', 2000, 'r'), R('R5', 'n2', 'n3', 1000), R('R6', 'n3', 'g3', 2000, 'r')],
+          labs: { n1: [8, 46, 'start'], n2: [8, 46, 'start'], n3: [10, -8, 'start'] },
+          loops: [['Mesh 1', ['tl', 'n1', 'g1', 'gl']], ['Mesh 2', ['n1', 'n2', 'g2', 'g1']], ['Mesh 3', ['n2', 'n3', 'g3', 'g2']]],
+          note: 'a three-stage resistor ladder. Each node splits its current between the shunt resistor and the rest of the ladder' }
+      ];
+      let P = null, F = {}, sol = null, pick = null, pi = 0;
+
+      // ---- solve by modified nodal analysis ----
+      function solve(els, nodeOf) {
+        const names = [...new Set(Object.values(nodeOf))].filter(x => x !== '0'), idx = {}; names.forEach((n, i) => { idx[n] = i; });
+        const vs = els.filter(e => e.t === 'V'), N = names.length, M = N + vs.length;
+        const A = Array.from({ length: M }, () => Array(M).fill(0)), b = Array(M).fill(0);
+        const ix = n => n === '0' ? -1 : idx[n];
+        els.forEach(e => {
+          const a = ix(nodeOf[e.p]), c = ix(nodeOf[e.q]);
+          if (e.t === 'R') { const g = 1 / e.v; if (a >= 0) A[a][a] += g; if (c >= 0) A[c][c] += g; if (a >= 0 && c >= 0) { A[a][c] -= g; A[c][a] -= g; } }
+        });
+        vs.forEach((e, k) => {
+          const a = ix(nodeOf[e.p]), c = ix(nodeOf[e.q]), r = N + k;
+          if (a >= 0) { A[a][r] += 1; A[r][a] += 1; } if (c >= 0) { A[c][r] -= 1; A[r][c] -= 1; } b[r] = e.v;
+        });
+        for (let i = 0; i < M; i++) {                       // Gaussian elimination with pivoting
+          let p = i; for (let r = i + 1; r < M; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+          if (Math.abs(A[p][i]) < 1e-18) return null;
+          [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+          for (let r = i + 1; r < M; r++) { const f = A[r][i] / A[i][i]; if (f) { for (let c = i; c < M; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+        }
+        const x = Array(M).fill(0);
+        for (let i = M - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < M; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+        const volt = { '0': 0 }; names.forEach((n, i) => { volt[n] = x[i]; });
+        const cur = {}; let k = 0;
+        els.forEach(e => { cur[e.n] = e.t === 'R' ? (volt[nodeOf[e.p]] - volt[nodeOf[e.q]]) / e.v : x[N + k++]; });
+        return { volt, cur };
+      }
+
+      function build(i) {
+        pi = i; P = PRESETS[i]; F = {}; fieldsBox.innerHTML = '';
+        P.els.forEach(e => { F[e.n] = field(fieldsBox, e.t === 'V' ? e.n + ' source' : e.n + ' resistor', e.t === 'V' ? 'V' : 'R', e.v); F[e.n].onChange(update); });
+        [...presetBox.children].forEach((b, j) => b.classList.toggle('active', j === i));
+        chipsBox.innerHTML = '';
+        const nodes = [...new Set(Object.values(P.pts).map(p => p[2]))].filter(n => n !== '0');
+        nodes.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.textContent = 'KCL at ' + n; b.dataset.k = 'n:' + n; chipsBox.append(b); });
+        P.loops.forEach((l, j) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.textContent = 'KVL ' + l[0].toLowerCase(); b.dataset.k = 'l:' + j; chipsBox.append(b); });
+        pick = 'l:0'; setText('kcNote', 'orange arrows: the direction the current really flows · ' + P.note); update();
+      }
+
+      const nm = e => e.t === 'V' ? e.n : e.n;
+      const sub = e => e.n[0] + '<sub>' + e.n.slice(1) + '</sub>';
+      function update() {
+        P.els.forEach(e => { e.v = F[e.n].get(); });
+        const bad = P.els.some(e => !Number.isFinite(e.v) || (e.t === 'R' && e.v <= 0));
+        if (bad) { show(resDl, [['Enter a value for every part (resistors above 0)', '—']]); eqDl.innerHTML = ''; setText('kcSym', ''); svg.innerHTML = ''; sol = null; return; }
+        const nodeOf = {}; Object.entries(P.pts).forEach(([k, p]) => { nodeOf[k] = p[2]; });
+        sol = solve(P.els, nodeOf);
+        if (!sol) { show(resDl, [['This circuit has no unique solution', '—']]); return; }
+        const big = Math.max(...Object.values(sol.cur).map(Math.abs), 1e-12);
+        sol.cl = x => Math.abs(x) < big * 1e-9 ? 0 : x;
+        render(nodeOf);
+      }
+
+      function render(nodeOf) {
+        const { volt, cur } = sol, cl = sol.cl;
+        const byEnds = (u, v) => P.els.find(e => (e.p === u && e.q === v) || (e.p === v && e.q === u));
+        const Vmax = Math.max(...Object.values(volt).map(Math.abs), 1e-12);
+        // ----- results -----
+        const rows = [];
+        Object.keys(volt).filter(n => n !== '0').forEach(n => rows.push(['Voltage at ' + n, fV( Math.abs(volt[n]) < Vmax * 1e-9 ? 0 : volt[n])]));
+        const pSrc = P.els.filter(e => e.t === 'V').reduce((s, e) => s - e.v * cur[e.n], 0), pRes = P.els.filter(e => e.t === 'R').reduce((s, e) => s + cur[e.n] * cur[e.n] * e.v, 0);
+        rows.push(['Power from sources', withUnit(UNITS.P, pSrc)], ['Power in resistors', withUnit(UNITS.P, pRes)]);
+        if (P.name === 'Bridge') {
+          const g = P.els.find(e => e.n === 'Rg'), a = P.els.find(e => e.n === 'R1'), b = P.els.find(e => e.n === 'R2'), c = P.els.find(e => e.n === 'R3'), d = P.els.find(e => e.n === 'R4');
+          const diff = a.v * d.v - b.v * c.v;
+          rows.push(['Bridge balanced?', Math.abs(diff) < 1e-9 * a.v * d.v ? 'Yes: R1/R3 = R2/R4 = ' + trim(a.v / c.v) : 'No: R1/R3 = ' + trim(a.v / c.v) + ' but R2/R4 = ' + trim(b.v / d.v), Math.abs(diff) < 1e-9 * a.v * d.v], ['Current through Rg', fI( cl(cur.Rg))]);
+        }
+        show(resDl, rows);
+
+        // ----- drawing -----
+        const pt = id => ({ x: P.pts[id][0], y: P.pts[id][1] });
+        let s = '', hl = '', lab = '';
+        // highlight
+        if (pick && pick[0] === 'l') {
+          const path = P.loops[+pick.slice(2)][1];
+          hl += '<path class="kch" d="' + path.map((id, i) => (i ? 'L' : 'M') + pt(id).x + ' ' + pt(id).y).join('') + 'Z"/>';
+        } else if (pick) {
+          const n = pick.slice(2);
+          Object.entries(P.pts).forEach(([k, p]) => { if (p[2] === n) hl += '<circle class="kcn" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/>'; });
+        }
+        const deg = {}; const bump = id => { deg[id] = (deg[id] || 0) + 1; };
+        P.wires.forEach(([u, v]) => { const a = pt(u), b = pt(v); s += '<path class="wire" d="M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y + '"/>'; bump(u); bump(v); });
+        P.els.forEach(e => {
+          const a = pt(e.p), b = pt(e.q), len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+          bump(e.p); bump(e.q);
+          if (e.t === 'R') s += '<path class="part" d="' + zig(a.x, a.y, b.x, b.y, 3, 7, (len - 52) / 2 / len) + '"/>';
+          else {
+            const px = -uy, py = ux;
+            s += '<path class="wire" d="M' + a.x + ' ' + a.y + 'L' + f1(cx - ux * 5) + ' ' + f1(cy - uy * 5) + 'M' + f1(cx + ux * 5) + ' ' + f1(cy + uy * 5) + 'L' + b.x + ' ' + b.y + '"/>' +
+              '<path class="part" d="M' + f1(cx - ux * 5 + px * 15) + ' ' + f1(cy - uy * 5 + py * 15) + 'L' + f1(cx - ux * 5 - px * 15) + ' ' + f1(cy - uy * 5 - py * 15) + 'M' + f1(cx + ux * 5 + px * 8) + ' ' + f1(cy + uy * 5 + py * 8) + 'L' + f1(cx + ux * 5 - px * 8) + ' ' + f1(cy + uy * 5 - py * 8) + '" style="stroke-width:3"/>';
+          }
+          // label
+          const I = cl(cur[e.n]), horiz = Math.abs(uy) < 0.5, side = e.side || (horiz ? 'a' : 'r');
+          const t1 = e.n + '  ' + (e.t === 'V' ? fV(e.v) : withUnit(UNITS.R, e.v)), t2 = 'I = ' + fI( Math.abs(I));
+          if (horiz) lab += '<text x="' + cx + '" y="' + (cy - 35) + '" text-anchor="middle" class="big" style="font-size:12px">' + t1 + '</text><text x="' + cx + '" y="' + (cy - 20) + '" text-anchor="middle" class="kci" style="font-size:11px">' + t2 + '</text>';
+          else { const lx = side === 'l' ? cx - 24 : cx + 24, an = side === 'l' ? 'end' : 'start'; lab += '<text x="' + lx + '" y="' + (cy - 5) + '" text-anchor="' + an + '" class="big" style="font-size:12px">' + t1 + '</text><text x="' + lx + '" y="' + (cy + 11) + '" text-anchor="' + an + '" class="kci" style="font-size:11px">' + t2 + '</text>'; }
+          // + and − marks: a resistor is + where the current enters, a source is + at its marked terminal
+          {
+            const sd = horiz ? [0, 1.25] : [side === 'l' ? 1 : -1, 0], plusAtP = e.t === 'V' ? true : cur[e.n] >= 0, d = e.t === 'V' ? 21 : 31;
+            const mark = (sgn, ch) => '<text x="' + f1(cx + ux * sgn * d + sd[0] * 14) + '" y="' + f1(cy + uy * sgn * d + sd[1] * 14 + 4.5) + '" text-anchor="middle" class="kcs">' + ch + '</text>';
+            lab += mark(plusAtP ? -1 : 1, '+') + mark(plusAtP ? 1 : -1, '−');
+          }
+          // current arrow on the downstream lead
+          if (I !== 0) {
+            const sg = I > 0 ? 1 : -1, ax = cx + ux * sg * 40, ay = cy + uy * sg * 40, dx = ux * sg, dy = uy * sg;
+            s += '<path class="arrow kci" d="M' + f1(ax + dx * 7) + ' ' + f1(ay + dy * 7) + 'L' + f1(ax - dx * 5 - dy * 5) + ' ' + f1(ay - dy * 5 + dx * 5) + 'L' + f1(ax - dx * 5 + dy * 5) + ' ' + f1(ay - dy * 5 - dx * 5) + 'Z" style="fill:var(--warm)"/>';
+          }
+        });
+        Object.entries(deg).forEach(([id, d]) => { if (d >= 3) s += '<circle class="node" cx="' + pt(id).x + '" cy="' + pt(id).y + '" r="4"/>'; });
+        P.ground.forEach(id => { s += '<path class="wire" d="' + ground(pt(id).x, pt(id).y) + '"/>'; });
+        Object.entries(P.labs).forEach(([id, [dx, dy, an]]) => { const v = volt[P.pts[id][2]]; lab += '<text class="kcv" x="' + (pt(id).x + dx) + '" y="' + (pt(id).y + dy) + '" text-anchor="' + an + '" style="font-size:12px">' + P.pts[id][2] + ' = ' + fV( Math.abs(v) < Vmax * 1e-9 ? 0 : v) + '</text>'; });
+        svg.innerHTML = hl + s + lab;
+
+        // ----- the chosen law, worked out -----
+        const rowsE = [];
+        let tot = 0, sym = '';
+        if (!pick || pick[0] === 'n') {
+          const n = (pick || 'n:' + Object.values(P.pts)[0][2]).slice(2);
+          const terms = P.els.filter(e => nodeOf[e.p] === n || nodeOf[e.q] === n).map(e => ({ e, out: nodeOf[e.p] === n ? cur[e.n] : -cur[e.n] }));
+          terms.forEach(t => { tot += t.out; rowsE.push([sub(t.e) + (cl(t.out) >= 0 ? ': current out' : ': current in'), (cl(t.out) >= 0 ? '+' : '−') + fI( Math.abs(cl(t.out)))]); });
+          const mag = Math.max(...terms.map(t => Math.abs(t.out)), 1e-12);
+          rowsE.push(['Sum of currents out of node ' + n, fI( Math.abs(tot) < mag * 1e-9 ? 0 : tot), true]);
+          const ins = terms.filter(t => cl(t.out) < 0).map(t => 'I<sub>' + t.e.n + '</sub>'), outs = terms.filter(t => cl(t.out) >= 0).map(t => 'I<sub>' + t.e.n + '</sub>');
+          sym = 'KCL at node ' + n + ':  current in = current out  →  ' + (ins.join(' + ') || '0') + ' = ' + (outs.join(' + ') || '0');
+        } else {
+          const lp = P.loops[+pick.slice(2)][1], terms = [];
+          for (let i = 0; i < lp.length; i++) {
+            const u = lp[i], v = lp[(i + 1) % lp.length], e = byEnds(u, v); if (!e) continue;
+            const fwd = e.p === u;                               // walking from the first terminal of the part to the second
+            // the + side of a resistor is where the current enters; of a source, its marked + terminal
+            const plusFirst = e.t === 'V' ? fwd : (fwd === (cur[e.n] >= 0));
+            const mag = e.t === 'V' ? e.v : Math.abs(cur[e.n]) * e.v;
+            terms.push({ e, plusFirst, val: plusFirst ? mag : -mag });
+          }
+          terms.forEach(t => { tot += t.val; rowsE.push([sub(t.e) + (t.plusFirst ? ': enter at +' : ': enter at −'), (t.val >= 0 ? '+' : '−') + fV( Math.abs(t.val))]); });
+          const mag = Math.max(...terms.map(t => Math.abs(t.val)), 1e-12);
+          rowsE.push(['Sum around the loop', fV( Math.abs(tot) < mag * 1e-9 ? 0 : tot), true]);
+          sym = 'KVL, ' + P.loops[+pick.slice(2)][0].toLowerCase() + ', clockwise:  ' + terms.map((t, i) => (t.plusFirst ? (i ? '+ ' : '') : (i ? '− ' : '−')) + (t.e.t === 'V' ? t.e.n : 'I<sub>' + t.e.n + '</sub>·' + t.e.n)).join(' ') + ' = 0   (+ if you enter a part at its + side, − if you enter at its − side)';
+        }
+        show(eqDl, rowsE); $('kcSym').innerHTML = sym;
+        [...chipsBox.children].forEach(b => b.classList.toggle('active', b.dataset.k === pick));
+      }
+
+      PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.textContent = p.name; b.addEventListener('click', () => build(i)); presetBox.append(b); });
+      chipsBox.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.k; if (sol) update(); } });
+      build(0);
+    })();
+
+/*END kirch-js*/
   </script>
 
 </body>
