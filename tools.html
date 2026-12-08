@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, and root locus. Built by Logan Calloway.">
+  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, a robot arm, and path planning. Built by Logan Calloway.">
   <title>Tools — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -339,6 +339,46 @@
 
 /*END locus-css*/
 
+
+
+
+/*BEGIN arm-css*/
+    /* Robot arm */
+    .diagram svg.bm.free { touch-action: none; }
+    .diagram .link { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; opacity: 0.9; }
+    .diagram .link-core { fill: none; stroke: var(--bg); stroke-width: 5; stroke-linecap: round; }
+    .diagram .link-ghost { fill: none; stroke: var(--muted); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 8; opacity: 0.7; }
+    .diagram .joint { fill: var(--bg); stroke: var(--ink); stroke-width: 1.8; }
+    .diagram .workspace { fill: var(--accent); fill-opacity: 0.06; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 5; fill-rule: evenodd; }
+    .diagram .target { fill: none; stroke: var(--warm); stroke-width: 1.8; }
+    .diagram .target-dot { fill: var(--warm); }
+    .diagram .trail { fill: none; stroke: var(--warm); stroke-width: 1.5; opacity: 0.7; }
+    .diagram .vel { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 1.5; }
+    .diagram .hand { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .slider-bar { gap: 20px; flex-wrap: wrap; }
+    .slider-row { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .slider-row output { min-width: 52px; text-align: right; color: var(--accent); }
+    .slider-row .slider { flex: 1; width: auto; }
+
+/*END arm-css*/
+
+
+
+/*BEGIN dijk-css*/
+    /* Path planning grid */
+    .diagram .gw { fill: var(--ink); fill-opacity: 0.88; }
+    .diagram .gi { fill: var(--ink); fill-opacity: 0.1; }
+    .diagram .gm { fill: var(--warm); fill-opacity: 0.32; }
+    .diagram .gv { fill: var(--accent); }
+    .diagram .gf { fill: var(--accent); fill-opacity: 0.6; }
+    .diagram .gl { fill: none; stroke: var(--border); stroke-width: 1; }
+    .diagram .gp { fill: none; stroke: var(--warm); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram .gs { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .diagram .gg { fill: var(--warm); stroke: var(--bg); stroke-width: 2; }
+    .diagram .gt { fill: var(--bg); font-weight: 500; }
+
+/*END dijk-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -376,8 +416,8 @@
 
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
-    <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, and controls. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
-    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a></nav>
+    <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, controls, and robotics. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a></nav>
 
     <div class="divider"></div>
 
@@ -637,6 +677,90 @@
     </section>
 
 <!--END locus-->
+
+
+
+
+<!--BEGIN arm-->
+    <!-- Two-link robot arm -->
+    <section class="calc" id="arm">
+      <p class="calc-course">JEM 455</p>
+      <h2>Two-link robot arm</h2>
+      <p class="calc-note">Drag the target and the arm reaches for it. Forward kinematics turns joint angles into a hand position. Inverse kinematics goes the other way, and there are usually two answers. The Jacobian says how joint speeds become hand speed, and it loses a direction at a singularity.</p>
+      <p class="formula">x = L₁cos q₁ + L₂cos(q₁+q₂) &nbsp;&nbsp; y = L₁sin q₁ + L₂sin(q₁+q₂)<br>cos q₂ = (x² + y² − L₁² − L₂²) / (2·L₁·L₂) &nbsp;&nbsp; q₁ = atan2(y, x) − atan2(L₂ sin q₂, L₁ + L₂ cos q₂)<br>ẋ = J(q)·q̇ &nbsp;&nbsp; numerical IK: Δq = k · J⁺ · (target − hand)</p>
+      <figure class="diagram">
+        <svg class="bm free" id="arDiagram" viewBox="0 0 560 330" role="img" aria-label="A two-link robot arm reaching for a target, with its workspace and velocity ellipse"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="arAna" type="button">analytical IK</button>
+            <button class="clear" id="arNum" type="button">numerical IK</button>
+          </div>
+          <div class="buttons" id="arPick">
+            <button class="clear active" id="arNear" type="button">nearest</button>
+            <button class="clear" id="arPos" type="button">q₂ &gt; 0</button>
+            <button class="clear" id="arNeg" type="button">q₂ &lt; 0</button>
+          </div>
+        </div>
+        <div class="diagram-bar slider-bar">
+          <label class="slider-row"><span>q₁</span><input class="slider" id="arQ1" type="range" min="-180" max="180" step="0.5" value="0" aria-label="Joint 1 angle in degrees"><output id="arQ1o"></output></label>
+          <label class="slider-row"><span>q₂</span><input class="slider" id="arQ2" type="range" min="-175" max="175" step="0.5" value="0" aria-label="Joint 2 angle in degrees"><output id="arQ2o"></output></label>
+        </div>
+        <div class="diagram-bar">
+          <p class="plot-note" id="arNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="arFields"></div>
+        <dl class="results" id="arResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END arm-->
+
+
+
+<!--BEGIN dijk-->
+    <!-- Path planning -->
+    <section class="calc" id="dijk">
+      <p class="calc-course">JEM 455</p>
+      <h2>Path planning: Dijkstra &amp; A*</h2>
+      <p class="calc-note">A robot on an occupancy grid. Paint walls and mud, drag the start and the goal, and watch the search spread out from the start. Dijkstra explores in every direction. A* leans toward the goal and usually looks at far fewer cells. The robot radius grows every wall, like the buffered map from class.</p>
+      <p class="formula">Dijkstra: expand the cell with the smallest cost so far g &nbsp;&nbsp; A*: expand the smallest f = g + h<br>moves cost 1 straight and a chosen cost on a diagonal; mud multiplies the cost of entering a cell</p>
+      <figure class="diagram">
+        <svg class="bm free" id="dkDiagram" viewBox="0 0 560 360" role="img" aria-label="A grid map with walls, a start, a goal, and the search for the shortest path"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="dkDij" type="button">Dijkstra</button>
+            <button class="clear" id="dkA" type="button">A*</button>
+          </div>
+          <div class="buttons">
+            <button class="clear active" id="dk8" type="button">8 directions</button>
+            <button class="clear" id="dk4" type="button">4 directions</button>
+          </div>
+        </div>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="dkWall" type="button">draw wall</button>
+            <button class="clear" id="dkMud" type="button">draw mud</button>
+            <button class="clear" id="dkErase" type="button">erase</button>
+          </div>
+          <div class="buttons">
+            <button class="clear" id="dkRun" type="button">▶ run search</button>
+            <button class="clear" id="dkRand" type="button">random walls</button>
+            <button class="clear" id="dkClear" type="button">clear</button>
+          </div>
+        </div>
+        <div class="diagram-bar">
+          <p class="plot-note" id="dkNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="dkFields"></div>
+        <dl class="results" id="dkResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END dijk-->
 
     <footer>
       <span class="footer-copy">© 2026 Logan Calloway</span>
@@ -2403,6 +2527,361 @@
     })();
 
 /*END locus-js*/
+/*BEGIN arm-js*/
+    // ---------- Two-link robot arm ----------
+    (function () {
+      const svg = $('arDiagram'), out = $('arResults'), box = $('arFields');
+      const fL1 = field(box, 'Link 1 length L₁', 'Ld', 1), fL2 = field(box, 'Link 2 length L₂', 'Ld', 0.7);
+      const fx = field(box, 'Target x', 'Ld', 1.0), fy = field(box, 'Target y', 'Ld', 0.6);
+      const fk = field(box, 'Numerical step k', 'G', 0.1);
+      const sl1 = $('arQ1'), sl2 = $('arQ2');
+      const BX = 280, BY = 170, RPX = 146;          // base position and the on-screen radius of the workspace
+      const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+      const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+      let L1 = 1, L2 = 0.7, q = [0.3, 0.9], T = [1.0, 0.6];
+      let mode = 'ana', pick = 'near', trail = [], iters = 0, dragging = false, view = { s: 100 };
+
+      const FK = (a, b) => [L1 * Math.cos(a) + L2 * Math.cos(a + b), L1 * Math.sin(a) + L2 * Math.sin(a + b)];
+      const jac = (a, b) => [[-L1 * Math.sin(a) - L2 * Math.sin(a + b), -L2 * Math.sin(a + b)], [L1 * Math.cos(a) + L2 * Math.cos(a + b), L2 * Math.cos(a + b)]];
+
+      // both inverse-kinematics solutions, or null when the target is out of reach
+      function ik(x, y) {
+        const c2 = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+        if (c2 > 1 + 1e-12 || c2 < -1 - 1e-12) return null;
+        const q2 = Math.acos(clamp(c2, -1, 1));
+        return [q2, -q2].map(b => [Math.atan2(y, x) - Math.atan2(L2 * Math.sin(b), L1 + L2 * Math.cos(b)), b]);
+      }
+      // the nearest point the hand can actually reach
+      function reachable(x, y) {
+        const r = Math.hypot(x, y), lo = Math.abs(L1 - L2), hi = L1 + L2;
+        if (r >= lo - 1e-12 && r <= hi + 1e-12) return [x, y, true];
+        const ux = r > 1e-12 ? x / r : 1, uy = r > 1e-12 ? y / r : 0, rr = clamp(r, lo, hi);
+        return [ux * rr, uy * rr, false];
+      }
+
+      function solve() {                              // analytical: choose a solution for the current target
+        const R = reachable(T[0], T[1]), s = ik(R[0], R[1]);
+        if (!s) return;
+        const dist = c => Math.hypot(wrap(c[0] - q[0]), wrap(c[1] - q[1]));
+        let c = s[0];
+        if (pick === 'neg') c = s[1]; else if (pick === 'near') c = dist(s[0]) <= dist(s[1]) ? s[0] : s[1];
+        q = [c[0], c[1]];
+      }
+
+      // one step of numerical IK: damped pseudo-inverse of the Jacobian
+      function step() {
+        const h = FK(q[0], q[1]), e = [T[0] - h[0], T[1] - h[1]], J = jac(q[0], q[1]);
+        const lam = 0.03 * (L1 + L2), l2 = lam * lam;
+        // A = J Jᵀ + λ² I (2×2), dq = Jᵀ A⁻¹ e
+        const a = J[0][0] * J[0][0] + J[0][1] * J[0][1] + l2, b = J[0][0] * J[1][0] + J[0][1] * J[1][1], d = J[1][0] * J[1][0] + J[1][1] * J[1][1] + l2;
+        const det = a * d - b * b, w = [(d * e[0] - b * e[1]) / det, (-b * e[0] + a * e[1]) / det];
+        let dq = [J[0][0] * w[0] + J[1][0] * w[1], J[0][1] * w[0] + J[1][1] * w[1]].map(v => v * fk.get());
+        const n = Math.hypot(dq[0], dq[1]); if (n > 0.6) dq = dq.map(v => v * 0.6 / n);
+        q = [q[0] + dq[0], q[1] + dq[1]]; iters++;
+        const p = FK(q[0], q[1]); trail.push(p); if (trail.length > 400) trail.shift();
+        return Math.hypot(T[0] - p[0], T[1] - p[1]);
+      }
+
+      function setTarget(x, y, skipFields) {
+        T = [x, y]; trail = [FK(q[0], q[1])]; iters = 0;
+        if (mode === 'ana') solve();
+        else if (REDUCE) { for (let i = 0; i < 600 && step() > 1e-5; i++); }
+        if (!skipFields) { fx.set(Math.round(x * 1e4) / 1e4); fy.set(Math.round(y * 1e4) / 1e4); }
+        draw(true);
+      }
+
+      function draw(doResults) {
+        const s = RPX / (L1 + L2); view.s = s;
+        const X = x => BX + x * s, Y = y => BY - y * s;
+        const J1 = [L1 * Math.cos(q[0]), L1 * Math.sin(q[0])], H = FK(q[0], q[1]);
+        const R = reachable(T[0], T[1]), sols = ik(R[0], R[1]);
+        let g = '<rect x="0" y="0" width="560" height="330" fill="transparent"/>';
+        // workspace ring: where the hand can go
+        const ro = (L1 + L2) * s, ri = Math.abs(L1 - L2) * s;
+        g += '<path class="workspace" d="M' + (BX - ro) + ' ' + BY + 'a' + ro + ' ' + ro + ' 0 1 0 ' + 2 * ro + ' 0a' + ro + ' ' + ro + ' 0 1 0 ' + -2 * ro + ' 0Z' +
+          (ri > 0.5 ? 'M' + (BX - ri) + ' ' + BY + 'a' + ri + ' ' + ri + ' 0 1 0 ' + 2 * ri + ' 0a' + ri + ' ' + ri + ' 0 1 0 ' + -2 * ri + ' 0Z' : '') + '"/>';
+        g += '<path class="zero" d="M' + (BX - ro - 6) + ' ' + BY + 'H' + (BX + ro + 6) + 'M' + BX + ' ' + (BY - ro - 6) + 'V' + (BY + ro + 6) + '"/>';
+        // the other solution, faint
+        if (mode === 'ana' && sols) {
+          const alt = sols.find(c => Math.hypot(wrap(c[0] - q[0]), wrap(c[1] - q[1])) > 1e-6);
+          if (alt) { const e = [L1 * Math.cos(alt[0]), L1 * Math.sin(alt[0])]; g += '<path class="link-ghost" d="M' + BX + ' ' + BY + 'L' + f1(X(e[0])) + ' ' + f1(Y(e[1])) + 'L' + f1(X(H[0])) + ' ' + f1(Y(H[1])) + '"/>'; }
+        }
+        if (trail.length > 1) g += '<path class="trail" d="' + trail.map((p, i) => (i ? 'L' : 'M') + f1(X(p[0])) + ' ' + f1(Y(p[1]))).join('') + '"/>';
+        // velocity ellipse at the hand: how fast the hand can move in each direction for unit joint speeds
+        const J = jac(q[0], q[1]), a = J[0][0] * J[0][0] + J[0][1] * J[0][1], b = J[0][0] * J[1][0] + J[0][1] * J[1][1], c = J[1][0] * J[1][0] + J[1][1] * J[1][1];
+        const mid = (a + c) / 2, df = Math.sqrt(((a - c) / 2) ** 2 + b * b), lam1 = mid + df, lam2 = Math.max(mid - df, 0);
+        const s1 = Math.sqrt(lam1), s2 = Math.sqrt(lam2), ang = 0.5 * Math.atan2(2 * b, a - c), k = 0.32 * s;
+        g += '<ellipse class="vel" cx="' + f1(X(H[0])) + '" cy="' + f1(Y(H[1])) + '" rx="' + f1(Math.max(s1 * k, 0.5)) + '" ry="' + f1(Math.max(s2 * k, 0.5)) + '" transform="rotate(' + f1(-deg(ang)) + ' ' + f1(X(H[0])) + ' ' + f1(Y(H[1])) + ')"/>';
+        // arm
+        g += '<path class="link" d="M' + BX + ' ' + BY + 'L' + f1(X(J1[0])) + ' ' + f1(Y(J1[1])) + 'L' + f1(X(H[0])) + ' ' + f1(Y(H[1])) + '"/>' +
+          '<path class="link-core" d="M' + BX + ' ' + BY + 'L' + f1(X(J1[0])) + ' ' + f1(Y(J1[1])) + 'L' + f1(X(H[0])) + ' ' + f1(Y(H[1])) + '"/>';
+        // angle arcs
+        const arc = (cx, cy, r0, a0, a1) => {
+          if (Math.abs(a1 - a0) < 0.02) return '';
+          const p0 = [cx + r0 * Math.cos(a0), cy - r0 * Math.sin(a0)], p1 = [cx + r0 * Math.cos(a1), cy - r0 * Math.sin(a1)];
+          return '<path class="ang" d="M' + f1(p0[0]) + ' ' + f1(p0[1]) + 'A' + r0 + ' ' + r0 + ' 0 ' + (Math.abs(a1 - a0) > Math.PI ? 1 : 0) + ' ' + (a1 > a0 ? 0 : 1) + ' ' + f1(p1[0]) + ' ' + f1(p1[1]) + '"/>';
+        };
+        g += arc(BX, BY, 26, 0, q[0]) + arc(X(J1[0]), Y(J1[1]), 22, q[0], q[0] + q[1]);
+        const lab = (x, y, t) => '<text class="halo big" x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="middle">' + t + '</text>';
+        const la = (a0, d) => Math.abs(d) < 0.8 ? a0 - 0.45 * (d < 0 ? -1 : 1) : a0 + d / 2;   // keep the label off the link when the angle is small
+        const l1 = la(0, q[0]), l2 = la(q[0], q[1]);
+        g += lab(BX + 44 * Math.cos(l1), BY - 44 * Math.sin(l1) + 4, 'q₁') + lab(X(J1[0]) + 40 * Math.cos(l2), Y(J1[1]) - 40 * Math.sin(l2) + 4, 'q₂');
+        // base, joints, hand
+        g += '<path class="sup" d="M' + BX + ' ' + BY + 'l-11 18h22Z"/><path class="part" d="M' + (BX - 18) + ' ' + (BY + 18) + 'h36"/>' +
+          '<circle class="joint" cx="' + BX + '" cy="' + BY + '" r="6"/><circle class="joint" cx="' + f1(X(J1[0])) + '" cy="' + f1(Y(J1[1])) + '" r="6"/>' +
+          '<circle class="hand" cx="' + f1(X(H[0])) + '" cy="' + f1(Y(H[1])) + '" r="6.5"/>';
+        // the target
+        const tx = X(T[0]), ty = Y(T[1]);
+        g += '<circle class="target" cx="' + f1(tx) + '" cy="' + f1(ty) + '" r="11"/><circle class="target-dot" cx="' + f1(tx) + '" cy="' + f1(ty) + '" r="2.5"/>' +
+          (R[2] ? '' : '<path class="guide" d="M' + f1(X(R[0])) + ' ' + f1(Y(R[1])) + 'L' + f1(tx) + ' ' + f1(ty) + '"/>') +
+          '<circle class="hit" data-hit="T" cx="' + f1(tx) + '" cy="' + f1(ty) + '" r="20"/>';
+        g += '<text x="14" y="318">hand <tspan class="val">(' + trim(H[0]) + ', ' + trim(H[1]) + ') m</tspan></text>';
+        svg.innerHTML = g;
+
+        const q1d = deg(wrap(q[0])), q2d = deg(wrap(q[1]));
+        sl1.value = q1d; sl2.value = clamp(q2d, -175, 175);
+        setText('arQ1o', trim(q1d) + '°'); setText('arQ2o', trim(q2d) + '°');
+        const err = Math.hypot(T[0] - H[0], T[1] - H[1]);
+        setText('arNote', mode === 'ana' ? (R[2] ? 'reaching the target' : 'out of reach: the arm stretches toward it') : (err < 1e-3 ? 'converged after ' + iters + ' steps' : 'stepping: ' + iters + ' steps, ' + trim(err) + ' m away'));
+        if (doResults) results(H, J, s1, s2, sols, R);
+      }
+
+      function results(H, J, s1, s2, sols, R) {
+        const r = Math.hypot(T[0], T[1]), lo = Math.abs(L1 - L2), hi = L1 + L2, det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
+        const f = v => trim(Math.round(v * 1e6) / 1e6);
+        const sg = c => '(' + trim(deg(wrap(c[0]))) + '°, ' + trim(deg(wrap(c[1]))) + '°)';
+        const near = Math.abs(Math.sin(q[1])) < 0.1;
+        const rows = [
+          ['Joint angles (q₁, q₂)', sg(q)],
+          ['Hand position', '(' + trim(H[0]) + ', ' + trim(H[1]) + ') m'],
+          ['Target ' + trim(r) + ' m from the base', R[2] ? 'inside the workspace' : 'out of reach (needs ' + trim(lo) + ' to ' + trim(hi) + ' m)', !R[2]],
+          ['IK solution with q₂ > 0', sols ? sg(sols[0]) : '—'],
+          ['IK solution with q₂ < 0', sols ? sg(sols[1]) : '—'],
+          ['Jacobian row 1 (ẋ)', '[' + f(J[0][0]) + ', ' + f(J[0][1]) + ']'],
+          ['Jacobian row 2 (ẏ)', '[' + f(J[1][0]) + ', ' + f(J[1][1]) + ']'],
+          ['det J = L₁L₂ sin q₂', trim(Math.round(det * 1e6) / 1e6) + ' m²', near],
+          ['Velocity ellipse axes', trim(s1) + ' and ' + trim(s2) + ' m/rad' + (s2 < 0.02 * s1 ? '  (almost a line)' : '')],
+          ['Condition number σ₁/σ₂', s2 > 1e-9 ? trim(s1 / s2) : '∞ (singular)']
+        ];
+        if (near) rows.push(['Near a singularity', 'the arm is almost straight or folded: the hand cannot move along the arm', true]);
+        show(out, rows);
+      }
+
+      // ----- controls -----
+      function read() { const a = fL1.get(), b = fL2.get(); if (a > 0 && b > 0) { L1 = a; L2 = b; } }
+      [fL1, fL2].forEach(f => f.onChange(() => { read(); setTarget(T[0], T[1]); }));
+      [fx, fy].forEach(f => f.onChange(() => { const x = fx.get(), y = fy.get(); if (Number.isFinite(x) && Number.isFinite(y)) setTarget(x, y, true); }));
+      fk.onChange(() => { iters = 0; });
+      const setMode = m => { mode = m; $('arAna').classList.toggle('active', m === 'ana'); $('arNum').classList.toggle('active', m === 'num'); $('arPick').style.display = m === 'ana' ? '' : 'none'; if (m === 'ana') solve(); trail = [FK(q[0], q[1])]; iters = 0; draw(true); };
+      $('arAna').addEventListener('click', () => setMode('ana')); $('arNum').addEventListener('click', () => setMode('num'));
+      const setPick = p => { pick = p; ['Near', 'Pos', 'Neg'].forEach(n => $('ar' + n).classList.toggle('active', n.toLowerCase() === p)); solve(); draw(true); };
+      $('arNear').addEventListener('click', () => setPick('near')); $('arPos').addEventListener('click', () => setPick('pos')); $('arNeg').addEventListener('click', () => setPick('neg'));
+      const fromSliders = () => { q = [rad(Number(sl1.value)), rad(Number(sl2.value))]; const p = FK(q[0], q[1]); T = [p[0], p[1]]; trail = [p]; iters = 0; fx.set(Math.round(p[0] * 1e4) / 1e4); fy.set(Math.round(p[1] * 1e4) / 1e4); draw(true); };
+      sl1.addEventListener('input', fromSliders); sl2.addEventListener('input', fromSliders);
+
+      const svgPoint = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+      const follow = p => setTarget((p.x - BX) / view.s, (BY - p.y) / view.s);
+      svg.addEventListener('pointerdown', e => {
+        dragging = true; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        follow(svgPoint(e));
+      });
+      svg.addEventListener('pointermove', e => { if (dragging) follow(svgPoint(e)); });
+      const end = () => { dragging = false; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+
+      whileVisible(svg, () => {
+        if (mode !== 'num') return;
+        const H = FK(q[0], q[1]);
+        if (Math.hypot(T[0] - H[0], T[1] - H[1]) > 1e-4 && iters < 3000) { step(); draw(true); }
+      });
+
+      read();
+      setMode('ana');
+      setTarget(1.0, 0.6);
+    })();
+
+/*END arm-js*/
+/*BEGIN dijk-js*/
+    // ---------- Path planning: Dijkstra and A* on a grid ----------
+    (function () {
+      const svg = $('dkDiagram'), out = $('dkResults'), box = $('dkFields');
+      const COLS = 32, ROWS = 20, CELL = 17, PAD = 8, N = COLS * ROWS;
+      const fr = field(box, 'Robot radius (cells)', 'G', 0), fd = field(box, 'Diagonal move cost', 'G', 1.5);
+      const fm = field(box, 'Mud cost multiplier', 'G', 5), fs = field(box, 'Search speed (cells/s)', 'G', 200);
+      const idx = (c, r) => r * COLS + c;
+      const wall = new Uint8Array(N), mud = new Uint8Array(N);
+      let start = [3, 10], goal = [28, 9], algo = 'dij', conn = 8, tool = 'wall';
+      let blocked = new Uint8Array(N), inflated = new Uint8Array(N), R = null, RD = null, RA = null;
+      let n = Infinity, playing = false, drag = null, paint = 1;
+
+      // a first map worth searching: two walls with gaps at opposite ends, and a patch of mud
+      for (let r = 3; r <= 15; r++) wall[idx(15, r)] = 1;
+      for (let r = 4; r <= 19; r++) wall[idx(22, r)] = 1;
+      for (let c = 7; c <= 12; c++) for (let r = 5; r <= 12; r++) mud[idx(c, r)] = 1;
+
+      const param = () => ({ rad: Math.max(0, Math.round(fr.get()) || 0), dc: clamp(fd.get() || 1.5, 1, 3), mc: Math.max(1, fm.get() || 5), rate: Math.max(5, fs.get() || 200) });
+
+      function buildBlocked(rad) {
+        inflated.fill(0); blocked.fill(0);
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          if (!wall[idx(c, r)]) continue;
+          blocked[idx(c, r)] = 1;
+          for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < 0 || cc < 0 || rr >= ROWS || cc >= COLS || dr * dr + dc * dc > rad * rad + 1e-9) continue;
+            if (!wall[idx(cc, rr)]) { blocked[idx(cc, rr)] = 1; inflated[idx(cc, rr)] = 1; }
+          }
+        }
+        blocked[idx(start[0], start[1])] = 0; blocked[idx(goal[0], goal[1])] = 0;
+      }
+
+      function search(kind, p) {
+        const g = new Float64Array(N).fill(Infinity), parent = new Int32Array(N).fill(-1), popAt = new Int32Array(N).fill(-1), disc = new Int32Array(N).fill(-1);
+        const closed = new Uint8Array(N), pops = [], s = idx(start[0], start[1]), t = idx(goal[0], goal[1]);
+        const heur = i => {
+          if (kind === 'dij') return 0;
+          const dx = Math.abs(i % COLS - goal[0]), dy = Math.abs(Math.floor(i / COLS) - goal[1]);
+          return conn === 8 ? dx + dy + (Math.min(p.dc, 2) - 2) * Math.min(dx, dy) : dx + dy;
+        };
+        const dirs = conn === 8 ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        g[s] = 0; disc[s] = 0;
+        let open = [s];
+        while (open.length) {
+          let bi = 0, bf = Infinity, bh = Infinity;
+          for (let k = 0; k < open.length; k++) {
+            const i = open[k], h = heur(i), f = g[i] + h;
+            if (f < bf - 1e-12 || (Math.abs(f - bf) <= 1e-12 && h < bh)) { bi = k; bf = f; bh = h; }
+          }
+          const cur = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+          if (closed[cur]) continue;
+          closed[cur] = 1; popAt[cur] = pops.length; pops.push(cur);
+          if (cur === t) break;
+          const cc = cur % COLS, cr = Math.floor(cur / COLS);
+          dirs.forEach(([dc, dr]) => {
+            const nc = cc + dc, nr = cr + dr;
+            if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) return;
+            const ni = idx(nc, nr);
+            if (blocked[ni] || closed[ni]) return;
+            const diag = dc !== 0 && dr !== 0;
+            if (diag && (blocked[idx(cc + dc, cr)] || blocked[idx(cc, cr + dr)])) return;     // no cutting corners
+            const ng = g[cur] + (diag ? p.dc : 1) * (mud[ni] ? p.mc : 1);
+            if (ng < g[ni] - 1e-12) { g[ni] = ng; parent[ni] = cur; if (disc[ni] < 0) disc[ni] = pops.length; open.push(ni); }
+          });
+        }
+        const found = closed[t] === 1, path = [];
+        if (found) for (let i = t; i !== -1; i = parent[i]) path.unshift(i);
+        return { g, popAt, disc, pops, found, path, cost: found ? g[t] : Infinity };
+      }
+
+      function compute(replay) {
+        const p = param();
+        buildBlocked(p.rad);
+        RD = search('dij', p); RA = search('astar', p);
+        R = algo === 'dij' ? RD : RA;
+        if (replay) { n = 0; playing = !REDUCE; if (REDUCE) n = Infinity; } else { n = Infinity; playing = false; }
+        draw(); results();
+      }
+
+      function draw() {
+        const p = param(), X = c => PAD + c * CELL, Y = r => PAD + r * CELL, total = R.pops.length, shown = Math.min(n, total);
+        let gmax = 1e-9;
+        for (let k = 0; k < Math.floor(shown); k++) gmax = Math.max(gmax, R.g[R.pops[k]]);
+        let s = '', vis = '', fro = '', wl = '', inf = '', mu = '';
+        for (let i = 0; i < N; i++) {
+          const c = i % COLS, r = Math.floor(i / COLS), pos = 'x="' + X(c) + '" y="' + Y(r) + '" width="' + CELL + '" height="' + CELL + '"';
+          if (wall[i]) { wl += '<rect class="gw" ' + pos + '/>'; continue; }
+          if (inflated[i]) inf += '<rect class="gi" ' + pos + '/>';
+          if (mud[i]) mu += '<rect class="gm" ' + pos + '/>';
+          const pa = R.popAt[i];
+          if (pa >= 0 && pa < shown) vis += '<rect class="gv" fill-opacity="' + (0.1 + 0.4 * R.g[i] / gmax).toFixed(2) + '" ' + pos + '/>';
+          else if (R.disc[i] >= 0 && R.disc[i] <= shown && (pa < 0 || pa >= shown)) fro += '<rect class="gf" ' + pos + '/>';
+        }
+        let grid = '';
+        for (let c = 0; c <= COLS; c++) grid += 'M' + X(c) + ' ' + PAD + 'V' + (PAD + ROWS * CELL);
+        for (let r = 0; r <= ROWS; r++) grid += 'M' + PAD + ' ' + Y(r) + 'H' + (PAD + COLS * CELL);
+        s += '<rect x="0" y="0" width="560" height="360" fill="transparent"/>' + mu + inf + vis + fro + wl + '<path class="gl" d="' + grid + '"/>';
+        const ctr = i => [X(i % COLS) + CELL / 2, Y(Math.floor(i / COLS)) + CELL / 2];
+        if (R.found && shown >= total) s += '<path class="gp" d="' + R.path.map((i, k) => (k ? 'L' : 'M') + f1(ctr(i)[0]) + ' ' + f1(ctr(i)[1])).join('') + '"/>';
+        const sc = [X(start[0]) + CELL / 2, Y(start[1]) + CELL / 2], gc = [X(goal[0]) + CELL / 2, Y(goal[1]) + CELL / 2];
+        s += '<circle class="gs" cx="' + sc[0] + '" cy="' + sc[1] + '" r="9"/><text class="gt" x="' + sc[0] + '" y="' + (sc[1] + 4) + '" text-anchor="middle" style="font-size:11px">S</text>' +
+          '<circle class="gg" cx="' + gc[0] + '" cy="' + gc[1] + '" r="9"/><text class="gt" x="' + gc[0] + '" y="' + (gc[1] + 4) + '" text-anchor="middle" style="font-size:11px">G</text>';
+        svg.innerHTML = s;
+        setText('dkNote', shown < total ? 'searching: ' + Math.floor(shown) + ' of ' + total + ' cells expanded' : R.found ? (algo === 'dij' ? 'Dijkstra' : 'A*') + ' expanded ' + total + ' cells and found the path' : 'no path: the goal is walled off');
+      }
+
+      function results() {
+        const rows = [];
+        const tag = RD.found && RA.found;
+        rows.push(['Path found', RD.found ? 'yes' : 'no: the goal is walled in', !RD.found]);
+        if (RD.found) {
+          rows.push(['Path cost', trim(RD.cost), true], ['Path length', (RD.path.length - 1) + ' moves']);
+          rows.push(['Same cost from both?', Math.abs(RD.cost - RA.cost) < 1e-9 ? 'yes: A* is still optimal' : 'no (check the diagonal cost)']);
+        }
+        rows.push(['Cells Dijkstra expanded', RD.pops.length + ' of ' + N], ['Cells A* expanded', RA.pops.length + ' of ' + N]);
+        if (RD.found && RD.pops.length) rows.push(['A* looked at', trim(100 * RA.pops.length / RD.pops.length) + '% as many cells']);
+        show(out, rows);
+      }
+
+      // ----- editing -----
+      const cellAt = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); const c = Math.floor((p.x - PAD) / CELL), r = Math.floor((p.y - PAD) / CELL); return c >= 0 && r >= 0 && c < COLS && r < ROWS ? [c, r] : null; };
+      const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+      function apply(cell) {
+        if (!cell) return;
+        if (drag === 'S') { if (!same(cell, goal)) start = cell; }
+        else if (drag === 'G') { if (!same(cell, start)) goal = cell; }
+        else {
+          if (same(cell, start) || same(cell, goal)) return;
+          const i = idx(cell[0], cell[1]);
+          if (tool === 'erase') { wall[i] = 0; mud[i] = 0; }
+          else if (tool === 'wall') { wall[i] = paint; if (paint) mud[i] = 0; }
+          else { mud[i] = paint; if (paint) wall[i] = 0; }
+        }
+        wall[idx(start[0], start[1])] = 0; wall[idx(goal[0], goal[1])] = 0;
+        compute(false);
+      }
+      svg.addEventListener('pointerdown', e => {
+        const cell = cellAt(e); if (!cell) return;
+        if (same(cell, start)) drag = 'S'; else if (same(cell, goal)) drag = 'G';
+        else { drag = 'P'; const i = idx(cell[0], cell[1]); paint = tool === 'wall' ? (wall[i] ? 0 : 1) : tool === 'mud' ? (mud[i] ? 0 : 1) : 0; }
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        apply(cell);
+      });
+      svg.addEventListener('pointermove', e => { if (drag) apply(cellAt(e)); });
+      const end = () => { drag = null; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+
+      const pickOne = (ids, on) => ids.forEach(id => $(id).classList.toggle('active', id === on));
+      $('dkDij').addEventListener('click', () => { algo = 'dij'; pickOne(['dkDij', 'dkA'], 'dkDij'); compute(true); });
+      $('dkA').addEventListener('click', () => { algo = 'astar'; pickOne(['dkDij', 'dkA'], 'dkA'); compute(true); });
+      $('dk8').addEventListener('click', () => { conn = 8; pickOne(['dk8', 'dk4'], 'dk8'); compute(true); });
+      $('dk4').addEventListener('click', () => { conn = 4; pickOne(['dk8', 'dk4'], 'dk4'); compute(true); });
+      const setTool = (t, id) => { tool = t; pickOne(['dkWall', 'dkMud', 'dkErase'], id); };
+      $('dkWall').addEventListener('click', () => setTool('wall', 'dkWall'));
+      $('dkMud').addEventListener('click', () => setTool('mud', 'dkMud'));
+      $('dkErase').addEventListener('click', () => setTool('erase', 'dkErase'));
+      $('dkRun').addEventListener('click', () => compute(true));
+      $('dkClear').addEventListener('click', () => { wall.fill(0); mud.fill(0); compute(true); });
+      $('dkRand').addEventListener('click', () => {
+        wall.fill(0); mud.fill(0);
+        for (let i = 0; i < N; i++) {
+          const c = i % COLS, r = Math.floor(i / COLS), x = Math.random();
+          if (same([c, r], start) || same([c, r], goal)) continue;
+          if (x < 0.26) wall[i] = 1; else if (x < 0.34) mud[i] = 1;
+        }
+        compute(true);
+      });
+      [fr, fd, fm].forEach(f => f.onChange(() => compute(true)));
+      whileVisible(svg, dt => {
+        if (!playing) return;
+        n += dt * param().rate;
+        if (n >= R.pops.length) { n = Infinity; playing = false; }
+        draw();
+      });
+      compute(true);
+    })();
+
+/*END dijk-js*/
   </script>
 
 </body>
