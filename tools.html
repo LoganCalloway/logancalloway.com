@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, a robot arm, and path planning. Built by Logan Calloway.">
+  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, Bode plots and PID tuning, a robot arm, path planning, pipe flow, Karnaugh maps, and state machines. Built by Logan Calloway.">
   <title>Tools — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,8 +138,8 @@
 
     /* Inputs */
     .fields { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .fields.two { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
-    .field { display: block; }
+    .fields.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
+    .field { display: block; min-width: 0; }
     .field-label {
       display: block;
       font-family: var(--mono);
@@ -199,7 +199,7 @@
     }
     .results div:first-child { border-top: 1px solid var(--border); }
     .results dt { font-size: 0.88rem; color: var(--muted); }
-    .results dd { font-family: var(--mono); font-size: 0.88rem; text-align: right; }
+    .results dd { font-family: var(--mono); font-size: 0.88rem; text-align: right; min-width: 0; overflow-wrap: anywhere; }
     .results dd.hit { color: var(--accent); }
 
     /* Plots */
@@ -379,6 +379,91 @@
 
 /*END dijk-css*/
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*BEGIN pipe-css*/
+    /* Pipe flow */
+    .diagram .pipe-wall { fill: var(--muted); fill-opacity: 0.18; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .fluid { fill: var(--accent); fill-opacity: 0.08; }
+    .diagram .pdot { fill: var(--accent); }
+    .diagram .prof { fill: none; stroke: var(--warm); stroke-width: 2; }
+    .plot .curve-m { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.8; }
+    .plot .band { fill: var(--muted); fill-opacity: 0.12; }
+
+/*END pipe-css*/
+
+
+
+/*BEGIN kmap-css*/
+    /* Karnaugh map */
+    .diagram .kc { fill: var(--bg); stroke: var(--border); stroke-width: 1.2; cursor: pointer; }
+    .diagram .kc:hover { stroke: var(--muted); }
+    .diagram .kc.on { fill: var(--accent); fill-opacity: 0.1; }
+    .diagram .kc.dc { fill: var(--muted); fill-opacity: 0.12; }
+    .diagram .kv { fill: var(--ink); font-size: 20px; text-anchor: middle; pointer-events: none; }
+    .diagram .kv.one { fill: var(--accent); font-weight: 600; }
+    .diagram .kv.x { fill: var(--muted); }
+    .diagram .kn { font-size: 9px; text-anchor: end; pointer-events: none; opacity: 0.8; }
+    .diagram .kg { fill-opacity: 0.1; stroke-width: 2.6; pointer-events: none; }
+    .diagram .kh { text-anchor: middle; fill: var(--ink); font-size: 13px; }
+    .tt-wrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 3px; }
+    .tt { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 0.82rem; text-align: center; }
+    .tt th, .tt td { padding: 3px 6px; border-bottom: 1px solid var(--border); }
+    .tt th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 400; }
+    .tt td.out button { font: inherit; width: 100%; padding: 1px 0; background: none; border: 0; color: var(--ink); cursor: pointer; border-radius: 2px; }
+    .tt td.out button:hover { background: var(--border); }
+    .tt td.out.one button { color: var(--accent); font-weight: 600; }
+    .tt td.out.x button { color: var(--muted); }
+    .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+
+/*END kmap-css*/
+
+
+
+
+/*BEGIN fsm-css*/
+    /* State machine */
+    .diagram .fn { fill: var(--bg); stroke: var(--ink); stroke-width: 1.7; transition: fill 0.2s; }
+    .diagram .fn.cur { fill: var(--accent); fill-opacity: 0.28; stroke: var(--accent); stroke-width: 2.6; }
+    .diagram .fe { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .fe.hot { stroke: var(--warm); stroke-width: 2.8; }
+    .diagram .fa { fill: var(--ink); }
+    .diagram .fa.hot { fill: var(--warm); }
+    .diagram .fl { text-anchor: middle; font-size: 12px; fill: var(--accent); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+    .diagram .fs { text-anchor: middle; fill: var(--ink); font-size: 13px; }
+    .diagram .fz { text-anchor: middle; font-size: 10px; }
+    .fsb { font-family: var(--mono); letter-spacing: 0.08em; }
+    .fsb b { color: var(--accent); }
+
+/*END fsm-css*/
+
+/*BEGIN pid-css*/
+    /* Bode and PID: keep the step response on screen while tuning */
+    .pid-live { position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -2px 18px; padding: 8px 2px 6px; border-bottom: 1px solid var(--border); }
+    .pid-live .plot { max-height: 30vh; }
+    .pid-live .plot-note { margin-top: 2px; }
+    #pdMag, #pdPhase { max-width: 540px; margin-left: auto; margin-right: auto; }
+
+/*END pid-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -416,8 +501,8 @@
 
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
-    <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, controls, and robotics. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
-    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a></nav>
+    <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, fluids, controls, robotics, and digital logic. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
 
     <div class="divider"></div>
 
@@ -762,6 +847,154 @@
 
 <!--END dijk-->
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--BEGIN pipe-->
+    <!-- Pipe flow -->
+    <section class="calc" id="pipe">
+      <p class="calc-course">MAE 308</p>
+      <h2>Pipe flow &amp; the Moody chart</h2>
+      <p class="calc-note">Push a fluid through a pipe and see what the pipe costs you: the Reynolds number decides whether the flow is smooth or turbulent, the friction factor comes from the Moody chart, and that gives the pressure drop and the pump power. The dots move at the real speed of each layer of the flow.</p>
+      <p class="formula">Re = ρ·V·D / μ &nbsp;&nbsp; h<sub>f</sub> = f · (L/D) · V²/(2g) &nbsp;&nbsp; Δp = ρ·g·h<sub>f</sub> &nbsp;&nbsp; P = Δp·Q<br>laminar: f = 64/Re &nbsp;&nbsp; turbulent (Colebrook): 1/√f = −2 log<sub>10</sub>( (ε/D)/3.7 + 2.51/(Re·√f) )</p>
+      <figure class="diagram">
+        <svg id="pfDiagram" viewBox="0 0 560 200" role="img" aria-label="Fluid flowing through a pipe, with the velocity profile"></svg>
+        <div class="diagram-bar">
+          <p class="plot-note" id="pfNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="pfFields"></div>
+        <dl class="results" id="pfResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="pfMoody" viewBox="0 0 480 320" role="img" aria-label="Moody chart of friction factor against Reynolds number"></svg>
+        <p class="plot-note"><span style="color:var(--accent)">━</span> your pipe's relative roughness &nbsp;·&nbsp; grey: other roughnesses &nbsp;·&nbsp; the dot is the flow you set</p>
+      </div>
+    </section>
+
+<!--END pipe-->
+
+
+
+<!--BEGIN kmap-->
+    <!-- Karnaugh map -->
+    <section class="calc" id="kmap">
+      <p class="calc-course">ECE 212</p>
+      <h2>Karnaugh map &amp; logic minimizer</h2>
+      <p class="calc-note">Tap a cell, or a row of the truth table, to cycle 0 → 1 → X (don't care). The simplest sum-of-products or product-of-sums is found with the Quine–McCluskey method and the groups are drawn on the map, including the ones that wrap around the edges.</p>
+      <p class="formula">Group 1s (and Xs) in rectangles of 1, 2, 4, 8 or 16 cells. A bigger group drops more variables. Neighboring cells differ in one bit, so the map is a torus: left touches right, top touches bottom.</p>
+      <figure class="diagram">
+        <svg id="kmSvg" viewBox="0 0 560 330" role="img" aria-label="Karnaugh map with grouped cells"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="km2" type="button">2 variables</button>
+            <button class="clear" id="km3" type="button">3 variables</button>
+            <button class="clear active" id="km4" type="button">4 variables</button>
+          </div>
+          <div class="buttons">
+            <button class="clear active" id="kmSop" type="button">sum of products</button>
+            <button class="clear" id="kmPos" type="button">product of sums</button>
+          </div>
+        </div>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="kmEx" type="button">example</button>
+            <button class="clear" id="kmRand" type="button">random</button>
+            <button class="clear" id="kmClear" type="button">clear</button>
+          </div>
+          <p class="plot-note" id="kmNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="tt-wrap"><table class="tt" id="kmTable"></table></div>
+        <dl class="results" id="kmResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END kmap-->
+
+
+
+
+<!--BEGIN fsm-->
+    <!-- Sequence detector -->
+    <section class="calc" id="fsm">
+      <p class="calc-course">ECE 212</p>
+      <h2>Sequence detector state machine</h2>
+      <p class="calc-note">Type a bit pattern (up to 6 bits) and feed the machine one bit at a time. It is a Moore machine with overlapping detection: the output goes to 1 whenever the last bits entered match the pattern, and the matching bits can count toward the next match.</p>
+      <p class="formula">state S<sub>i</sub> means the last i bits entered match the first i bits of the pattern<br>next state: the longest prefix of the pattern that is a suffix of (what we matched + the new bit)</p>
+      <figure class="diagram">
+        <svg id="fsSvg" viewBox="0 0 560 240" role="img" aria-label="State diagram of the sequence detector"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="fs0" type="button">feed 0</button>
+            <button class="clear" id="fs1" type="button">feed 1</button>
+            <button class="clear" id="fsRand" type="button">feed 8 random</button>
+            <button class="clear" id="fsReset" type="button">reset</button>
+          </div>
+          <p class="plot-note" id="fsNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields" id="fsFields"></div>
+        <dl class="results" id="fsResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END fsm-->
+
+<!--BEGIN pid-->
+    <!-- Bode plot and PID tuning -->
+    <section class="calc" id="pid">
+      <p class="calc-course">MAE 435</p>
+      <h2>Bode plot &amp; PID tuning</h2>
+      <p class="calc-note">A PID controller wrapped around a plant. Turn the three gains and watch the open-loop Bode plot, the stability margins, and the closed-loop step response change together. Proportional gain sets how hard it pushes, integral removes leftover error, derivative adds damping.</p>
+      <p class="formula">C(s) = K<sub>p</sub> + K<sub>i</sub>/s + K<sub>d</sub>·N·s / (s + N) &nbsp;&nbsp; L(s) = C(s)·G(s) &nbsp;&nbsp; G(s) = 1 / ((s+p₁)(s+p₂)(s+p₃))<br>phase margin PM = 180° + ∠L(jω<sub>gc</sub>) where |L| = 1 &nbsp;&nbsp; gain margin GM = 1/|L(jω<sub>pc</sub>)| where ∠L = −180° (shown in dB)</p>
+      <figure class="diagram">
+        <svg id="pdBlock" viewBox="0 0 560 110" role="img" aria-label="Feedback loop: reference, summing junction, PID controller, plant, output"></svg>
+        <div class="diagram-bar">
+          <button class="clear" id="pdPlay" type="button">↻ replay step</button>
+          <p class="plot-note" id="pdNote"></p>
+        </div>
+      </figure>
+      <div class="pid-live">
+        <svg class="plot" id="pdStep" viewBox="0 0 480 200" role="img" aria-label="Closed-loop step response"></svg>
+        <p class="plot-note" id="pdLive"></p>
+      </div>
+      <div class="calc-body">
+        <div>
+          <div class="fields" id="pdGains"></div>
+          <div class="fields two" id="pdPlant" style="margin-top:22px"></div>
+        </div>
+        <dl class="results" id="pdResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="pdMag" viewBox="0 0 480 220" role="img" aria-label="Bode magnitude of the open loop"></svg>
+        <svg class="plot" id="pdPhase" viewBox="0 0 480 240" role="img" aria-label="Bode phase of the open loop" style="margin-top:6px"></svg>
+        <p class="plot-note">open loop L(jω). Dashed: 0 dB and −180°. Dots mark the gain crossover ω<sub>gc</sub> and the phase crossover ω<sub>pc</sub>; the bars show the margins</p>
+      </div>
+    </section>
+
+<!--END pid-->
+
     <footer>
       <span class="footer-copy">© 2026 Logan Calloway</span>
     </footer>
@@ -802,7 +1035,9 @@
       Tl: [['s', 1], ['min', 60], ['h', 3600]],
       Ar: [['cm²', 1e-4], ['m²', 1]],
       Rs: [['rad/s', 1]],
-      G: [['', 1]]
+      G: [['', 1]],
+      Q: [['mL/s', 1e-6], ['L/s', 1e-3], ['m³/s', 1]],
+      Mu: [['mPa·s', 1e-3], ['Pa·s', 1]]
     };
 
     // 4 significant digits, no trailing zeros
@@ -876,7 +1111,7 @@
     // ---------- line plots ----------
     let plotCount = 0;
     function plot(svg, o) {
-      const W = 480, H = 250, L = 66, R = 14, T = 14, B = 40;
+      const W = 480, H = o.H || 250, L = 66, R = 14, T = 14, B = 40;
       const id = 'clip' + (++plotCount);
       const sx = x => L + (x / o.xmax) * (W - L - R);
       const sy = y => T + ((o.ymax - y) / (o.ymax - o.ymin)) * (H - T - B);
@@ -2882,6 +3117,590 @@
     })();
 
 /*END dijk-js*/
+/*BEGIN pipe-js*/
+    // ---------- Pipe flow and the Moody chart ----------
+    (function () {
+      const svg = $('pfDiagram'), moody = $('pfMoody'), out = $('pfResults'), box = $('pfFields');
+      const FLUID = [['Water, 20 °C', 998, 1.002e-3], ['Air, 20 °C', 1.204, 1.825e-5], ['Light oil', 880, 0.03], ['Glycerin, 20 °C', 1260, 1.41], ['Custom']];
+      const PIPE = [['Drawn tubing (smooth)', 1.5e-6], ['PVC plastic', 1.5e-6], ['Commercial steel', 4.5e-5], ['Galvanized iron', 1.5e-4], ['Cast iron', 2.6e-4], ['Concrete', 1e-3], ['Custom']];
+      function preset(label, list) {
+        const w = document.createElement('label'); w.className = 'field';
+        w.innerHTML = '<span class="field-label">' + label + '</span><span class="field-row"><select aria-label="' + label + '"></select></span>';
+        const s = w.querySelector('select'); list.forEach(m => s.append(new Option(m[0]))); box.append(w); return s;
+      }
+      const selF = preset('Fluid', FLUID);
+      const rho = field(box, 'Density ρ', 'Rho', 998), mu = field(box, 'Viscosity μ', 'Mu', 1.002e-3);
+      const selP = preset('Pipe material', PIPE); selP.selectedIndex = 2;
+      const eps = field(box, 'Roughness ε', 'Ld', 4.5e-5), D = field(box, 'Diameter D', 'Ld', 0.05);
+      const Lf = field(box, 'Length L', 'Ld', 100), Q = field(box, 'Flow rate Q', 'Q', 0.005);
+      const g = 9.81;
+      let S = null, dots = [], tNow = 0;
+
+      // Colebrook for turbulent flow, 64/Re for laminar
+      function colebrook(Re, rr) {
+        let f = 0.02;
+        for (let i = 0; i < 60; i++) f = Math.pow(-2 * Math.log10(rr / 3.7 + 2.51 / (Re * Math.sqrt(f))), -2);
+        return f;
+      }
+      const friction = (Re, rr) => Re < 2300 ? 64 / Re : colebrook(Math.max(Re, 4000), rr);
+
+      // velocity of a layer at fraction y of the radius, in units of the mean speed
+      const uLam = y => 2 * (1 - y * y);
+      const uTur = y => 1.2245 * Math.pow(Math.max(1 - Math.abs(y), 0.0001), 1 / 7);
+
+      // the pipe, with dots in lanes moving at the speed of their layer
+      const PX0 = 30, PX1 = 530, CY = 98, RPX = 56;
+      const LANES = 11, PER = 9;
+      function drawStatic() {
+        let s = '<rect class="fluid" x="' + PX0 + '" y="' + (CY - RPX) + '" width="' + (PX1 - PX0) + '" height="' + 2 * RPX + '"/>' +
+          '<path class="pipe-wall" d="M' + PX0 + ' ' + (CY - RPX - 8) + 'H' + PX1 + 'V' + (CY - RPX) + 'H' + PX0 + 'ZM' + PX0 + ' ' + (CY + RPX) + 'H' + PX1 + 'V' + (CY + RPX + 8) + 'H' + PX0 + 'Z"/>';
+        s += '<path class="zero" d="M' + PX0 + ' ' + CY + 'H' + PX1 + '" opacity="0.5"/>';
+        s += '<g id="pfDots"></g><path class="prof" id="pfProf" d=""/><text id="pfProfLab" x="540" y="' + (CY + RPX + 28) + '" text-anchor="end"></text>';
+        s += '<path class="arrow" d="M' + (PX0 + 6) + ' ' + (CY - RPX - 22) + 'h30" stroke="var(--ink)" stroke-width="1.7"/><path class="arrow" d="M' + (PX0 + 36) + ' ' + (CY - RPX - 26) + 'l8 4l-8 4Z"/><text x="' + (PX0 + 52) + '" y="' + (CY - RPX - 18) + '">flow</text>';
+        svg.innerHTML = s;
+        const g2 = $('pfDots'); let d = '';
+        dots = [];
+        for (let l = 0; l < LANES; l++) for (let k = 0; k < PER; k++) {
+          const y = (l - (LANES - 1) / 2) / ((LANES - 1) / 2) * 0.9;
+          dots.push({ y, x: Math.random() * (PX1 - PX0), ph: Math.random() * 6.28 });
+          d += '<circle class="pdot" r="2.6" opacity="0.85"/>';
+        }
+        g2.innerHTML = d;
+      }
+      drawStatic();
+
+      function frame(dt) {
+        if (!S) return;
+        tNow += dt;
+        const els = $('pfDots').children, turb = S.Re >= 2300, speed = clamp(S.V * 40, 14, 230);
+        dots.forEach((p, i) => {
+          const u = turb ? uTur(p.y) : uLam(p.y);
+          p.x = (p.x + dt * speed * u) % (PX1 - PX0);
+          const wob = turb ? Math.sin(tNow * (4 + S.Re / 4e4) + p.ph) * 4 * Math.min(1, (S.Re - 2300) / 6000) : 0;
+          els[i].setAttribute('cx', f1(PX0 + p.x)); els[i].setAttribute('cy', f1(CY + p.y * RPX + wob));
+        });
+      }
+
+      function profile() {
+        const turb = S.Re >= 2300;
+        let d = '';
+        for (let i = 0; i <= 40; i++) {
+          const y = -1 + 2 * i / 40, u = turb ? uTur(y) : uLam(y);
+          d += (i ? 'L' : 'M') + f1(440 + 55 * u / 2 * 1.0 * 1.6) + ' ' + f1(CY + y * RPX);
+        }
+        $('pfProf').setAttribute('d', d + 'M440 ' + (CY - RPX) + 'V' + (CY + RPX));
+        setText('pfProfLab', turb ? 'turbulent profile' : 'laminar profile');
+      }
+
+      // ----- Moody chart (log-log) -----
+      function drawMoody() {
+        const W = 480, H = 320, L = 66, Rm = 14, T = 12, B = 44;
+        const x0 = Math.log10(600), x1 = Math.log10(1e8), y0 = Math.log10(0.005), y1 = Math.log10(0.1);
+        const sx = Re => L + (Math.log10(Re) - x0) / (x1 - x0) * (W - L - Rm), sy = f => T + (y1 - Math.log10(f)) / (y1 - y0) * (H - T - B);
+        let s = '<rect class="band" x="' + f1(sx(2300)) + '" y="' + T + '" width="' + f1(sx(4000) - sx(2300)) + '" height="' + (H - T - B) + '"/>';
+        for (let e = 3; e <= 8; e++) s += '<line class="grid" x1="' + f1(sx(Math.pow(10, e))) + '" x2="' + f1(sx(Math.pow(10, e))) + '" y1="' + T + '" y2="' + (H - B) + '"/><text x="' + f1(sx(Math.pow(10, e))) + '" y="' + (H - B + 16) + '" text-anchor="middle">1e' + e + '</text>';
+        [0.01, 0.02, 0.03, 0.04, 0.06, 0.08, 0.1].forEach(f => { s += '<line class="grid" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + f1(sy(f)) + '" y2="' + f1(sy(f)) + '"/><text x="' + (L - 6) + '" y="' + f1(sy(f) + 4) + '" text-anchor="end">' + f + '</text>'; });
+        s += '<line class="axis" x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '"/><line class="axis" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+        s += '<text x="' + (L + (W - L - Rm) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Reynolds number Re</text><text x="10" y="' + ((T + H - B) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((T + H - B) / 2) + ')">friction factor f</text>';
+        s += '<text x="' + f1((sx(2300) + sx(4000)) / 2) + '" y="' + (T + 12) + '" text-anchor="middle">transition</text>';
+        // laminar line
+        s += '<path class="curve-m" d="M' + f1(sx(600)) + ' ' + f1(clamp(sy(64 / 600), T, H - B)) + 'L' + f1(sx(2300)) + ' ' + f1(sy(64 / 2300)) + '"/>';
+        const rrs = [0, 1e-5, 1e-4, 1e-3, 1e-2, 0.05];
+        const curve = rr => { let d = ''; for (let i = 0; i <= 70; i++) { const Re = Math.pow(10, Math.log10(4000) + (8 - Math.log10(4000)) * i / 70), f = colebrook(Re, rr); d += (i ? 'L' : 'M') + f1(sx(Re)) + ' ' + f1(clamp(sy(f), T, H - B)); } return d; };
+        s += '<g clip-path="url(#pfClip)"><defs><clipPath id="pfClip"><rect x="' + L + '" y="' + T + '" width="' + (W - L - Rm) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+        rrs.forEach(rr => { s += '<path class="curve-m" d="' + curve(rr) + '"/>'; });
+        if (S && S.rr > 0) s += '<path class="curve" d="' + curve(S.rr) + '"/>';
+        s += '</g>';
+        s += '<text x="' + (W - Rm - 2) + '" y="' + f1(sy(colebrook(1e8, 0)) - 5) + '" text-anchor="end" style="font-size:9px">smooth pipe</text>';
+        s += '<text x="' + f1(sx(1150)) + '" y="' + f1(sy(0.052)) + '" style="font-size:9px">laminar 64/Re</text>';
+        rrs.slice(1).forEach(rr => { const f = colebrook(1e8, rr); if (f < 0.1) s += '<text x="' + (W - Rm - 2) + '" y="' + f1(sy(f) - 4) + '" text-anchor="end" style="font-size:9px">ε/D ' + rr + '</text>'; });
+        if (S) {
+          const X = sx(clamp(S.Re, 600, 1e8)), Y = clamp(sy(S.f), T + 16, H - B - 6), off = S.Re < 600 || S.f > 0.1;
+          s += '<circle class="dot" cx="' + f1(X) + '" cy="' + f1(Y) + '" r="5.5" stroke="var(--bg)" stroke-width="2"/><text class="dot-label" x="' + f1(X + (X > 330 ? -9 : 9)) + '" y="' + f1(off ? Y + 24 : Y - 9) + '" text-anchor="' + (X > 330 ? 'end' : 'start') + '">f = ' + trim(S.f) + (off ? ' (off the chart)' : '') + '</text>';
+        }
+        moody.innerHTML = s;
+      }
+
+      function update() {
+        const R = rho.get(), M = mu.get(), e = eps.get(), d = D.get(), l = Lf.get(), q = Q.get();
+        if (!(R > 0 && M > 0 && e >= 0 && d > 0 && l > 0 && q > 0)) { show(out, [['Enter positive size, flow rate and fluid properties', '—']]); S = null; setText('pfNote', ''); drawMoody(); return; }
+        const A = Math.PI * d * d / 4, V = q / A, Re = R * V * d / M, rr = e / d;
+        const f = friction(Re, rr), hf = f * l / d * V * V / (2 * g), dp = R * g * hf, P = dp * q;
+        S = { V, Re, rr, f };
+        const regime = Re < 2300 ? 'Laminar' : Re < 4000 ? 'Transitional (unpredictable)' : 'Turbulent';
+        const rows = [
+          ['Mean speed V', trim(V) + ' m/s'],
+          ['Reynolds number Re', trim(Re), true],
+          ['Flow regime', regime, true],
+          ['Relative roughness ε/D', trim(rr)],
+          ['Friction factor f', trim(f) + (Re >= 2300 && Re < 4000 ? '  (taken at Re = 4000)' : '')],
+          ['Head loss h<sub>f</sub>', trim(hf) + ' m of fluid'],
+          ['Pressure drop Δp', withUnit(UNITS.S, dp)],
+          ['Pump power to push it', withUnit(UNITS.P, P)]
+        ];
+        if (Re >= 4000 && rr > 0) { const fs = colebrook(Re, 0); rows.push(['Friction factor if it were smooth', trim(fs)], ['Extra loss from roughness', trim(100 * (f / fs - 1)) + '%']); }
+        show(out, rows);
+        setText('pfNote', 'the middle layer moves ' + (Re < 2300 ? '2×' : '1.22×') + ' the mean speed; the layer at the wall does not move');
+        profile(); drawMoody();
+      }
+
+      selF.addEventListener('change', () => { const m = FLUID[selF.selectedIndex]; if (m.length > 1) { rho.set(m[1]); mu.set(m[2]); update(); } });
+      selP.addEventListener('change', () => { const m = PIPE[selP.selectedIndex]; if (m.length > 1) { eps.set(m[1]); update(); } });
+      [rho, mu].forEach(f => f.onChange(() => { selF.selectedIndex = FLUID.length - 1; update(); }));
+      eps.onChange(() => { selP.selectedIndex = PIPE.length - 1; update(); });
+      [D, Lf, Q].forEach(f => f.onChange(update));
+      whileVisible(svg, frame);
+      update();
+    })();
+
+/*END pipe-js*/
+/*BEGIN kmap-js*/
+    // ---------- Karnaugh map ----------
+    (function () {
+      const svg = $('kmSvg'), tbl = $('kmTable'), out = $('kmResults');
+      const NAMES = ['A', 'B', 'C', 'D'], COL = ['var(--accent)', 'var(--warm)', '#6fa85e', '#b072c6', '#3fa3a3', '#c9a43c', '#d4627a', '#7a86d6'];
+      const store = { 2: [0, 1, 0, 0], 3: Array(8).fill(0), 4: Array(16).fill(0) };
+      store[2] = [0, 1, 1, 0]; store[3] = [0, 0, 1, 1, 0, 1, 1, 0]; store[4] = [0, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 1, 1, 0, 2, 1];  // 4: sum m(4,8,10,11,12,15)+d(9,14)
+      let n = 4, mode = 'sop';
+      const GRAY = [[0, 1], [0, 1, 3, 2]];
+      const dims = () => n === 2 ? [1, 1] : n === 3 ? [1, 2] : [2, 2];       // row bits, column bits
+      const CS = 68;
+      const lit = (bits, mask, nn, comp) => {                                  // product term as a string
+        let s = ''; for (let i = 0; i < nn; i++) { const b = nn - 1 - i; if (mask >> b & 1) continue; const one = (bits >> b & 1) === 1; s += NAMES[i] + (one !== !!comp ? '' : '′'); }
+        return s;
+      };
+
+      // Quine-McCluskey. terms: minterms to cover, dcs: don't cares. returns {pis, chosen}
+      function qm(nn, ones, dcs) {
+        if (!ones.length) return { pis: [], chosen: [] };
+        let cur = new Map(); [...ones, ...dcs].forEach(m => cur.set(m + ':0', { v: m, m: 0 }));
+        const pis = [];
+        while (cur.size) {
+          const arr = [...cur.values()], used = new Set(), nxt = new Map();
+          for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) {
+            const a = arr[i], b = arr[j]; if (a.m !== b.m) continue;
+            const d = a.v ^ b.v; if (d && (d & (d - 1)) === 0) { used.add(i); used.add(j); const t = { v: a.v & ~d, m: a.m | d }; nxt.set(t.v + ':' + t.m, t); }
+          }
+          arr.forEach((t, i) => { if (!used.has(i)) pis.push(t); });
+          cur = nxt;
+        }
+        const covers = (t, m) => (m & ~t.m) === t.v;
+        const need = new Set(ones), chosen = [];
+        const take = t => { chosen.push(t); [...need].forEach(m => { if (covers(t, m)) need.delete(m); }); };
+        ones.forEach(m => { const c = pis.filter(t => covers(t, m)); if (c.length === 1 && !chosen.includes(c[0])) take(c[0]); });
+        if (need.size) {
+          const rest = pis.filter(t => !chosen.includes(t) && [...need].some(m => covers(t, m)));
+          const ls = t => nn - bitcount(t.m);
+          let best = null;
+          const rec = (i, pick, left) => {
+            if (!left.length) { const cost = [pick.length, pick.reduce((s, t) => s + ls(t), 0)]; if (!best || cost[0] < best.cost[0] || (cost[0] === best.cost[0] && cost[1] < best.cost[1])) best = { cost, pick: pick.slice() }; return; }
+            if (i >= rest.length || (best && pick.length >= best.cost[0])) return;
+            const t = rest[i];
+            const nl = left.filter(m => !covers(t, m));
+            if (nl.length < left.length) { pick.push(t); rec(i + 1, pick, nl); pick.pop(); }
+            rec(i + 1, pick, left);
+          };
+          rec(0, [], [...need]); best.pick.forEach(t => chosen.push(t));
+        }
+        return { pis, chosen };
+      }
+      const bitcount = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+
+      // cyclic run of sorted indices within 0..N-1 into one or two segments
+      function segs(set, N) {
+        const a = [...set].sort((x, y) => x - y);
+        if (a.length === N) return [[0, N - 1]];
+        let s = a.find(i => !set.has((i + N - 1) % N)); const len = a.length;
+        return s + len <= N ? [[s, s + len - 1]] : [[s, N - 1], [0, s + len - 1 - N]];
+      }
+
+      function cellPos(m) {
+        const [rb, cb] = dims(), rc = m >> cb, cc = m & ((1 << cb) - 1);
+        return [GRAY[rb - 1].indexOf(rc), GRAY[cb - 1].indexOf(cc)];
+      }
+      function render() {
+        const vals = store[n], N = 1 << n, [rb, cb] = dims(), R = 1 << rb, C = 1 << cb;
+        const ones = [], zeros = [], dcs = [];
+        vals.forEach((v, m) => (v === 1 ? ones : v === 2 ? dcs : zeros).push(m));
+        const X0 = 560 / 2 - C * CS / 2 + 20, Y0 = 62;
+        const tgt = mode === 'sop' ? ones : zeros;
+        const res = qm(n, tgt, dcs);
+        const key = t => { let k = ''; for (let i = 0; i < n; i++) if (!(t.m >> (n - 1 - i) & 1)) k += NAMES[i]; return k; };
+        res.chosen.sort((p, q) => key(p).localeCompare(key(q)) || p.v - q.v);
+        let s = '';
+        // headers
+        const code = (g, bits) => g.toString(2).padStart(bits, '0');
+        const rowVars = NAMES.slice(0, rb).join(''), colVars = NAMES.slice(rb, n).join('');
+        for (let c = 0; c < C; c++) s += '<text class="kh" x="' + (X0 + c * CS + CS / 2) + '" y="' + (Y0 - 10) + '">' + code(GRAY[cb - 1][c], cb) + '</text>';
+        for (let r = 0; r < R; r++) s += '<text class="kh" x="' + (X0 - 12) + '" y="' + (Y0 + r * CS + CS / 2 + 5) + '" text-anchor="end" style="text-anchor:end">' + code(GRAY[rb - 1][r], rb) + '</text>';
+        s += '<text x="' + (X0 + C * CS / 2) + '" y="' + (Y0 - 34) + '" text-anchor="middle" style="text-anchor:middle">' + colVars + '</text><text x="' + (X0 - 56) + '" y="' + (Y0 + R * CS / 2 + 5) + '" style="text-anchor:middle">' + rowVars + '</text>';
+        // cells
+        for (let m = 0; m < N; m++) {
+          const [r, c] = cellPos(m), v = vals[m], x = X0 + c * CS, y = Y0 + r * CS;
+          s += '<g data-m="' + m + '"><rect class="kc' + (v === 1 ? ' on' : v === 2 ? ' dc' : '') + '" x="' + x + '" y="' + y + '" width="' + CS + '" height="' + CS + '"/>' +
+            '<text class="kv' + (v === 1 ? ' one' : v === 2 ? ' x' : '') + '" x="' + (x + CS / 2) + '" y="' + (y + CS / 2 + 7) + '">' + (v === 2 ? 'X' : v) + '</text><text class="kn" x="' + (x + CS - 5) + '" y="' + (y + 12) + '">' + m + '</text></g>';
+        }
+        // groups
+        res.chosen.forEach((t, gi) => {
+          const cells = []; for (let m = 0; m < N; m++) if ((m & ~t.m) === t.v) cells.push(m);
+          const rs = new Set(), cs = new Set(); cells.forEach(m => { const [r, c] = cellPos(m); rs.add(r); cs.add(c); });
+          const pad = 4 + (gi % 3) * 3, col = COL[gi % COL.length];
+          segs(rs, R).forEach(a => segs(cs, C).forEach(b => {
+            s += '<rect class="kg" x="' + (X0 + b[0] * CS + pad) + '" y="' + (Y0 + a[0] * CS + pad) + '" width="' + ((b[1] - b[0] + 1) * CS - 2 * pad) + '" height="' + ((a[1] - a[0] + 1) * CS - 2 * pad) + '" rx="14" fill="' + col + '" stroke="' + col + '"/>';
+          }));
+        });
+        svg.innerHTML = s;
+
+        // truth table
+        let h = '<thead><tr>' + NAMES.slice(0, n).map(v => '<th>' + v + '</th>').join('') + '<th>m</th><th>F</th></tr></thead><tbody>';
+        for (let m = 0; m < N; m++) h += '<tr>' + NAMES.slice(0, n).map((_, i) => '<td>' + (m >> (n - 1 - i) & 1) + '</td>').join('') + '<td>' + m + '</td><td class="out' + (vals[m] === 1 ? ' one' : vals[m] === 2 ? ' x' : '') + '"><button type="button" data-m="' + m + '" aria-label="F for minterm ' + m + '">' + (vals[m] === 2 ? 'X' : vals[m]) + '</button></td></tr>';
+        tbl.innerHTML = h + '</tbody>';
+
+        // result
+        const rows = [];
+        let expr;
+        if (!ones.length && !dcs.length) expr = '0'; else if (!zeros.length) expr = '1';
+        else if (!ones.length) expr = '0'; else {
+          if (mode === 'sop') expr = res.chosen.map(t => lit(t.v, t.m, n, false) || '1').join(' + ');
+          else { expr = res.chosen.map(t => { const l = []; for (let i = 0; i < n; i++) { const b = n - 1 - i; if (t.m >> b & 1) continue; l.push(NAMES[i] + ((t.v >> b & 1) ? '′' : '')); } return l.length > 1 ? '(' + l.join(' + ') + ')' : l[0]; }).join(''); if (!expr) expr = '0'; }
+        }
+        if (mode === 'pos' && !zeros.length) expr = '1';
+        if (mode === 'pos' && !ones.length && zeros.length === 0) expr = '0';
+        rows.push(['F', expr, true]);
+        const nTerms = (expr === '0' || expr === '1') ? 0 : res.chosen.length;
+        const nLits = res.chosen.reduce((a, t) => a + n - bitcount(t.m), 0);
+        if (nTerms) rows.push(['Groups', String(nTerms)], ['Literals', String(nLits)], ['Prime implicants found', String(res.pis.length)], ['Gates', mode === 'sop' ? res.chosen.filter(t => n - bitcount(t.m) > 1).length + ' AND, ' + (nTerms > 1 ? '1 OR' : 'no OR') : res.chosen.filter(t => n - bitcount(t.m) > 1).length + ' OR, ' + (nTerms > 1 ? '1 AND' : 'no AND')]);
+        rows.push(['Ones / zeros / don’t cares', ones.length + ' / ' + zeros.length + ' / ' + dcs.length]);
+        show(out, rows);
+        // legend of groups
+        if (nTerms) {
+          let lg = '';
+          res.chosen.forEach((t, gi) => {
+            const cells = []; for (let m = 0; m < N; m++) if ((m & ~t.m) === t.v) cells.push(m);
+            const term = mode === 'sop' ? (lit(t.v, t.m, n, false) || '1') : (() => { const l = []; for (let i = 0; i < n; i++) { const b = n - 1 - i; if (t.m >> b & 1) continue; l.push(NAMES[i] + ((t.v >> b & 1) ? '′' : '')); } return '(' + l.join(' + ') + ')'; })();
+            lg += '<div><dt><span class="sw" style="background:' + COL[gi % COL.length] + '"></span>' + term + '</dt><dd>' + cells.filter(m => vals[m] !== 2).join(', ') + '</dd></div>';
+          });
+          out.insertAdjacentHTML('beforeend', lg);
+        }
+        setText('kmNote', mode === 'sop' ? 'groups of 1s give F directly' : 'groups of 0s give the complement F′; flipping it gives a product of sums');
+      }
+      const cycle = m => { store[n][m] = (store[n][m] + 1) % 3; render(); };
+      svg.addEventListener('click', e => { const g = e.target.closest('[data-m]'); if (g) cycle(+g.dataset.m); });
+      tbl.addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) cycle(+b.dataset.m); });
+      const nb = { 2: $('km2'), 3: $('km3'), 4: $('km4') };
+      Object.entries(nb).forEach(([k, b]) => b.addEventListener('click', () => { n = +k; Object.values(nb).forEach(x => x.classList.toggle('active', x === b)); render(); }));
+      const sb = { sop: $('kmSop'), pos: $('kmPos') };
+      Object.entries(sb).forEach(([k, b]) => b.addEventListener('click', () => { mode = k; Object.values(sb).forEach(x => x.classList.toggle('active', x === b)); render(); }));
+      const EX = { 2: [0, 1, 1, 0], 3: [0, 0, 1, 1, 0, 1, 1, 0], 4: [0, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 1, 1, 0, 2, 1] };
+      $('kmEx').addEventListener('click', () => { store[n] = EX[n].slice(); render(); });
+      $('kmRand').addEventListener('click', () => { store[n] = store[n].map(() => { const r = Math.random(); return r < 0.45 ? 1 : r < 0.55 ? 2 : 0; }); render(); });
+      $('kmClear').addEventListener('click', () => { store[n] = Array(1 << n).fill(0); render(); });
+      render();
+    })();
+
+/*END kmap-js*/
+/*BEGIN fsm-js*/
+    // ---------- Sequence detector ----------
+    (function () {
+      const svg = $('fsSvg'), out = $('fsResults');
+      const wrap = document.createElement('label'); wrap.className = 'field';
+      wrap.innerHTML = '<span class="field-label">Pattern to detect</span><span class="field-row"><input type="text" id="fsPat" inputmode="numeric" maxlength="6" value="1011" autocomplete="off" spellcheck="false"></span>';
+      $('fsFields').append(wrap);
+      const pat = wrap.querySelector('input');
+      let P = '1011', cur = 0, last = null, hist = [], count = 0;
+
+      // KMP automaton: delta[state][bit]
+      function build(p) {
+        const k = p.length, d = [];
+        for (let s = 0; s <= k; s++) {
+          d[s] = {};
+          for (const b of ['0', '1']) {
+            const t = (p.slice(0, s) + b);
+            let j = Math.min(t.length, k);
+            while (j > 0 && t.slice(t.length - j) !== p.slice(0, j)) j--;
+            d[s][b] = j;
+          }
+        }
+        return d;
+      }
+      let D = build(P);
+
+      function draw() {
+        const k = P.length, cy = 80, r = 22, dx = Math.min(86, 480 / k), X0 = (560 - dx * k) / 2 + 6, cx = i => X0 + i * dx;
+        const arcs = [];                       // back arcs {i, j, b}
+        const loops = [];
+        for (let i = 0; i <= k; i++) for (const b of ['0', '1']) {
+          const j = D[i][b];
+          if (i < k && j === i + 1) continue;
+          if (j === i) loops.push({ i, b }); else arcs.push({ i, j, b });
+        }
+        const arrive = {}, depart = {};
+        arcs.forEach(a => { (arrive[a.j] = arrive[a.j] || []).push(a); (depart[a.i] = depart[a.i] || []).push(a); });
+        const off = (list, a, w) => list.length < 2 ? 0 : (list.indexOf(a) - (list.length - 1) / 2) * Math.min(w, 2 * (r - 6) / (list.length - 1));
+        let maxH = 0;
+        let s = '', labels = '';
+        const hot = (i, b) => last && last.from === i && last.bit === b;
+        // forward edges
+        for (let i = 0; i < k; i++) {
+          const x1 = cx(i) + r, x2 = cx(i + 1) - r, h = hot(i, P[i]);
+          s += '<path class="fe' + (h ? ' hot' : '') + '" d="M' + x1 + ' ' + cy + 'H' + (x2 - 6) + '"/><path class="fa' + (h ? ' hot' : '') + '" d="M' + x2 + ' ' + cy + 'l-9 -5v10Z"/>';
+          labels += '<text class="fl" x="' + (x1 + x2) / 2 + '" y="' + (cy - 8) + '">' + P[i] + '</text>';
+        }
+        // self loops
+        loops.forEach(l => {
+          const x = cx(l.i), h = hot(l.i, l.b), sx = l.b === '0' ? -9 : 9, lx = l.b === '0' ? -14 : 14;
+          s += '<path class="fe' + (h ? ' hot' : '') + '" d="M' + (x + sx - 3) + ' ' + (cy - r + 2) + 'C' + (x + sx * 3) + ' ' + (cy - r - 32) + ',' + (x + sx * 0.2) + ' ' + (cy - r - 32) + ',' + (x + sx * 0.3 + (l.b === '0' ? 6 : -6)) + ' ' + (cy - r - 1) + '" />';
+          s += '<path class="fa' + (h ? ' hot' : '') + '" d="M' + (x + sx * 0.3 + (l.b === '0' ? 6 : -6)) + ' ' + (cy - r) + 'l-4 -8l8 0Z" transform="rotate(' + (l.b === '0' ? 12 : -12) + ' ' + (x + sx * 0.3 + (l.b === '0' ? 6 : -6)) + ' ' + (cy - r) + ')"/>';
+          labels += '<text class="fl" x="' + (x + lx * 1.8) + '" y="' + (cy - r - 22) + '">' + l.b + '</text>';
+        });
+        // back arcs
+        arcs.forEach(a => {
+          const so = off(depart[a.i], a, 16), eo = off(arrive[a.j], a, 16), xs = cx(a.i) + so, xe = cx(a.j) + eo;
+          const ys = cy + Math.sqrt(r * r - so * so), y0 = cy + Math.sqrt(r * r - eo * eo), hgt = 26 + 20 * (a.i - a.j), h = hot(a.i, a.b);
+          maxH = Math.max(maxH, hgt);
+          s += '<path class="fe' + (h ? ' hot' : '') + '" d="M' + xs + ' ' + ys + 'C' + xs + ' ' + (ys + hgt) + ',' + xe + ' ' + (y0 + hgt) + ',' + xe + ' ' + (y0 + 9) + '"/><path class="fa' + (h ? ' hot' : '') + '" d="M' + xe + ' ' + y0 + 'l-5 10h10Z"/>';
+          labels += '<text class="fl" x="' + ((xs + xe) / 2) + '" y="' + (cy + r + 0.75 * hgt + 14) + '">' + a.b + '</text>';
+        });
+        // states
+        for (let i = 0; i <= k; i++) {
+          const x = cx(i);
+          s += '<circle class="fn' + (i === cur ? ' cur' : '') + '" cx="' + x + '" cy="' + cy + '" r="' + r + '"/>';
+          if (i === k) s += '<circle class="fe" cx="' + x + '" cy="' + cy + '" r="' + (r - 4) + '" style="stroke-width:1.2"/>';
+          s += '<text class="fs" x="' + x + '" y="' + (cy + 5) + '">S' + i + '</text><text class="fz" x="' + x + '" y="' + (cy + r + 13) + '" style="display:none"></text>';
+        }
+        // outputs under the circles are kept in the table; add Z markers above the state
+        for (let i = 0; i <= k; i++) labels += '<text class="fz" x="' + cx(i) + '" y="' + (cy - r - 5 - (loops.some(l => l.i === i) ? 0 : 0) + (loops.some(l => l.i === i) ? -34 : 0)) + '">' + (i === k ? 'Z=1' : '') + '</text>';
+        // start arrow
+        s += '<path class="fe" d="M' + (cx(0) - r - 20) + ' ' + cy + 'H' + (cx(0) - r - 6) + '"/><path class="fa" d="M' + (cx(0) - r) + ' ' + cy + 'l-9 -5v10Z"/>';
+        const H = Math.max(150, cy + r + (maxH ? 0.75 * maxH + 34 : 24));
+        svg.setAttribute('viewBox', '0 0 560 ' + H);
+        svg.innerHTML = s + labels;
+      }
+
+      function report() {
+        const k = P.length;
+        const rows = [['Current state', 'S' + cur + (cur ? ' (matched ' + P.slice(0, cur) + ')' : ' (nothing yet)'), true], ['Output Z', cur === k ? '1  (pattern just seen)' : '0', cur === k]];
+        rows.push(['Bits entered', hist.length ? '<span class="fsb">' + hist.slice(-24).map(h => h.state === k ? '<b>' + h.bit + '</b>' : h.bit).join('') + '</span>' + (hist.length > 24 ? ' …' : '') : '—'], ['Detections', String(count)]);
+        for (let i = 0; i <= k; i++) rows.push(['S' + i + (i ? ' · ' + P.slice(0, i) : ' · start') + (i === k ? ' · Z=1' : ''), '0→S' + D[i]['0'] + '   1→S' + D[i]['1']]);
+        show(out, rows);
+        setText('fsNote', P.length + ' bits → ' + (k + 1) + ' states, ' + Math.ceil(Math.log2(k + 1)) + ' flip-flops (binary encoding)');
+      }
+      function feed(b) { const from = cur; cur = D[cur][b]; last = { from, bit: b }; hist.push({ bit: b, state: cur }); if (cur === P.length) count++; draw(); report(); }
+      function reset() { cur = 0; last = null; hist = []; count = 0; draw(); report(); }
+      function setPattern() {
+        const v = pat.value.replace(/[^01]/g, '').slice(0, 6); if (v !== pat.value) pat.value = v;
+        if (!v) { show(out, [['Enter at least one bit of 0 or 1', '—']]); svg.innerHTML = ''; return; }
+        P = v; D = build(P); reset();
+      }
+      pat.addEventListener('input', setPattern);
+      $('fs0').addEventListener('click', () => feed('0'));
+      $('fs1').addEventListener('click', () => feed('1'));
+      $('fsReset').addEventListener('click', reset);
+      $('fsRand').addEventListener('click', () => { for (let i = 0; i < 8; i++) feed(Math.random() < 0.5 ? '0' : '1'); });
+      reset();
+    })();
+
+/*END fsm-js*/
+/*BEGIN pid-js*/
+    // ---------- Bode plot and PID tuning ----------
+    (function () {
+      const blk = $('pdBlock'), magSvg = $('pdMag'), phSvg = $('pdPhase'), stepSvg = $('pdStep'), out = $('pdResults');
+      const NF = 50;       // derivative filter, rad/s
+
+      // a gain with a slider and a number box
+      function gain(label, max, start) {
+        const w = document.createElement('label'); w.className = 'field';
+        w.innerHTML = '<span class="field-label">' + label + '</span><span class="field-row" style="align-items:center"><input type="range" class="slider" min="0" max="' + max + '" step="' + max / 400 + '" style="flex:1;width:auto"><input type="number" step="any" inputmode="decimal" style="flex:0 0 84px;width:84px"></span>';
+        $('pdGains').append(w);
+        const sl = w.querySelector('input[type=range]'), nb = w.querySelector('input[type=number]');
+        const o = { get: () => nb.value.trim() === '' ? NaN : Number(nb.value), set(v) { nb.value = trim(v); sl.value = Math.min(v, max); }, onChange(fn) { sl.addEventListener('input', () => { nb.value = trim(Number(sl.value)); fn(); }); nb.addEventListener('input', () => { sl.value = Math.min(Number(nb.value), max); fn(); }); } };
+        o.set(start); return o;
+      }
+      const kp = gain('Proportional Kp', 30, 8), ki = gain('Integral Ki', 30, 0), kd = gain('Derivative Kd', 6, 1);
+      const PLANTS = [['Motor position: 1/(s(s+2))', 0, 2, NaN], ['Speed with lags: 1/((s+1)(s+2)(s+3))', 1, 2, 3], ['Slow process: 1/((s+0.5)(s+2))', 0.5, 2, NaN], ['Custom']];
+      const pw = document.createElement('label'); pw.className = 'field'; pw.style.gridColumn = '1 / -1';
+      pw.innerHTML = '<span class="field-label">Plant</span><span class="field-row"><select aria-label="Plant"></select></span>';
+      const sel = pw.querySelector('select'); PLANTS.forEach(p => sel.append(new Option(p[0]))); $('pdPlant').append(pw);
+      const pf = [field($('pdPlant'), 'Pole p₁ (0 = integrator)', 'Rs', 0), field($('pdPlant'), 'Pole p₂', 'Rs', 2), field($('pdPlant'), 'Pole p₃ (blank = none)', 'Rs')];
+      let ST = null, resp = null, refs = null, dot = null, u = 0, running = false, hold = 0;
+
+      // complex numbers [re, im]
+      const cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+      const cd = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+      const cs = (a, b) => [a[0] - b[0], a[1] - b[1]];
+      // polynomial helpers (coefficients from the highest power down)
+      const pmul = (a, b) => { const r = Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { r[i + j] += x * y; })); return r; };
+      const padd = (a, b) => { const n = Math.max(a.length, b.length), r = Array(n).fill(0); a.forEach((x, i) => { r[n - a.length + i] += x; }); b.forEach((x, i) => { r[n - b.length + i] += x; }); return r; };
+      const peval = (c, z) => c.reduce((acc, k) => { const m = cm(acc, z); return [m[0] + k, m[1]]; }, [0, 0]);
+      function proots(c) {                               // Durand-Kerner
+        const n = c.length - 1, a = c.map(x => x / c[0]);
+        let r = []; for (let i = 0; i < n; i++) { const ang = 2 * Math.PI * i / n + 0.4; r.push([0.9 * Math.cos(ang) * (1 + i * 0.3), 0.9 * Math.sin(ang) * (1 + i * 0.3)]); }
+        const sc = Math.max(1, ...a.slice(1).map((x, i) => Math.pow(Math.abs(x), 1 / (i + 1)))); r = r.map(z => [z[0] * sc, z[1] * sc]);
+        for (let it = 0; it < 400; it++) for (let i = 0; i < n; i++) {
+          let den = [1, 0]; for (let j = 0; j < n; j++) if (j !== i) den = cm(den, cs(r[i], r[j]));
+          r[i] = cs(r[i], cd(peval(a, r[i]), den));
+        }
+        return r;
+      }
+
+      function setup() {
+        const P = pf.map(f => f.get()).filter(v => Number.isFinite(v) && v >= 0);
+        if (!P.length) return null;
+        const Kp = kp.get(), Ki = ki.get(), Kd = kd.get();
+        if (![Kp, Ki, Kd].every(v => Number.isFinite(v) && v >= 0)) return null;
+        let Dp = [1]; P.forEach(p => { Dp = pmul(Dp, [1, p]); });
+        // C(s) = Nc / (s (s+N)),  L = Nc / (s (s+N) Dp)
+        let Nc = [Kp + Kd * NF, Kp * NF + Ki, Ki * NF], Dc = [1, NF, 0];
+        if (Ki === 0) { Nc = Nc.slice(0, 2); Dc = [1, NF]; }       // cancel the common s
+        return { P, Kp, Ki, Kd, Dp, Nc, Dc, Dl: pmul(Dc, Dp), char: padd(pmul(Dc, Dp), Nc) };
+      }
+
+      function bode(S) {
+        const pts = [], N = 400; let prev = null;
+        for (let i = 0; i <= N; i++) {
+          const w = Math.pow(10, -2 + 5 * i / N), jw = [0, w];
+          const L = cd(peval(S.Nc, jw), peval(S.Dl, jw));
+          const mag = Math.hypot(L[0], L[1]);
+          let ph = Math.atan2(L[1], L[0]) * 180 / Math.PI;
+          if (prev === null) { while (ph > 0) ph -= 360; while (ph <= -360) ph += 360; }
+          else { while (ph - prev > 180) ph -= 360; while (ph - prev < -180) ph += 360; }
+          prev = ph; pts.push({ w, db: 20 * Math.log10(Math.max(mag, 1e-12)), ph, mag });
+        }
+        return pts;
+      }
+
+      function simulate(S, tEnd) {
+        const m = S.P.length, n = 5000, dt = Math.min(tEnd / n, 0.4 / NF), steps = Math.ceil(tEnd / dt);
+        const c = S.Dp.slice(1).reverse();               // c0..c(m-1)
+        let x = Array(m + 2).fill(0);                    // plant states, integral, filter
+        const f = x => {
+          const e = 1 - x[0], uu = S.Kp * e + S.Ki * x[m] + S.Kd * NF * (e - x[m + 1]);
+          const d = Array(m + 2).fill(0);
+          for (let i = 0; i < m - 1; i++) d[i] = x[i + 1];
+          d[m - 1] = -c.reduce((s, ci, i) => s + ci * x[i], 0) + uu;
+          d[m] = e; d[m + 1] = NF * (e - x[m + 1]);
+          return d;
+        };
+        const y = [0], stride = Math.max(1, Math.floor(steps / 2000)); let t = 0;
+        for (let k = 0; k < steps; k++) {
+          const k1 = f(x), k2 = f(x.map((v, j) => v + dt / 2 * k1[j])), k3 = f(x.map((v, j) => v + dt / 2 * k2[j])), k4 = f(x.map((v, j) => v + dt * k3[j]));
+          x = x.map((v, j) => v + dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); t += dt;
+          if ((k + 1) % stride === 0) { y.push(x[0]); if (Math.abs(x[0]) > 1e4) break; }
+        }
+        return { y, dt: dt * stride };
+      }
+
+      // log-frequency panel
+      function panel(svg, o) {
+        const W = 480, H = o.H, L = 66, R = 14, T = 12, B = 38, x0 = -2, x1 = 3;
+        const sx = w => L + (Math.log10(w) - x0) / (x1 - x0) * (W - L - R), sy = v => T + (o.ymax - v) / (o.ymax - o.ymin) * (H - T - B);
+        let s = '<defs><clipPath id="' + o.id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+        o.yticks.forEach(v => { s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + f1(sy(v)) + '" y2="' + f1(sy(v)) + '"/><text x="' + (L - 6) + '" y="' + f1(sy(v) + 4) + '" text-anchor="end">' + v + '</text>'; });
+        for (let e = -2; e <= 3; e++) { const w = Math.pow(10, e); s += '<line class="grid" x1="' + f1(sx(w)) + '" x2="' + f1(sx(w)) + '" y1="' + T + '" y2="' + (H - B) + '"/>' + (o.xlabels ? '<text x="' + f1(sx(w)) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + w + '</text>' : ''); }
+        s += '<line class="axis" x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '"/><line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+        if (o.xlabels) s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">frequency ω (rad/s)</text>';
+        s += '<text x="10" y="' + ((T + H - B) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((T + H - B) / 2) + ')">' + o.ylabel + '</text>';
+        s += '<g clip-path="url(#' + o.id + ')"><path class="curve-b" d="M' + L + ' ' + f1(sy(o.ref)) + 'H' + (W - R) + '"/><path class="curve" d="' + o.pts.map((p, i) => (i ? 'L' : 'M') + f1(sx(p[0])) + ' ' + f1(clamp(sy(p[1]), T - 40, H - B + 40))).join('') + '"/></g>';
+        svg.innerHTML = s + (o.extra ? o.extra(sx, sy) : '');
+      }
+
+      function update() {
+        ST = setup();
+        if (!ST) { show(out, [['Enter gains of 0 or more and at least one pole', '—']]); [magSvg, phSvg, stepSvg].forEach(clearPlot); resp = null; return; }
+        const B = bode(ST);
+        // margins: first downward crossing of 0 dB, first downward crossing of -180 degrees
+        let gc = null, pc = null;
+        for (let i = 1; i < B.length; i++) {
+          if (!gc && B[i - 1].db > 0 && B[i].db <= 0) { const t = B[i - 1].db / (B[i - 1].db - B[i].db); gc = { w: B[i - 1].w * Math.pow(B[i].w / B[i - 1].w, t), ph: B[i - 1].ph + t * (B[i].ph - B[i - 1].ph) }; }
+          if (!pc && B[i - 1].ph > -180 && B[i].ph <= -180) { const t = (B[i - 1].ph + 180) / (B[i - 1].ph - B[i].ph); pc = { w: B[i - 1].w * Math.pow(B[i].w / B[i - 1].w, t), db: B[i - 1].db + t * (B[i].db - B[i - 1].db) }; }
+        }
+        const PM = gc ? 180 + gc.ph : NaN, GM = pc ? -pc.db : NaN;
+
+        const poles = proots(ST.char), sigma = Math.max(...poles.map(z => z[0])), stable = sigma < -1e-7;
+        const tEnd = stable ? [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60].find(v => v >= 9 / -sigma) || 60 : 10;
+        resp = simulate(ST, tEnd);
+        const y = resp.y, dt = resp.dt;
+        let peak = -Infinity, ip = 0; y.forEach((v, i) => { if (v > peak) { peak = v; ip = i; } });
+        let t10 = NaN, t90 = NaN;
+        for (let i = 0; i < y.length; i++) { if (isNaN(t10) && y[i] >= 0.1) t10 = i * dt; if (isNaN(t90) && y[i] >= 0.9) { t90 = i * dt; break; } }
+        let ts = NaN;
+        if (stable) { let last = -1; y.forEach((v, i) => { if (Math.abs(v - 1) > 0.02) last = i; }); ts = last < y.length - 1 ? (last + 1) * dt : NaN; }
+        // final value from the DC gain (exact), not the end of the plot, which may not have settled yet
+        const dcGain = ST.Dp[ST.Dp.length - 1];                       // G(0)^-1 for plants without an integrator
+        const sse = ST.Ki > 0 || ST.P.includes(0) ? 0 : 1 / (1 + ST.Kp / dcGain);
+        const yEnd = 1 - sse;
+        const rows = [['Closed loop', stable ? 'Stable' : 'Unstable', !stable]];
+        rows.push(['Gain crossover ω<sub>gc</sub>', gc ? trim(gc.w) + ' rad/s' : 'none (|L| never crosses 1)'], ['Phase margin', gc ? trim(PM) + '°' + (PM <= 0 ? '  (unstable loop)' : PM < 30 ? '  (poorly damped)' : PM > 60 ? '  (well damped)' : '') : '—', gc && PM <= 0],
+          ['Gain margin', pc ? trim(GM) + ' dB' : '∞ (phase never reaches −180°)', pc && GM <= 0]);
+        if (stable) {
+          rows.push(['Overshoot', peak > 1.0005 ? trim((peak - 1) * 100) + ' %' : 'none'], ['Rise time (10% to 90%)', Number.isFinite(t90) ? withUnit(UNITS.T, t90 - t10) : '—'],
+            ['Settling time (2%)', Number.isFinite(ts) ? withUnit(UNITS.T, ts) : Math.abs(1 - yEnd) > 0.02 ? 'never reaches the target' : 'slower than the plot'],
+            ['Steady-state error', sse === 0 ? '0' : trim(sse * 100) + ' % of the target' + (ST.Ki === 0 && !ST.P.includes(0) ? '  (add integral)' : '')]);
+        }
+        show(out, rows);
+
+        // Bode plots
+        const dbs = B.map(p => p.db).filter(v => v > -150 && v < 150), lo = Math.min(-40, Math.floor(Math.min(...dbs) / 20) * 20), hi = Math.max(20, Math.ceil(Math.max(...dbs) / 20) * 20);
+        const mTicks = []; for (let v = lo; v <= hi; v += 20) mTicks.push(v);
+        panel(magSvg, { id: 'pdMagClip', H: 220, ymin: lo, ymax: hi, yticks: mTicks, ylabel: 'magnitude (dB)', ref: 0, pts: B.map(p => [p.w, p.db]), xlabels: false,
+          extra: (sx, sy) => {
+            let e = '';
+            if (gc) e += '<path class="guide" d="M' + f1(sx(gc.w)) + ' 12V' + (220 - 38 + 6) + '"/><circle class="dot" cx="' + f1(sx(gc.w)) + '" cy="' + f1(sy(0)) + '" r="4.5" stroke="var(--bg)" stroke-width="2"/><text class="dot-label" x="' + f1(sx(gc.w) + 8) + '" y="' + f1(sy(0) - 8) + '">ω<tspan font-size="9">gc</tspan></text>';
+            if (pc) e += '<path class="guide" d="M' + f1(sx(pc.w)) + ' 12V' + (220 - 38 + 6) + '"/><circle cx="' + f1(sx(pc.w)) + '" cy="' + f1(sy(pc.db)) + '" r="4.5" fill="var(--warm)" stroke="var(--bg)" stroke-width="2"/><path d="M' + f1(sx(pc.w) + 7) + ' ' + f1(sy(0)) + 'V' + f1(sy(pc.db)) + '" stroke="var(--warm)" stroke-width="2.4" fill="none"/><text class="dot-label" x="' + f1(sx(pc.w) + 12) + '" y="' + f1((sy(0) + sy(pc.db)) / 2 + 4) + '">GM</text>';
+            return e;
+          } });
+        const phs = B.map(p => p.ph), plo = Math.min(-225, Math.floor(Math.min(...phs) / 45) * 45), phi = Math.max(-45, Math.ceil(Math.max(...phs) / 45) * 45);
+        const pTicks = []; for (let v = plo; v <= phi; v += 45) pTicks.push(v);
+        panel(phSvg, { id: 'pdPhClip', H: 240, ymin: plo, ymax: phi, yticks: pTicks, ylabel: 'phase (deg)', ref: -180, pts: B.map(p => [p.w, p.ph]), xlabels: true,
+          extra: (sx, sy) => {
+            let e = '';
+            if (gc) e += '<path class="guide" d="M' + f1(sx(gc.w)) + ' 12V' + (240 - 38 + 6) + '"/><circle class="dot" cx="' + f1(sx(gc.w)) + '" cy="' + f1(sy(gc.ph)) + '" r="4.5" stroke="var(--bg)" stroke-width="2"/><path d="M' + f1(sx(gc.w) + 7) + ' ' + f1(sy(-180)) + 'V' + f1(sy(gc.ph)) + '" stroke="var(--accent)" stroke-width="2.4" fill="none"/><text class="dot-label" x="' + f1(sx(gc.w) + 12) + '" y="' + f1((sy(-180) + sy(gc.ph)) / 2 + 4) + '">PM</text>';
+            if (pc) e += '<circle cx="' + f1(sx(pc.w)) + '" cy="' + f1(sy(-180)) + '" r="4.5" fill="var(--warm)" stroke="var(--bg)" stroke-width="2"/>';
+            return e;
+          } });
+
+        // step response
+        const top = stable ? clamp(Math.max(1.2, peak * 1.08), 1.2, 2.4) : 2.4;
+        resp.top = top; resp.tEnd = tEnd;
+        refs = plot(stepSvg, { xmax: tEnd, xunit: UNITS.T[pickUnit(UNITS.T, tEnd)], xlabel: 'time', ymin: -0.2, ymax: top, H: 200, yticks: [0, 0.5, 1, 1.5, 2].filter(v => v <= top + 1e-9), ylabel: 'output',
+          curves: [y.map((v, i) => [i * dt, clamp(v, -0.4, top + 0.5)])], dashed: [[[0, 1], [tEnd, 1]]] });
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dot = refs.live.firstChild;
+        setText('pdLive', (stable ? (peak > 1.0005 ? 'overshoot ' + trim((peak - 1) * 100) + ' %' : 'no overshoot') + ' · ' + (Number.isFinite(ts) ? 'settles in ' + withUnit(UNITS.T, ts) : 'does not settle at 1') : 'unstable: the output grows') + (gc ? ' · phase margin ' + trim(PM) + '°' : '') + '   (dashed line = target 1)');
+        setText('pdNote', 'N = ' + NF + ' rad/s derivative filter');
+        drawBlock(); u = 0; running = !REDUCE; hold = 0; place();
+      }
+
+      function drawBlock() {
+        const ps = ST.P.map(p => p === 0 ? 's' : '(s+' + trim(p) + ')').join('');
+        const box = (x, w, t1, t2) => '<rect class="block" x="' + x + '" y="30" width="' + w + '" height="48" rx="3"/><text class="big" x="' + (x + w / 2) + '" y="50" text-anchor="middle">' + t1 + '</text><text x="' + (x + w / 2) + '" y="68" text-anchor="middle" style="font-size:10px">' + t2 + '</text>';
+        let s = '<path class="wire" d="M20 54H70M102 54H170M290 54H340M470 54H540M505 54V98H86V70"/>' +
+          '<path class="arrow" d="M70 49l8 5l-8 5Z"/><path class="arrow" d="M170 49l8 5l-8 5Z"/><path class="arrow" d="M340 49l8 5l-8 5Z"/><path class="arrow" d="M86 74l-5 -8h10Z"/>' +
+          '<circle class="term" cx="86" cy="54" r="13"/><path class="part" d="M78 46l16 16M94 46l-16 16"/><text x="55" y="48" style="font-size:12px">+</text><text x="97" y="84" style="font-size:12px">−</text>' +
+          box(170, 120, 'PID', 'Kp + Ki/s + Kd s') + box(348, 122, 'plant', '1/' + ps) +
+          '<text x="22" y="44">r</text><text x="522" y="44">y</text><text x="130" y="44" style="font-size:11px">e</text>';
+        blk.innerHTML = s;
+      }
+      function place() {
+        if (!resp || !dot || !refs) return;
+        const i = clamp(Math.round(u / resp.tEnd * (resp.y.length - 1)), 0, resp.y.length - 1);
+        dot.setAttribute('cx', refs.sx(u)); dot.setAttribute('cy', refs.sy(clamp(resp.y[i], -0.2, resp.top)));
+      }
+
+      sel.addEventListener('change', () => { const p = PLANTS[sel.selectedIndex]; if (p.length > 1) { pf[0].set(p[1]); pf[1].set(p[2]); pf[2].set(p[3]); update(); } });
+      pf.forEach(f => f.onChange(() => { sel.selectedIndex = PLANTS.length - 1; update(); }));
+      [kp, ki, kd].forEach(g => g.onChange(update));
+      $('pdPlay').addEventListener('click', () => { if (!resp) return; u = 0; running = true; hold = 0; place(); });
+      whileVisible(stepSvg, dt => {
+        if (!resp) return;
+        if (running) { u += dt * resp.tEnd / 4; if (u >= resp.tEnd) { u = resp.tEnd; running = false; hold = REDUCE ? 0 : 1; } }
+        else if (hold > 0) { hold -= dt; if (hold <= 0) { u = 0; running = true; } }
+        place();
+      });
+      update();
+    })();
+
+/*END pid-js*/
   </script>
 
 </body>
