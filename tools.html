@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Small engineering calculators: Ohm's law, voltage divider, RC circuit, spring-mass-damper, and two-degree-of-freedom vibration. Built by Logan Calloway.">
+  <title>Tools — Logan Calloway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --ink: #111110;
+      --muted: #888580;
+      --accent: #2563eb;
+      --border: #e2e0da;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --warm: #c2410c;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #131211;
+      --ink: #f0eee8;
+      --muted: #9c988f;
+      --accent: #529bff;
+      --border: #2b2a26;
+      --warm: #fb923c;
+      color-scheme: dark;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f6f3' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.18'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 80px 28px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :root[data-theme="dark"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paperDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23131211' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperDark)' opacity='0.12'/%3E%3C/svg%3E");
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+    .theme-toggle:hover { color: var(--ink); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    .page-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    .page-intro {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 64px;
+      max-width: 520px;
+    }
+
+    .divider { height: 1px; background: var(--border); }
+
+    /* One calculator */
+    .calc { padding: 44px 0; border-bottom: 1px solid var(--border); }
+    .calc-course {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .calc h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 6px; }
+    .calc-note { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; max-width: 520px; }
+    .formula {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      margin-bottom: 26px;
+      line-height: 1.9;
+    }
+    .calc-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; align-items: start; }
+
+    /* Inputs */
+    .fields { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .fields.two { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+    .field { display: block; }
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .field-row { display: flex; gap: 6px; }
+    .field input, .field select {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 10px;
+      min-width: 0;
+      transition: border-color 0.2s;
+    }
+    .field input { flex: 1; width: 100%; -moz-appearance: textfield; appearance: textfield; }
+    .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field select { flex: 0 0 auto; padding-right: 4px; cursor: pointer; }
+    .field select:only-child { flex: 1; }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .field.computed input { border-style: dashed; color: var(--accent); }
+    .unit-fixed {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 8px 4px;
+      white-space: nowrap;
+    }
+
+    .clear {
+      margin-top: 18px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .clear:hover { color: var(--ink); border-color: var(--muted); }
+
+    /* Results */
+    .results { display: grid; gap: 0; }
+    .results div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .results div:first-child { border-top: 1px solid var(--border); }
+    .results dt { font-size: 0.88rem; color: var(--muted); }
+    .results dd { font-family: var(--mono); font-size: 0.88rem; text-align: right; }
+    .results dd.hit { color: var(--accent); }
+
+    /* Plots */
+    .plot-wrap { margin-top: 36px; }
+    .plot { display: block; width: 100%; height: auto; overflow: visible; }
+    .plot text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+    .plot .grid { stroke: var(--border); stroke-width: 1; }
+    .plot .axis { stroke: var(--muted); stroke-width: 1; }
+    .plot .curve { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+    .plot .curve-b { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .plot .dot { fill: var(--accent); }
+    .plot .dot-label { fill: var(--ink); }
+    .plot .curve-2 { stroke: var(--warm); }
+    .plot .dot2 { fill: var(--warm); }
+    .clear.active { color: var(--accent); border-color: var(--accent); }
+    .diagram-bar .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .plot-note { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+
+
+    /* Diagrams */
+    .diagram {
+      margin: 0 0 32px;
+      padding: 20px 12px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background-image: radial-gradient(var(--border) 1px, transparent 1.3px);
+      background-size: 18px 18px;
+    }
+    .diagram svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; overflow: visible; }
+    .diagram text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+    .diagram .val { fill: var(--accent); font-weight: 500; }
+    .diagram .big { fill: var(--ink); }
+    .diagram .wire, .diagram .part {
+      fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .diagram .heavy { stroke-width: 4.5; }
+    .diagram .guide { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+    .diagram .term { fill: var(--bg); stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .node { fill: var(--ink); }
+    .diagram .arrow { fill: var(--ink); }
+    .diagram .block { fill: var(--accent); fill-opacity: 0.14; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .wheel { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .glow { fill: var(--accent); opacity: 0; filter: blur(9px); transition: opacity 0.4s; }
+    .diagram .flow {
+      fill: none; stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 0.1 15;
+      animation: flow var(--flow, 2.4s) linear infinite; transition: opacity 0.3s;
+    }
+    .diagram .flow.manual { animation: none; }
+    .diagram .flow.off { opacity: 0; }
+    @keyframes flow { to { stroke-dashoffset: -15.1; } }
+    .diagram .fade { transition: opacity 0.3s; }
+    .diagram .bar-top { fill: var(--muted); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 1.5; transition: y 0.35s, height 0.35s; }
+    .diagram .bar-bottom { fill: var(--accent); fill-opacity: 0.85; stroke: var(--ink); stroke-width: 1.5; transition: y 0.35s, height 0.35s; }
+    .diagram .gauge-fill { fill: var(--accent); fill-opacity: 0.85; }
+    .diagram-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 8px 0; }
+    .diagram-bar .clear { margin-top: 0; white-space: nowrap; }
+    .diagram-bar .plot-note { margin-top: 0; text-align: right; }
+    .plot .area-top { stop-color: var(--accent); stop-opacity: 0.28; }
+    .plot .area-bottom { stop-color: var(--accent); stop-opacity: 0; }
+    .plot .area { stroke: none; }
+    .plot .curve { stroke-linecap: round; stroke-linejoin: round; }
+
+    @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
+
+    footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
+    .footer-copy { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+    @media (max-width: 768px) {
+      body { padding: 56px 20px; }
+      .calc-body { grid-template-columns: 1fr; }
+      .page-intro { margin-bottom: 40px; }
+      .plot text { font-size: 15px; }
+      .diagram text { font-size: 18px; }
+      .diagram { padding: 14px 4px 10px; }
+      .diagram-bar { flex-wrap: wrap; }
+      .diagram-bar .plot-note { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="page-header">
+      <a href="https://logancalloway.com" style="font-family: 'DM Mono', monospace; font-size: 0.85rem; font-weight: 500; color: var(--ink); text-decoration: none;">lc</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="page-eyebrow">Tools</p>
+    <h1>Engineering Tools</h1>
+    <p class="page-intro">Small calculators from my circuits and vibrations courses. Everything runs in your browser. Change a value and the results update.</p>
+
+    <div class="divider"></div>
+
+    <!-- Ohm's law -->
+    <section class="calc" id="ohm">
+      <p class="calc-course">ECE 200</p>
+      <h2>Ohm's law &amp; power</h2>
+      <p class="calc-note">Fill in any two. The other two are worked out for you (dashed boxes).</p>
+      <p class="formula">V = I·R &nbsp;&nbsp; P = V·I = I²·R = V²/R</p>
+      <figure class="diagram">
+        <svg id="ohmDiagram" viewBox="0 0 560 176" role="img" aria-label="A battery driving current through a resistor"></svg>
+      </figure>
+      <div class="fields two" id="ohmFields"></div>
+      <button class="clear" id="ohmClear" type="button">clear</button>
+    </section>
+
+    <!-- Voltage divider -->
+    <section class="calc" id="divider">
+      <p class="calc-course">ECE 200</p>
+      <h2>Voltage divider</h2>
+      <p class="calc-note">Two resistors in series. Add a load resistor to see how much it pulls the output down.</p>
+      <p class="formula">V<sub>out</sub> = V<sub>in</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) &nbsp;&nbsp; with a load: R<sub>2</sub> becomes R<sub>2</sub> ‖ R<sub>L</sub></p>
+      <figure class="diagram">
+        <svg id="divDiagram" viewBox="0 0 560 236" role="img" aria-label="Two resistors in series splitting an input voltage"></svg>
+      </figure>
+      <div class="calc-body">
+        <div class="fields" id="divFields"></div>
+        <dl class="results" id="divResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+    <!-- RC circuit -->
+    <section class="calc" id="rc">
+      <p class="calc-course">ECE 200</p>
+      <h2>RC circuit</h2>
+      <p class="calc-note">A resistor and capacitor in series, driven by a step of V<sub>s</sub>. Shows how fast the capacitor charges or discharges.</p>
+      <p class="formula">τ = R·C &nbsp;&nbsp; f<sub>c</sub> = 1 / (2π·R·C)<br>charging: V<sub>c</sub> = V<sub>s</sub>(1 − e<sup>−t/τ</sup>) &nbsp;&nbsp; discharging: V<sub>c</sub> = V<sub>s</sub>·e<sup>−t/τ</sup></p>
+      <figure class="diagram">
+        <svg id="rcDiagram" viewBox="0 0 560 230" role="img" aria-label="A source charging a capacitor through a resistor"></svg>
+        <div class="diagram-bar">
+          <button class="clear" id="rcPlay" type="button">▶ play charging</button>
+          <p class="plot-note">current fades as the capacitor fills</p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields" id="rcFields"></div>
+        <dl class="results" id="rcResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="rcPlot" viewBox="0 0 480 250" role="img" aria-label="Capacitor voltage over time, charging and discharging"></svg>
+        <p class="plot-note">solid: charging from 0 &nbsp;·&nbsp; dashed: discharging from V<sub>s</sub> &nbsp;·&nbsp; dots mark τ and the moment shown above</p>
+      </div>
+    </section>
+
+    <!-- Spring-mass-damper -->
+    <section class="calc" id="smd">
+      <p class="calc-course">MAE 315</p>
+      <h2>Spring-mass-damper</h2>
+      <p class="calc-note">A mass on a spring with a damper, pulled back and released from rest. Shows how it settles.</p>
+      <p class="formula">m·x″ + c·x′ + k·x = 0<br>ω<sub>n</sub> = √(k/m) &nbsp;&nbsp; ζ = c / (2√(k·m)) &nbsp;&nbsp; ω<sub>d</sub> = ω<sub>n</sub>√(1 − ζ²)</p>
+      <figure class="diagram">
+        <svg id="smdDiagram" viewBox="0 0 560 226" role="img" aria-label="A mass on a spring and damper, bouncing and settling"></svg>
+        <div class="diagram-bar">
+          <button class="clear" id="smdPlay" type="button">↻ release</button>
+          <p class="plot-note" id="smdSpeed"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields" id="smdFields"></div>
+        <dl class="results" id="smdResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="smdPlot" viewBox="0 0 480 250" role="img" aria-label="Position of the mass over time after release"></svg>
+        <p class="plot-note">position after release from rest, pulled back by x₀ &nbsp;·&nbsp; dashed lines: the decay envelope (underdamped only)</p>
+      </div>
+    </section>
+
+    <!-- Two degrees of freedom -->
+    <section class="calc" id="twodof">
+      <p class="calc-course">MAE 315</p>
+      <h2>Two degrees of freedom</h2>
+      <p class="calc-note">Two masses joined by springs and dampers between two walls, free to vibrate. Pull a mass back and let go, or play one natural mode on its own.</p>
+      <p class="formula">[M]x″ + [C]x′ + [K]x = 0<br>det([K] − ω²[M]) = 0 &nbsp;&nbsp; ([K] − ω²[M])X = 0 &nbsp;&nbsp; r = X<sub>2</sub> / X<sub>1</sub></p>
+      <figure class="diagram">
+        <svg id="tdDiagram" viewBox="0 0 560 224" role="img" aria-label="Two masses on springs and dampers between two walls, vibrating"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="tdFree" type="button">↻ release</button>
+            <button class="clear" id="tdMode1" type="button">play mode 1</button>
+            <button class="clear" id="tdMode2" type="button">play mode 2</button>
+          </div>
+          <p class="plot-note" id="tdSpeed"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="tdFields"></div>
+        <dl class="results" id="tdResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="tdPlot" viewBox="0 0 480 250" role="img" aria-label="Position of each mass over time"></svg>
+        <p class="plot-note"><span style="color:var(--accent)">━</span> x<sub>1</sub> (first mass) &nbsp;·&nbsp; <span style="color:var(--warm)">━</span> x<sub>2</sub> (second mass)</p>
+      </div>
+    </section>
+
+    <footer>
+      <span class="footer-copy">© 2026 Logan Calloway</span>
+    </footer>
+
+  </div>
+
+  <script>
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // ---------- units and number formatting ----------
+    // Each unit is [label, how many base units it is]. Lists go from smallest to largest.
+    const UNITS = {
+      V: [['mV', 1e-3], ['V', 1], ['kV', 1e3]],
+      I: [['µA', 1e-6], ['mA', 1e-3], ['A', 1]],
+      R: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]],
+      P: [['µW', 1e-6], ['mW', 1e-3], ['W', 1], ['kW', 1e3]],
+      C: [['pF', 1e-12], ['nF', 1e-9], ['µF', 1e-6], ['mF', 1e-3]],
+      T: [['ns', 1e-9], ['µs', 1e-6], ['ms', 1e-3], ['s', 1]],
+      F: [['Hz', 1], ['kHz', 1e3], ['MHz', 1e6]],
+      M: [['g', 1e-3], ['kg', 1]],
+      K: [['N/m', 1], ['kN/m', 1e3]],
+      D: [['N·s/m', 1]],
+      X: [['µm', 1e-6], ['mm', 1e-3], ['cm', 1e-2], ['m', 1]]
+    };
+
+    // 4 significant digits, no trailing zeros
+    function trim(x) {
+      if (x === 0) return '0';
+      const a = Math.abs(x);
+      if (a >= 1e6 || a < 1e-3) return x.toExponential(3).replace(/\.?0+e/, 'e');
+      return String(Number(x.toPrecision(4)));
+    }
+
+    // The unit that makes the number read as 1 to 999
+    function pickUnit(units, si) {
+      const a = Math.abs(si);
+      if (a === 0) { const base = units.findIndex(u => u[1] === 1); return base < 0 ? 0 : base; }
+      let best = 0;
+      units.forEach((u, i) => { if (a >= u[1] * 0.99995) best = i; });
+      return best;
+    }
+
+    function withUnit(units, si) {
+      if (!Number.isFinite(si)) return '—';
+      const i = pickUnit(units, si);
+      return trim(si / units[i][1]) + ' ' + units[i][0];
+    }
+
+    // A labeled number box with a unit menu
+    function field(parent, label, key, startSI) {
+      const units = UNITS[key];
+      const wrap = document.createElement('label');
+      wrap.className = 'field';
+      const name = document.createElement('span');
+      name.className = 'field-label';
+      name.textContent = label;
+      const row = document.createElement('span');
+      row.className = 'field-row';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = 'any';
+      input.inputMode = 'decimal';
+      row.append(input);
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', label + ' unit');
+      units.forEach(u => select.append(new Option(u[0])));
+      if (units.length === 1) { select.hidden = true; const fixed = document.createElement('span'); fixed.className = 'unit-fixed'; fixed.textContent = units[0][0]; row.append(fixed); }
+      else row.append(select);
+      wrap.append(name, row);
+      parent.append(wrap);
+
+      const f = {
+        wrap, input, select,
+        get() {
+          if (input.value.trim() === '') return NaN;
+          return Number(input.value) * units[select.selectedIndex][1];
+        },
+        set(si) {
+          if (!Number.isFinite(si)) { input.value = ''; return; }
+          const i = pickUnit(units, si);
+          select.selectedIndex = i;
+          input.value = trim(si / units[i][1]);
+        },
+        onChange(fn) { input.addEventListener('input', fn); select.addEventListener('change', fn); }
+      };
+      if (startSI !== undefined) f.set(startSI);
+      return f;
+    }
+
+    function show(dl, rows) {
+      dl.innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="hit"' : '') + '>' + r[1] + '</dd></div>').join('');
+    }
+
+    // ---------- line plots ----------
+    let plotCount = 0;
+    function plot(svg, o) {
+      const W = 480, H = 250, L = 66, R = 14, T = 14, B = 40;
+      const id = 'clip' + (++plotCount);
+      const sx = x => L + (x / o.xmax) * (W - L - R);
+      const sy = y => T + ((o.ymax - y) / (o.ymax - o.ymin)) * (H - T - B);
+      const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1)).join('');
+      let s = '<defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+      o.yticks.forEach(y => {
+        s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(y) + '" y2="' + sy(y) + '"/>';
+        s += '<text x="' + (L - 6) + '" y="' + (sy(y) + 4) + '" text-anchor="end">' + trim(y) + '</text>';
+      });
+      for (let i = 0; i <= 5; i++) {
+        const x = o.xmax * i / 5;
+        s += '<line class="grid" x1="' + sx(x) + '" x2="' + sx(x) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+        s += '<text x="' + sx(x) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + trim(x / o.xunit[1]) + '</text>';
+      }
+      s += '<line class="axis" x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      s += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(Math.max(o.ymin, 0)) + '" y2="' + sy(Math.max(o.ymin, 0)) + '"/>';
+      s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + o.xlabel + ' (' + o.xunit[0] + ')</text>';
+      s += '<text x="10" y="' + ((T + H - B) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((T + H - B) / 2) + ')">' + o.ylabel + '</text>';
+      s += '<g clip-path="url(#' + id + ')">';
+      if (o.area) {
+        const base = sy(Math.max(o.ymin, 0));
+        s += '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop class="area-top" offset="0"/><stop class="area-bottom" offset="1"/></linearGradient></defs>';
+        s += '<path class="area" fill="url(#' + id + 'g)" d="' + path(o.area) + 'L' + sx(o.xmax) + ' ' + base + 'L' + sx(0) + ' ' + base + 'Z"/>';
+      }
+      (o.dashed || []).forEach(pts => { s += '<path class="curve-b" d="' + path(pts) + '"/>'; });
+      (o.curves || []).forEach((pts, i) => { s += '<path class="' + (i ? 'curve curve-2' : 'curve') + '" d="' + path(pts) + '"/>'; });
+      s += '</g>';
+      (o.dots || []).forEach(d => {
+        const left = sx(d.x) > W - 90;
+        s += '<circle class="dot" cx="' + sx(d.x) + '" cy="' + sy(d.y) + '" r="3.5"/>';
+        s += '<text class="dot-label" x="' + (sx(d.x) + (left ? -8 : 8)) + '" y="' + (sy(d.y) + (d.below ? 15 : -7)) + '" text-anchor="' + (left ? 'end' : 'start') + '">' + d.label + '</text>';
+      });
+      svg.innerHTML = s + '<g class="live"></g>';
+      return { sx, sy, live: svg.querySelector('.live') };
+    }
+
+    function clearPlot(svg) { svg.innerHTML = ''; }
+
+    // ---------- drawing helpers ----------
+    const $ = id => document.getElementById(id);
+    const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const f1 = n => n.toFixed(1);
+
+    // A zig-zag line (resistor or spring) from one point to another, with straight ends
+    function zig(x1, y1, x2, y2, n, amp, lead) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, px = -uy, py = ux;
+      const a = len * lead, b = len * (1 - lead), m = 2 * n;
+      let d = 'M' + f1(x1) + ' ' + f1(y1);
+      for (let i = 0; i <= m; i++) {
+        const s = a + (b - a) * i / m, o = (i === 0 || i === m) ? 0 : (i % 2 ? amp : -amp);
+        d += 'L' + f1(x1 + ux * s + px * o) + ' ' + f1(y1 + uy * s + py * o);
+      }
+      return d + 'L' + f1(x2) + ' ' + f1(y2);
+    }
+    const ground = (x, y) => 'M' + x + ' ' + y + 'v8M' + (x - 12) + ' ' + (y + 8) + 'h24M' + (x - 8) + ' ' + (y + 13) + 'h16M' + (x - 4) + ' ' + (y + 18) + 'h8';
+    const setText = (id, s) => { $(id).textContent = s; };
+
+    // Runs tick(secondsSinceLastFrame) every frame, but only while the element is on screen
+    function whileVisible(el, tick) {
+      let raf = 0, last = 0;
+      const frame = now => { tick(Math.min(0.05, (now - last) / 1000)); last = now; raf = requestAnimationFrame(frame); };
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+        else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }).observe(el);
+    }
+
+    // ---------- Ohm's law & power ----------
+    (function () {
+      const box = $('ohmFields');
+      const f = {
+        v: field(box, 'Voltage', 'V'),
+        i: field(box, 'Current', 'I'),
+        r: field(box, 'Resistance', 'R'),
+        p: field(box, 'Power', 'P')
+      };
+      let recent = []; // the two boxes you filled in last
+
+      // The picture: a battery pushes current through a resistor. The dots flow faster with more
+      // current, and the resistor glows brighter with more power.
+      const svg = $('ohmDiagram');
+      svg.innerHTML =
+        '<path class="wire" d="M90 88V40H400V72"/><path class="wire" d="M400 128V150H90V100"/>' +
+        '<path class="flow" id="oFlowA" d="M90 88V40H400V72"/><path class="flow" id="oFlowB" d="M400 128V150H90V100"/>' +
+        '<rect class="glow" id="oGlow" x="376" y="62" width="48" height="76" rx="12"/>' +
+        '<path class="part" d="' + zig(400, 72, 400, 128, 6, 10, 0.16) + '"/>' +
+        '<path class="part" d="M74 88H106"/><path class="part heavy" d="M82 100H98"/>' +
+        '<text x="116" y="86">+</text><text x="116" y="110">−</text>' +
+        '<text x="62" y="84" text-anchor="end">V</text><text class="val" id="oV" x="62" y="102" text-anchor="end"></text>' +
+        '<path class="arrow" d="M243 33L257 40L243 47Z"/>' +
+        '<text x="250" y="22" text-anchor="middle">I <tspan class="val" id="oI"></tspan></text>' +
+        '<text x="430" y="92">R <tspan class="val" id="oR"></tspan></text>' +
+        '<text x="430" y="114">P <tspan class="val" id="oP"></tspan></text>';
+
+      function draw() {
+        const v = f.v.get(), i = f.i.get(), r = f.r.get(), p = f.p.get();
+        setText('oV', withUnit(UNITS.V, v)); setText('oI', withUnit(UNITS.I, i));
+        setText('oR', withUnit(UNITS.R, r)); setText('oP', withUnit(UNITS.P, p));
+        const flowing = Number.isFinite(i) && Math.abs(i) > 0;
+        ['oFlowA', 'oFlowB'].forEach(id => $(id).classList.toggle('off', !flowing));
+        if (flowing) {
+          const speed = clamp(0.35 + (Math.log10(Math.abs(i)) + 4) * 0.45, 0.2, 3);
+          svg.style.setProperty('--flow', (2.2 / speed).toFixed(2) + 's');
+          const rev = i < 0 ? 'reverse' : 'normal';
+          ['oFlowA', 'oFlowB'].forEach(id => { $(id).style.animationDirection = rev; });
+        }
+        $('oGlow').style.opacity = Number.isFinite(p) && p > 0 ? clamp(0.05 + (Math.log10(p) + 3) * 0.15, 0, 0.85) : 0;
+      }
+
+      function touched(name) {
+        recent = recent.filter(n => n !== name);
+        if (!Number.isNaN(f[name].get())) recent.push(name);
+        recent = recent.slice(-2);
+        solve();
+      }
+
+      function solve() {
+        Object.values(f).forEach(x => x.wrap.classList.remove('computed'));
+        if (recent.length < 2) {
+          Object.keys(f).forEach(n => { if (!recent.includes(n)) f[n].set(NaN); });
+          draw();
+          return;
+        }
+        const k = {};
+        recent.forEach(n => { k[n] = f[n].get(); });
+        let { v, i, r, p } = k;
+        const has = n => k[n] !== undefined;
+        if (has('v') && has('i')) { r = v / i; p = v * i; }
+        else if (has('v') && has('r')) { i = v / r; p = v * v / r; }
+        else if (has('v') && has('p')) { i = p / v; r = v * v / p; }
+        else if (has('i') && has('r')) { v = i * r; p = i * i * r; }
+        else if (has('i') && has('p')) { v = p / i; r = p / (i * i); }
+        else { v = Math.sqrt(p * r); i = Math.sqrt(p / r); }
+        const all = { v, i, r, p };
+        Object.keys(f).forEach(n => {
+          if (recent.includes(n)) return;
+          f[n].set(all[n]);
+          f[n].wrap.classList.add('computed');
+        });
+        draw();
+      }
+
+      Object.keys(f).forEach(n => f[n].onChange(() => touched(n)));
+      $('ohmClear').addEventListener('click', () => {
+        recent = [];
+        Object.values(f).forEach(x => x.set(NaN));
+        solve();
+      });
+
+      f.v.set(12); f.r.set(470);
+      recent = ['v', 'r'];
+      solve();
+    })();
+
+    // ---------- Voltage divider ----------
+    (function () {
+      const box = $('divFields');
+      const vin = field(box, 'Input voltage (Vin)', 'V', 5);
+      const r1 = field(box, 'Resistor R1 (top)', 'R', 10000);
+      const r2 = field(box, 'Resistor R2 (bottom)', 'R', 10000);
+      const rl = field(box, 'Load resistor RL (optional)', 'R');
+      const out = $('divResults');
+
+      // The picture: the schematic on the left, and a bar showing how Vin splits across R1 and R2
+      const svg = $('divDiagram');
+      svg.innerHTML =
+        '<path class="wire" d="M130 26V52"/><path class="part" d="' + zig(130, 52, 130, 112, 6, 10, 0.16) + '"/>' +
+        '<path class="wire" d="M130 112V132"/><path class="part" d="' + zig(130, 132, 130, 192, 6, 10, 0.16) + '"/>' +
+        '<path class="wire" d="M130 192V208H220"/><path class="part" d="' + ground(175, 208) + '"/>' +
+        '<path class="wire" d="M130 132H290"/>' +
+        '<g class="fade" id="dLoad"><path class="part" d="' + zig(220, 132, 220, 192, 6, 10, 0.16) + '"/><path class="wire" d="M220 192V208"/>' +
+        '<circle class="node" cx="220" cy="132" r="3.5"/>' +
+        '<text x="242" y="162">RL</text><text class="val" id="dRL" x="242" y="178"></text></g>' +
+        '<circle class="node" cx="130" cy="132" r="3.5"/>' +
+        '<circle class="term" cx="130" cy="22" r="4"/><circle class="term" cx="290" cy="132" r="4"/>' +
+        '<text x="108" y="26" text-anchor="end">Vin <tspan class="val" id="dVin"></tspan></text>' +
+        '<text x="108" y="78" text-anchor="end">R1</text><text class="val" id="dR1" x="108" y="94" text-anchor="end"></text>' +
+        '<text x="108" y="158" text-anchor="end">R2</text><text class="val" id="dR2" x="108" y="174" text-anchor="end"></text>' +
+        '<text x="302" y="128">Vout</text><text class="val" id="dVout" x="302" y="146"></text>' +
+        '<rect class="bar-top" id="dBarTop" x="400" y="30" width="36" height="85"/>' +
+        '<rect class="bar-bottom" id="dBarBottom" x="400" y="115" width="36" height="85"/>' +
+        '<text x="418" y="20" text-anchor="middle">Vin</text>' +
+        '<text id="dTopLabel" x="446" y="70">R1 <tspan class="val" id="dTopVal"></tspan></text>' +
+        '<text id="dBottomLabel" x="446" y="160">Vout <tspan class="val" id="dBottomVal"></tspan></text>';
+
+      function draw(s) {
+        if (!s) {
+          ['dVin', 'dR1', 'dR2', 'dRL', 'dVout', 'dTopVal', 'dBottomVal'].forEach(id => setText(id, '—'));
+          $('dLoad').style.opacity = 0.2;
+          return;
+        }
+        setText('dVin', withUnit(UNITS.V, s.a)); setText('dR1', withUnit(UNITS.R, s.b)); setText('dR2', withUnit(UNITS.R, s.c));
+        setText('dRL', s.loaded ? withUnit(UNITS.R, s.l) : 'none');
+        $('dLoad').style.opacity = s.loaded ? 1 : 0.2;
+        setText('dVout', withUnit(UNITS.V, s.vout));
+        const ratio = s.a > 0 ? clamp(s.vout / s.a, 0, 1) : 0.5, H = 170, top = (1 - ratio) * H;
+        $('dBarTop').setAttribute('y', 30); $('dBarTop').setAttribute('height', top);
+        $('dBarBottom').setAttribute('y', 30 + top); $('dBarBottom').setAttribute('height', H - top);
+        const topY = Math.max(40, 30 + top / 2 + 4), bottomY = Math.max(topY + 18, 30 + top + (H - top) / 2 + 4);
+        $('dTopLabel').setAttribute('y', topY); $('dBottomLabel').setAttribute('y', Math.min(bottomY, 210));
+        setText('dTopVal', withUnit(UNITS.V, s.a - s.vout)); setText('dBottomVal', withUnit(UNITS.V, s.vout));
+      }
+
+      function update() {
+        const a = vin.get(), b = r1.get(), c = r2.get(), l = rl.get();
+        if (![a, b, c].every(Number.isFinite) || b < 0 || c <= 0) {
+          show(out, [['Enter Vin, R1 and R2', '—']]);
+          draw(null);
+          return;
+        }
+        const loaded = Number.isFinite(l) && l > 0;
+        const bottom = loaded ? c * l / (c + l) : c;
+        const total = b + bottom;
+        const vout = a * bottom / total;
+        const current = a / total;
+        const rows = [['Output voltage', withUnit(UNITS.V, vout), true]];
+        if (loaded) rows.push(['Without the load', withUnit(UNITS.V, a * c / (b + c))]);
+        rows.push(
+          ['Output / input', trim(vout / a * 100) + ' %'],
+          ['Current from the source', withUnit(UNITS.I, current)],
+          ['Power from the source', withUnit(UNITS.P, a * current)]
+        );
+        if (loaded) rows.push(['Load voltage drops by', trim((1 - vout / (a * c / (b + c))) * 100) + ' %']);
+        show(out, rows);
+        draw({ a, b, c, l, loaded, vout });
+      }
+      [vin, r1, r2, rl].forEach(x => x.onChange(update));
+      update();
+    })();
+
+    // ---------- RC circuit ----------
+    (function () {
+      const box = $('rcFields');
+      const r = field(box, 'Resistance (R)', 'R', 10000);
+      const c = field(box, 'Capacitance (C)', 'C', 1e-6);
+      const vs = field(box, 'Source voltage (Vs)', 'V', 5);
+      const t = field(box, 'Time since the step (t)', 'T', 0.01);
+      const out = $('rcResults');
+      const plotSvg = $('rcPlot');
+
+      // The picture: a source charging a capacitor through a resistor. Dots flow with the current
+      // (which fades as the capacitor fills), and the gauge and plate charges show the capacitor voltage.
+      const svg = $('rcDiagram');
+      const flows = ['M70 96V44H130', 'M250 44H370V100', 'M370 114V176H70V108'];
+      const topDots = [356, 364, 376, 384].map(x => '<circle class="cd-top" cx="' + x + '" cy="92" r="2.4"/>').join('');
+      const botDots = [356, 364, 376, 384].map(x => '<circle class="cd-bot" cx="' + x + '" cy="122" r="2.4"/>').join('');
+      svg.innerHTML =
+        flows.map(d => '<path class="wire" d="' + d + '"/>').join('') +
+        flows.map(d => '<path class="flow manual" d="' + d + '"/>').join('') +
+        '<path class="part" d="' + zig(130, 44, 250, 44, 6, 10, 0.14) + '"/>' +
+        '<path class="part" d="M54 96H86"/><path class="part heavy" d="M62 108H78"/>' +
+        '<text x="92" y="94">+</text><text x="92" y="118">−</text>' +
+        '<path class="part" d="M350 100H390"/><path class="part" d="M350 114H390"/>' +
+        '<g fill="var(--accent)" stroke="var(--accent)" stroke-width="1.2">' + topDots + '</g>' +
+        '<g fill="none" stroke="var(--accent)" stroke-width="1.2">' + botDots + '</g>' +
+        '<text x="44" y="92" text-anchor="end">Vs</text><text class="val" id="cVs" x="44" y="110" text-anchor="end"></text>' +
+        '<text x="190" y="26" text-anchor="middle">R <tspan class="val" id="cR"></tspan></text>' +
+        '<text x="338" y="111" text-anchor="end">C <tspan class="val" id="cC"></tspan></text>' +
+        '<path class="arrow" d="M227 169L213 176L227 183Z"/>' +
+        '<text x="220" y="204" text-anchor="middle">i <tspan class="val" id="cI"></tspan></text>' +
+        '<rect class="part" x="452" y="50" width="26" height="120" rx="3"/>' +
+        '<rect class="gauge-fill" id="cGauge" x="454" y="168" width="22" height="0"/>' +
+        '<text x="465" y="40" text-anchor="middle">Vc</text>' +
+        '<text class="val" id="cVc" x="465" y="190" text-anchor="middle"></text>' +
+        '<text id="cPct" x="465" y="211" text-anchor="middle"></text>';
+      const flowEls = [...svg.querySelectorAll('.flow')];
+      const dotsTop = [...svg.querySelectorAll('.cd-top')], dotsBot = [...svg.querySelectorAll('.cd-bot')];
+
+      let tau = NaN, Vs = NaN, userS = 1, playing = false, p = 0, heldAt = null, phase = 0, plotRefs = null, marker = null;
+      const shownS = () => playing ? 5 * p : (heldAt !== null ? heldAt : userS);
+
+      function draw(s, dt) {
+        const frac = 1 - Math.exp(-s), cur = Math.exp(-s);
+        const haveV = Number.isFinite(Vs);
+        setText('cVc', haveV ? withUnit(UNITS.V, Vs * frac) : trim(frac * 100) + ' %');
+        setText('cPct', trim(frac * 100) + ' %');
+        setText('cI', haveV && tau > 0 ? withUnit(UNITS.I, (Vs / r.get()) * cur) : trim(cur * 100) + ' % of max');
+        $('cGauge').setAttribute('height', 118 * frac); $('cGauge').setAttribute('y', 169 - 118 * frac);
+        dotsTop.forEach((d, i) => { d.style.opacity = clamp(frac * 4 - i, 0, 1); });
+        dotsBot.forEach((d, i) => { d.style.opacity = clamp(frac * 4 - i, 0.0, 1); });
+        if (!REDUCE) phase += dt * 70 * cur;
+        flowEls.forEach(e => { e.style.strokeDashoffset = -phase; e.classList.toggle('off', cur < 0.015); });
+        if (marker && plotRefs) {
+          marker.setAttribute('cx', plotRefs.sx(s * tau)); marker.setAttribute('cy', plotRefs.sy(frac));
+        }
+      }
+
+      function update() {
+        const R = r.get(), C = c.get(), V = vs.get(), time = t.get();
+        playing = false; heldAt = null;
+        if (!(R > 0) || !(C > 0)) {
+          show(out, [['Enter R and C (above zero)', '—']]);
+          clearPlot(plotSvg); tau = NaN; plotRefs = null; marker = null;
+          return;
+        }
+        tau = R * C; Vs = V;
+        setText('cVs', withUnit(UNITS.V, V)); setText('cR', withUnit(UNITS.R, R)); setText('cC', withUnit(UNITS.C, C));
+        userS = Number.isFinite(time) && time >= 0 ? Math.min(time / tau, 8) : 1;
+        const rows = [
+          ['Time constant τ = RC', withUnit(UNITS.T, tau), true],
+          ['Cutoff frequency f<sub>c</sub>', withUnit(UNITS.F, 1 / (2 * Math.PI * tau))],
+          ['Charged to 99% (about 5τ)', withUnit(UNITS.T, 4.605 * tau)]
+        ];
+        const haveTime = Number.isFinite(time) && time >= 0;
+        if (haveTime) {
+          const frac = Math.exp(-time / tau);
+          rows.push(['Charged to, at t', trim((1 - frac) * 100) + ' % of Vs']);
+          if (Number.isFinite(V)) {
+            rows.push(['Charging: Vc at t', withUnit(UNITS.V, V * (1 - frac))]);
+            rows.push(['Discharging: Vc at t', withUnit(UNITS.V, V * frac)]);
+          }
+        }
+        show(out, rows);
+
+        const xmax = 5 * tau, n = 200, up = [], down = [];
+        for (let k = 0; k <= n; k++) {
+          const x = xmax * k / n;
+          up.push([x, 1 - Math.exp(-x / tau)]);
+          down.push([x, Math.exp(-x / tau)]);
+        }
+        plotRefs = plot(plotSvg, {
+          xmax, xunit: UNITS.T[pickUnit(UNITS.T, xmax)], xlabel: 'time',
+          ymin: 0, ymax: 1, yticks: [0, 0.25, 0.5, 0.75, 1], ylabel: 'Vc / Vs',
+          curves: [up], dashed: [down], area: up,
+          dots: [{ x: tau, y: 1 - Math.exp(-1), label: 'τ: 63.2%', below: true }]
+        });
+        plotRefs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        marker = plotRefs.live.firstChild;
+        draw(shownS(), 0);
+      }
+
+      $('rcPlay').addEventListener('click', () => { playing = true; p = 0; heldAt = null; });
+      whileVisible(svg, dt => {
+        if (!Number.isFinite(tau)) return;
+        if (playing) { p += dt / 4; if (p >= 1) { p = 1; playing = false; heldAt = 5; } }
+        draw(shownS(), dt);
+      });
+      [r, c, vs, t].forEach(x => x.onChange(update));
+      update();
+    })();
+
+    // ---------- Spring-mass-damper ----------
+    (function () {
+      const box = $('smdFields');
+      const m = field(box, 'Mass (m)', 'M', 1);
+      const k = field(box, 'Spring stiffness (k)', 'K', 100);
+      const c = field(box, 'Damping (c)', 'D', 2);
+      const p = field(box, 'Pulled back (x₀)', 'X', 0.05);
+      const out = $('smdResults');
+      const plotSvg = $('smdPlot');
+
+      // Position after release from x0 with no speed, divided by x0
+      function response(t, wn, z) {
+        if (z < 1 - 1e-9) {
+          const wd = wn * Math.sqrt(1 - z * z), s = z * wn;
+          return Math.exp(-s * t) * (Math.cos(wd * t) + (s / wd) * Math.sin(wd * t));
+        }
+        if (z < 1 + 1e-9) return (1 + wn * t) * Math.exp(-wn * t);
+        const q = Math.sqrt(z * z - 1), s1 = -wn * (z - q), s2 = -wn * (z + q);
+        return (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1);
+      }
+
+      // The picture: the mass is pulled back, released, and moves exactly as the graph says.
+      const svg = $('smdDiagram');
+      const REST = 320, SWING = 45, ROD = 110, WALL = 36;
+      let hatch = '';
+      for (let x = 20; x < 540; x += 12) hatch += 'M' + x + ' 170l-8 8';
+      for (let y = 100; y <= 170; y += 12) hatch += 'M' + WALL + ' ' + y + 'l-8 8';
+      svg.innerHTML =
+        '<path class="part" d="M20 170H540M' + WALL + ' 96V170"/>' +
+        '<path class="wire" opacity="0.5" d="' + hatch + '"/>' +
+        '<path class="guide" d="M' + REST + ' 92V190"/>' +
+        '<text x="' + REST + '" y="206" text-anchor="middle">rest position</text>' +
+        '<path class="part" d="M' + WALL + ' 150H70M262 139H70V161H262"/>' +
+        '<path class="part" id="mSpring" d=""/>' +
+        '<path class="part" id="mPiston" d=""/>' +
+        '<rect class="block" id="mBlock" x="0" y="106" width="84" height="58" rx="3"/>' +
+        '<circle class="wheel" id="mW1" cy="164" r="6"/><circle class="wheel" id="mW2" cy="164" r="6"/>' +
+        '<text class="big" id="mMass" y="132" text-anchor="middle">m</text>' +
+        '<text class="val" id="mMassVal" y="150" text-anchor="middle"></text>' +
+        '<text x="90" y="96">k <tspan class="val" id="mK"></tspan></text>' +
+        '<text x="40" y="204">c <tspan class="val" id="mC"></tspan></text>' +
+        '<text x="540" y="28" text-anchor="end">t <tspan class="val" id="mT"></tspan></text>' +
+        '<text x="540" y="46" text-anchor="end">x <tspan class="val" id="mX"></tspan></text>';
+      const el = id => $(id);
+      let S = null, u = 0, running = false, hold = 0, refs = null, dot = null;
+
+      function pose(r) {
+        const xb = REST + SWING * r;
+        el('mBlock').setAttribute('x', f1(xb));
+        el('mW1').setAttribute('cx', f1(xb + 18)); el('mW2').setAttribute('cx', f1(xb + 66));
+        el('mMass').setAttribute('x', f1(xb + 42)); el('mMassVal').setAttribute('x', f1(xb + 42));
+        el('mSpring').setAttribute('d', zig(WALL, 118, xb, 118, 11, 11, 18 / (xb - WALL)));
+        const xp = xb - ROD;   // the plunger head, joined to the block by a rod
+        el('mPiston').setAttribute('d', 'M' + f1(xp) + ' 142V158M' + f1(xp) + ' 150H' + f1(xb));
+      }
+
+      function draw() {
+        if (!S) return;
+        const r = response(u, S.wn, S.z);
+        pose(r);
+        setText('mT', withUnit(UNITS.T, u)); setText('mX', withUnit(UNITS.X, r * S.x0));
+        if (dot && refs) { dot.setAttribute('cx', refs.sx(u)); dot.setAttribute('cy', refs.sy(r * S.x0 / refs.unit)); }
+      }
+
+      function restart() { u = 0; running = !REDUCE; hold = 0; draw(); }
+
+      function update() {
+        const M = m.get(), K = k.get(), Cd = c.get(), X0 = p.get();
+        if (!(M > 0) || !(K > 0) || !(Cd >= 0) || !(X0 > 0)) {
+          show(out, [['Enter m, k and the pull distance (above zero) and c (0 or more)', '—']]);
+          clearPlot(plotSvg); S = null; refs = null; dot = null; setText('smdSpeed', '');
+          return;
+        }
+        const wn = Math.sqrt(K / M), cc = 2 * Math.sqrt(K * M), z = Cd / cc;
+        const under = z < 1 - 1e-9, critical = !under && z < 1 + 1e-9;
+        const kind = z === 0 ? 'Undamped' : under ? 'Underdamped' : critical ? 'Critically damped' : 'Overdamped';
+        const wd = under ? wn * Math.sqrt(1 - z * z) : NaN;
+
+        let settle;               // time to stay within 2% of the start
+        if (z === 0) settle = Infinity;
+        else if (under) settle = 4 / (z * wn);
+        else {                    // the response only falls, so search for where it reaches 2%
+          const decay = critical ? wn : wn * (z - Math.sqrt(z * z - 1));
+          let lo = 0, hi = 60 / decay;
+          for (let n = 0; n < 80; n++) { const mid = (lo + hi) / 2; if (response(mid, wn, z) > 0.02) lo = mid; else hi = mid; }
+          settle = hi;
+        }
+
+        show(out, [
+          ['Behavior', kind, true],
+          ['Damping ratio ζ', trim(z)],
+          ['Natural frequency ω<sub>n</sub>', trim(wn) + ' rad/s'],
+          ['Natural frequency f<sub>n</sub>', withUnit(UNITS.F, wn / (2 * Math.PI))],
+          ['Damped frequency ω<sub>d</sub>', under ? trim(wd) + ' rad/s' : '—'],
+          ['Critical damping c<sub>c</sub>', trim(cc) + ' N·s/m'],
+          [under ? 'Settles within 2% (≈ 4/ζω<sub>n</sub>)' : 'Settles within 2%', Number.isFinite(settle) ? withUnit(UNITS.T, settle) : 'never (no damping)']
+        ]);
+        setText('mMassVal', withUnit(UNITS.M, M)); setText('mK', withUnit(UNITS.K, K)); setText('mC', withUnit(UNITS.D, Cd));
+
+        // How long to draw: enough to see it settle, or a few swings if it hardly does
+        let xmax;
+        if (z === 0) xmax = 4 * 2 * Math.PI / wn;
+        else if (under) xmax = Math.max(2 * 2 * Math.PI / wd, Math.min(5 / (z * wn), 30 * 2 * Math.PI / wd));
+        else xmax = Math.max(settle * 1.25, 1e-12);
+        // the graph, in a unit that suits the pull distance (the envelope never passes ~1.2 x₀)
+        const yu = UNITS.X[pickUnit(UNITS.X, X0)], unit = yu[1], x0u = X0 / unit;
+        const peak = x0u * (under && z > 0 ? 1 / Math.sqrt(1 - z * z) : 1);
+        const mag = Math.pow(10, Math.floor(Math.log10(peak * 1.03)));
+        const top = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(v => v * mag).find(v => v >= peak * 1.03);
+        const n = 800, pts = [], up = [], low = [];
+        const env = under ? 1 / Math.sqrt(1 - z * z) : 0;
+        for (let i = 0; i <= n; i++) {
+          const x = xmax * i / n;
+          pts.push([x, x0u * response(x, wn, z)]);
+          if (under && z > 0) { const e = x0u * env * Math.exp(-z * wn * x); up.push([x, e]); low.push([x, -e]); }
+        }
+        refs = plot(plotSvg, {
+          xmax, xunit: UNITS.T[pickUnit(UNITS.T, xmax)], xlabel: 'time',
+          ymin: -top, ymax: top, yticks: [-top, -top / 2, 0, top / 2, top], ylabel: 'x (' + yu[0] + ')',
+          curves: [pts], dashed: under && z > 0 ? [up, low] : []
+        });
+        refs.unit = unit;
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dot = refs.live.firstChild;
+
+        // Play for a few seconds: real time when that is reasonable, otherwise slowed down or sped up
+        const D = clamp(xmax, 3, 8), speed = xmax / D;
+        S = { wn, z, xmax, D, x0: X0 };
+        setText('smdSpeed', Math.abs(speed - 1) < 0.05 ? 'playing in real time' : speed < 1 ? 'slowed down ' + trim(1 / speed) + '×' : 'sped up ' + trim(speed) + '×');
+        restart();
+      }
+
+      $('smdPlay').addEventListener('click', () => { if (!S) return; u = 0; running = true; hold = 0; draw(); });
+      whileVisible(svg, dt => {
+        if (!S) return;
+        if (running) {
+          u += dt * S.xmax / S.D;
+          if (u >= S.xmax) { u = S.xmax; running = false; hold = REDUCE ? 0 : 1; }
+        } else if (hold > 0) {
+          hold -= dt;
+          if (hold <= 0) { u = 0; running = true; }
+        }
+        draw();
+      });
+      [m, k, c, p].forEach(x => x.onChange(update));
+      update();
+    })();
+
+    // ---------- Two degrees of freedom (free vibration) ----------
+    (function () {
+      const box = $('tdFields');
+      const m1 = field(box, 'Mass m1', 'M', 1), m2 = field(box, 'Mass m2', 'M', 1);
+      const k1 = field(box, 'Spring k1 (wall to m1)', 'K', 100), c1 = field(box, 'Damper c1', 'D', 0.5);
+      const k2 = field(box, 'Spring k2 (m1 to m2)', 'K', 100), c2 = field(box, 'Damper c2', 'D', 0.5);
+      const k3 = field(box, 'Spring k3 (m2 to wall)', 'K', 100), c3 = field(box, 'Damper c3', 'D', 0.5);
+      const p1 = field(box, 'Pulled back: m1', 'X', 0.01), p2 = field(box, 'Pulled back: m2', 'X', 0);
+      const out = $('tdResults');
+      const plotSvg = $('tdPlot');
+      const num = f => { const v = f.get(); return Number.isFinite(v) ? v : 0; };
+
+      // ----- the math -----
+      // Natural frequencies from det(K - w²M) = 0, which is a quadratic in w²
+      function modesOf(M1, M2, K1, K2, K3) {
+        const a = K1 + K2, d = K2 + K3, b = -K2;
+        const A = M1 * M2, B = -(a * M2 + d * M1), C = a * d - b * b;
+        const disc = Math.sqrt(Math.max(0, B * B - 4 * A * C));
+        const lam2 = (-B + disc) / (2 * A), lam1 = C / (A * lam2);   // the two roots multiply to C/A
+        return [lam1, lam2].map(lam => {
+          const r = (a - lam * M1) / K2;                             // from (K - w²M)X = 0, row 1
+          const s = 1 / Math.max(1, Math.abs(r));                    // scale so the biggest entry is 1
+          return { w: Math.sqrt(lam), phi: [s, r * s], r };
+        });
+      }
+
+      // Exact motion without damping: a mix of the two modes, each a cosine
+      function modalSeries(modes, M1, M2, x0, tEnd, N) {
+        const part = modes.map(md => {
+          const num = M1 * md.phi[0] * x0[0] + M2 * md.phi[1] * x0[1];
+          const den = M1 * md.phi[0] ** 2 + M2 * md.phi[1] ** 2;
+          return { ...md, amp: num / den };
+        });
+        const x1 = new Float64Array(N + 1), x2 = new Float64Array(N + 1);
+        for (let i = 0; i <= N; i++) {
+          const t = tEnd * i / N;
+          part.forEach(md => { const c = md.amp * Math.cos(md.w * t); x1[i] += c * md.phi[0]; x2[i] += c * md.phi[1]; });
+        }
+        return { tEnd, N, x1, x2 };
+      }
+
+      // With damping: step the state [x1, x2, v1, v2] forward with the exact matrix exponential
+      function mul4(P, Q) {
+        const R = new Array(16).fill(0);
+        for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { const v = P[i * 4 + k]; if (v) for (let j = 0; j < 4; j++) R[i * 4 + j] += v * Q[k * 4 + j]; }
+        return R;
+      }
+      function expm4(A) {
+        let norm = 0;
+        for (let i = 0; i < 4; i++) { let s = 0; for (let j = 0; j < 4; j++) s += Math.abs(A[i * 4 + j]); norm = Math.max(norm, s); }
+        const sq = norm > 0.5 ? Math.ceil(Math.log2(norm / 0.5)) : 0, sc = Math.pow(2, -sq);
+        const X = A.map(v => v * sc), I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+        let term = I, sum = I.slice();
+        for (let n = 1; n <= 18; n++) { term = mul4(term, X).map(v => v / n); sum = sum.map((v, i) => v + term[i]); }
+        for (let i = 0; i < sq; i++) sum = mul4(sum, sum);
+        return sum;
+      }
+      const step = (P, s) => [0, 1, 2, 3].map(i => P[i * 4] * s[0] + P[i * 4 + 1] * s[1] + P[i * 4 + 2] * s[2] + P[i * 4 + 3] * s[3]);
+
+      function dampedSeries(p, x0, w1, N) {
+        const { M1, M2, K1, K2, K3, C1, C2, C3 } = p;
+        const A = [
+          0, 0, 1, 0,
+          0, 0, 0, 1,
+          -(K1 + K2) / M1, K2 / M1, -(C1 + C2) / M1, C2 / M1,
+          K2 / M2, -(K2 + K3) / M2, C2 / M2, -(C2 + C3) / M2
+        ];
+        const energy = s => 0.5 * (M1 * s[2] ** 2 + M2 * s[3] ** 2) + 0.5 * (K1 * s[0] ** 2 + K2 * (s[1] - s[0]) ** 2 + K3 * s[1] ** 2);
+        const start = [x0[0], x0[1], 0, 0], E0 = energy(start);
+        // find when the motion has died down to 1% of its start (energy only ever falls with damping)
+        let dt = 2 * Math.PI / w1 / 250, tEnd = 10000 * dt;
+        for (let tries = 0; tries < 6; tries++) {
+          const P = expm4(A.map(v => v * dt));
+          let s = start, hit = -1;
+          for (let i = 1; i <= 10000; i++) { s = step(P, s); if (energy(s) < 1e-4 * E0) { hit = i; break; } }
+          if (hit < 0) { tEnd = 10000 * dt; break; }
+          if (hit < 100) { dt /= 20; tEnd = 100 * dt; continue; }
+          tEnd = hit * dt * 1.15; break;
+        }
+        const P = expm4(A.map(v => v * tEnd / N));
+        const x1 = new Float64Array(N + 1), x2 = new Float64Array(N + 1);
+        let s = start;
+        for (let i = 0; i <= N; i++) { x1[i] = s[0]; x2[i] = s[1]; s = step(P, s); }
+        return { tEnd, N, x1, x2 };
+      }
+
+      // ----- the picture -----
+      // Two blocks between two walls. Each spring and damper stretches with the motion.
+      const svg = $('tdDiagram');
+      const WALL_L = 24, WALL_R = 536, M1X = 136, M2X = 336, BW = 72, SWING = 18, FLOOR = 170;
+      let hatch = '';
+      for (let x = WALL_L; x < WALL_R; x += 12) hatch += 'M' + x + ' ' + FLOOR + 'l-8 8';
+      for (let y = 100; y <= FLOOR; y += 12) hatch += 'M' + WALL_L + ' ' + y + 'l-8 8M' + WALL_R + ' ' + y + 'l8 8';
+      const lab = (id, x, yName, name, yVal) =>
+        '<text x="' + x + '" y="' + yName + '" text-anchor="middle">' + name + '</text><text class="val" id="' + id + '" x="' + x + '" y="' + yVal + '" text-anchor="middle"></text>';
+      svg.innerHTML =
+        '<path class="part" d="M' + (WALL_L - 8) + ' ' + FLOOR + 'H' + (WALL_R + 8) + 'M' + WALL_L + ' 96V' + FLOOR + 'M' + WALL_R + ' 96V' + FLOOR + '"/>' +
+        '<path class="wire" opacity="0.5" d="' + hatch + '"/>' +
+        '<path class="part" id="tdSp1" d=""/><path class="part" id="tdSp2" d=""/><path class="part" id="tdSp3" d=""/>' +
+        '<path class="part" id="tdDp1" d=""/><path class="part" id="tdDp2" d=""/><path class="part" id="tdDp3" d=""/>' +
+        '<rect class="block" id="tdB1" y="104" width="' + BW + '" height="60" rx="3"/><rect class="block" id="tdB2" y="104" width="' + BW + '" height="60" rx="3"/>' +
+        '<circle class="wheel" id="tdW1a" cy="164" r="6"/><circle class="wheel" id="tdW1b" cy="164" r="6"/>' +
+        '<circle class="wheel" id="tdW2a" cy="164" r="6"/><circle class="wheel" id="tdW2b" cy="164" r="6"/>' +
+        '<text class="big" id="tdN1" y="130" text-anchor="middle">m1</text><text class="val" id="tdV1" y="148" text-anchor="middle"></text>' +
+        '<text class="big" id="tdN2" y="130" text-anchor="middle">m2</text><text class="val" id="tdV2" y="148" text-anchor="middle"></text>' +
+        lab('tdK1', 80, 80, 'k1', 96) + lab('tdK2', 272, 80, 'k2', 96) + lab('tdK3', 472, 80, 'k3', 96) +
+        lab('tdC1', 80, 198, 'c1', 214) + lab('tdC2', 272, 198, 'c2', 214) + lab('tdC3', 472, 198, 'c3', 214) +
+        '<text id="tdTitle" x="24" y="26"></text>' +
+        '<text x="536" y="26" text-anchor="end">t <tspan class="val" id="tdT"></tspan></text>';
+
+      const dashpot = (xl, xr, y, cyl, rod) =>
+        'M' + f1(xl + cyl) + ' ' + (y - 11) + 'H' + f1(xl) + 'V' + (y + 11) + 'H' + f1(xl + cyl) +
+        'M' + f1(xr - rod) + ' ' + (y - 8) + 'V' + (y + 8) + 'M' + f1(xr - rod) + ' ' + y + 'H' + f1(xr);
+      const spring = (xl, xr) => zig(xl, 118, xr, 118, Math.max(3, Math.floor((xr - xl) / 15)), 10, 14 / (xr - xl));
+
+      function pose(px1, px2) {
+        const a = M1X + px1, b = M2X + px2;          // left edges of the two blocks
+        $('tdB1').setAttribute('x', f1(a)); $('tdB2').setAttribute('x', f1(b));
+        [['tdW1a', a + 18], ['tdW1b', a + 54], ['tdW2a', b + 18], ['tdW2b', b + 54]].forEach(w => $(w[0]).setAttribute('cx', f1(w[1])));
+        ['tdN1', 'tdV1'].forEach(id => $(id).setAttribute('x', f1(a + BW / 2)));
+        ['tdN2', 'tdV2'].forEach(id => $(id).setAttribute('x', f1(b + BW / 2)));
+        $('tdSp1').setAttribute('d', spring(WALL_L, a));
+        $('tdSp2').setAttribute('d', spring(a + BW, b));
+        $('tdSp3').setAttribute('d', spring(b + BW, WALL_R));
+        $('tdDp1').setAttribute('d', dashpot(WALL_L, a, 150, 88, 66));
+        $('tdDp2').setAttribute('d', dashpot(a + BW, b, 150, 92, 80));
+        $('tdDp3').setAttribute('d', dashpot(b + BW, WALL_R, 150, 104, 72));
+      }
+
+      // ----- what is playing -----
+      let source = 'free';      // 'free', or 0 / 1 for a single mode
+      let S = null, scale = 0, u = 0, running = false, hold = 0, refs = null, dots = [];
+      const buttons = { free: $('tdFree'), 0: $('tdMode1'), 1: $('tdMode2') };
+      const setActive = () => Object.keys(buttons).forEach(key => buttons[key].classList.toggle('active', String(source) === key));
+
+      const at = (series, t) => {
+        const f = clamp(t / series.tEnd, 0, 1) * series.N, i = Math.min(series.N - 1, Math.floor(f)), w = f - i;
+        return [series.x1[i] + (series.x1[i + 1] - series.x1[i]) * w, series.x2[i] + (series.x2[i + 1] - series.x2[i]) * w];
+      };
+
+      function draw() {
+        if (!S) return;
+        const [a, b] = at(S, u);
+        pose(scale * a, scale * b);
+        setText('tdT', withUnit(UNITS.T, u));
+        if (refs && dots.length) {
+          dots[0].setAttribute('cx', refs.sx(u)); dots[0].setAttribute('cy', refs.sy(a / refs.unit));
+          dots[1].setAttribute('cx', refs.sx(u)); dots[1].setAttribute('cy', refs.sy(b / refs.unit));
+        }
+      }
+
+      function update() {
+        const M1 = m1.get(), M2 = m2.get(), K1 = num(k1), K2 = k2.get(), K3 = num(k3);
+        const C1 = num(c1), C2 = num(c2), C3 = num(c3), X0 = [num(p1), num(p2)];
+        S = null; refs = null; dots = [];
+        if (!(M1 > 0) || !(M2 > 0) || !(K2 > 0) || K1 < 0 || K3 < 0 || C1 < 0 || C2 < 0 || C3 < 0) {
+          show(out, [['Enter both masses and k2 (above zero); the rest can not be negative', '—']]);
+          clearPlot(plotSvg); setText('tdSpeed', '');
+          return;
+        }
+        if (!(K1 + K3 > 0)) {
+          show(out, [['Needs a spring to at least one wall (k1 or k3 above zero)', '—']]);
+          clearPlot(plotSvg); setText('tdSpeed', '');
+          return;
+        }
+        const modes = modesOf(M1, M2, K1, K2, K3);
+        const params = { M1, M2, K1, K2, K3, C1, C2, C3 };
+        const damped = C1 + C2 + C3 > 0;
+        const rows = [];
+        modes.forEach((md, i) => {
+          const share = md.phi[0] ** 2 * M1 + md.phi[1] ** 2 * M2;
+          const zeta = (md.phi[0] ** 2 * (C1 + C2) + md.phi[1] ** 2 * (C2 + C3) - 2 * md.phi[0] * md.phi[1] * C2) / (2 * md.w * share);
+          rows.push(['Mode ' + (i + 1) + ': ω', trim(md.w) + ' rad/s (' + withUnit(UNITS.F, md.w / (2 * Math.PI)) + ')', true]);
+          rows.push(['Mode ' + (i + 1) + ': shape r = X₂/X₁', trim(md.r) + (md.r > 0 ? ' (together)' : ' (opposite)')]);
+          if (damped) rows.push(['Mode ' + (i + 1) + ': damping ratio ζ ≈', trim(zeta)]);
+        });
+        if (damped) rows.push(['Note', 'ω is the undamped value; damping slows it slightly']);
+
+        // choose what to draw
+        let series, title, tEnd;
+        const T1 = 2 * Math.PI / modes[0].w;
+        if (source === 'free') {
+          if (!X0[0] && !X0[1]) {
+            show(out, rows.concat([['Free motion', 'pull at least one mass back']]));
+            clearPlot(plotSvg); setText('tdSpeed', ''); setText('tdTitle', 'pull a mass back to start');
+            return;
+          }
+          if (!damped) {
+            const beat = Math.abs(modes[1].w - modes[0].w) > 1e-9 ? 2 * Math.PI / (modes[1].w - modes[0].w) : Infinity;
+            tEnd = Math.min(Math.max(4 * T1, 1.5 * beat), 40 * T1);
+            series = modalSeries(modes, M1, M2, X0, tEnd, 2000);
+          } else {
+            series = dampedSeries(params, X0, modes[0].w, 2000);
+          }
+          title = 'free motion after release';
+        } else {
+          const md = modes[source], amp = Math.max(Math.abs(X0[0]), Math.abs(X0[1])) || 0.01;
+          tEnd = 4 * 2 * Math.PI / md.w;
+          series = modalSeries([{ ...md, phi: md.phi }], M1, M2, [0, 0], tEnd, 2000);
+          // a single mode: x = amp·phi·cos(w t)
+          for (let i = 0; i <= series.N; i++) {
+            const c = amp * Math.cos(md.w * tEnd * i / series.N);
+            series.x1[i] = c * md.phi[0]; series.x2[i] = c * md.phi[1];
+          }
+          title = 'mode ' + (source + 1) + ' on its own, ω = ' + trim(md.w) + ' rad/s';
+        }
+        show(out, rows);
+        S = series;
+        setText('tdTitle', title);
+        setText('tdV1', withUnit(UNITS.M, M1)); setText('tdV2', withUnit(UNITS.M, M2));
+        setText('tdK1', withUnit(UNITS.K, K1)); setText('tdK2', withUnit(UNITS.K, K2)); setText('tdK3', withUnit(UNITS.K, K3));
+        setText('tdC1', withUnit(UNITS.D, C1)); setText('tdC2', withUnit(UNITS.D, C2)); setText('tdC3', withUnit(UNITS.D, C3));
+
+        let big = 0;
+        for (let i = 0; i <= S.N; i++) big = Math.max(big, Math.abs(S.x1[i]), Math.abs(S.x2[i]));
+        scale = big > 0 ? SWING / big : 0;
+
+        // the graph, in a unit that suits the size of the motion
+        const yu = UNITS.X[pickUnit(UNITS.X, big)], unit = yu[1], bigU = big / unit;
+        const mag = Math.pow(10, Math.floor(Math.log10(bigU * 1.03)));
+        const top = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(v => v * mag).find(v => v >= bigU * 1.03);
+        const g1 = [], g2 = [];
+        for (let i = 0; i <= S.N; i++) { const t = S.tEnd * i / S.N; g1.push([t, S.x1[i] / unit]); g2.push([t, S.x2[i] / unit]); }
+        refs = plot(plotSvg, {
+          xmax: S.tEnd, xunit: UNITS.T[pickUnit(UNITS.T, S.tEnd)], xlabel: 'time',
+          ymin: -top, ymax: top, yticks: [-top, -top / 2, 0, top / 2, top], ylabel: 'x (' + yu[0] + ')',
+          curves: [g1, g2]
+        });
+        refs.unit = unit;
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/><circle class="dot dot2" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dots = [...refs.live.children];
+
+        // play for a few seconds: real time when that is reasonable, otherwise slowed down or sped up
+        const D = clamp(S.tEnd, 3, 8), speed = S.tEnd / D;
+        S.D = D;
+        setText('tdSpeed', Math.abs(speed - 1) < 0.05 ? 'playing in real time' : speed < 1 ? 'slowed down ' + trim(1 / speed) + '×' : 'sped up ' + trim(speed) + '×');
+        u = 0; running = !REDUCE; hold = 0;
+        setActive();
+        draw();
+      }
+
+      function play(which) { source = which; update(); u = 0; running = true; hold = 0; draw(); }
+      buttons.free.addEventListener('click', () => play('free'));
+      buttons[0].addEventListener('click', () => play(0));
+      buttons[1].addEventListener('click', () => play(1));
+      whileVisible(svg, dt => {
+        if (!S) return;
+        if (running) {
+          u += dt * S.tEnd / S.D;
+          if (u >= S.tEnd) { u = S.tEnd; running = false; hold = REDUCE ? 0 : 1; }
+        } else if (hold > 0) {
+          hold -= dt;
+          if (hold <= 0) { u = 0; running = true; }
+        }
+        draw();
+      });
+      [m1, m2, k1, k2, k3, c1, c2, c3, p1, p2].forEach(x => x.onChange(update));
+      update();
+    })();
+  </script>
+
+</body>
+</html>
