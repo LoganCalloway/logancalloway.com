@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Interactive engineering tools: circuits (KVL and KCL, Thévenin and Norton, RC and RLC), vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, Bode plots and PID tuning, a robot arm, path planning, pipe flow, Karnaugh maps, and state machines. Built by Logan Calloway.">
+  <meta name="description" content="Interactive engineering tools: circuits (KVL and KCL, Thévenin and Norton, RC and RLC), vibrations, shear and moment diagrams, a truss solver, Mohr's circle, heat transfer, root locus, Bode plots and PID tuning, a robot arm, path planning, pipe flow, Karnaugh maps, and state machines. Built by Logan Calloway.">
   <title>Tools — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -510,6 +510,33 @@
 
 /*END thev-css*/
 
+
+
+
+
+
+
+/*BEGIN truss-css*/
+    /* Truss solver */
+    .diagram .trt { fill: none; stroke: var(--accent); stroke-linecap: round; }
+    .diagram .trc { fill: none; stroke: var(--warm); stroke-linecap: round; }
+    .diagram .trz { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linecap: round; }
+    .diagram .trj { fill: var(--bg); stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .trh { fill: var(--accent); fill-opacity: 0.16; stroke: var(--accent); stroke-width: 1.4; }
+    .diagram .trg { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+    .diagram .trs { fill: var(--bg); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+    .diagram .trl { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+    .diagram .trlh { fill: var(--ink); stroke: none; }
+    .diagram .trn { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+    .diagram .trft, .diagram .trfc, .diagram .trfz { font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+    .diagram .trft { fill: var(--accent); }
+    .diagram .trfc { fill: var(--warm); }
+    .diagram .trfz { fill: var(--muted); }
+    .diagram .trrt { fill: var(--muted); font-size: 11.5px; }
+    .diagram .trlt { fill: var(--ink); font-size: 12px; }
+
+/*END truss-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -548,7 +575,7 @@
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
     <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, fluids, controls, robotics, and digital logic. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
-    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#kirch">KVL &amp; KCL</a><a href="#thev">Thévenin</a><a href="#rc">RC circuit</a><a href="#rlc">RLC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#kirch">KVL &amp; KCL</a><a href="#thev">Thévenin</a><a href="#rc">RC circuit</a><a href="#rlc">RLC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#truss">truss solver</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
 
     <div class="divider"></div>
 
@@ -799,6 +826,43 @@
 <!--END beam-->
 
 <!--BEGIN mohr-->
+<!--BEGIN truss-->
+    <!-- Truss solver -->
+    <section class="calc" id="truss">
+      <p class="calc-course">MAE 206</p>
+      <h2>Truss solver: method of joints</h2>
+      <p class="calc-note">Pick a truss and change its size or the loads. Every member force is solved at once: blue members are in tension (being stretched), orange members are in compression (being squeezed). Pick a joint to load it, and to see its force balance written out.</p>
+      <p class="formula">at every joint: ΣF<sub>x</sub> = 0 and ΣF<sub>y</sub> = 0 &nbsp;&nbsp; a member in tension pulls the joint toward its far end, in compression it pushes away<br>member force parts: F·Δx/L and F·Δy/L &nbsp;&nbsp; solvable when members + reactions = 2 × joints &nbsp;&nbsp; σ = F/A</p>
+      <figure class="diagram">
+        <svg id="trSvg" viewBox="0 0 640 310" role="img" aria-label="A truss with its loads, reactions and the force in every member"></svg>
+        <div class="diagram-bar">
+          <div class="buttons" id="trPresets"></div>
+        </div>
+        <div class="diagram-bar">
+          <div class="buttons" id="trChips"></div>
+        </div>
+        <div class="diagram-bar">
+          <p class="plot-note" id="trNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div>
+          <div class="fields two" id="trFields"></div>
+          <p class="plot-note" id="trSelNote" style="margin-top:26px"></p>
+          <div class="fields two" id="trLoadFields" style="margin-top:12px"></div>
+          <dl class="results" id="trResults" aria-live="polite" style="margin-top:22px"></dl>
+        </div>
+        <div>
+          <p class="kc-eq" id="trSym"></p>
+          <dl class="results" id="trEq" aria-live="polite"></dl>
+          <p class="plot-note" style="margin:26px 0 8px">every member</p>
+          <dl class="results" id="trMembers" aria-live="polite"></dl>
+        </div>
+      </div>
+    </section>
+
+<!--END truss-->
+
     <!-- Mohr's circle -->
     <section class="calc" id="mohr">
       <p class="calc-course">MAE 214</p>
@@ -4268,6 +4332,262 @@
     })();
 
 /*END thev-js*/
+/*BEGIN truss-js*/
+    // ---------- Truss solver: method of joints ----------
+    (function () {
+      const svg = $('trSvg'), presetBox = $('trPresets'), chipsBox = $('trChips');
+      const pf = field($('trFields'), 'Panel width', 'Ld', 3), hf = field($('trFields'), 'Height', 'Ld', 2), af = field($('trFields'), 'Member area', 'Ar', 5e-4);
+      const dn = field($('trLoadFields'), 'Downward load', 'N', 10e3), rt = field($('trLoadFields'), 'Rightward load', 'N', 0);
+      const lbl = f => f.wrap.querySelector('.field-label');
+      // loads are [rightward, downward] in newtons; a support is a pin, a roller (vertical reaction only) or a wall (two pins)
+      const mk = (name, joints, members, sup, loads, p, h, sel, note) => ({ name, joints, members: members.split(' '), sup, loads, p, h, sel, note });
+      const bridgeJ = [['A', 0, 0], ['B', 1, 0], ['C', 2, 0], ['D', 3, 0], ['E', 4, 0], ['F', 1, 1], ['G', 2, 1], ['H', 3, 1]];
+      const bridgeM = 'AB BC CD DE FG GH AF HE BF CG DH ';
+      const PRESETS = [
+        mk('Triangle', [['A', 0, 0], ['B', 2, 0], ['C', 1, 1]], 'AB AC BC', { A: 'pin', B: 'roller' }, { C: [0, 10e3] }, 2, 1.5, 'C', 'the simplest truss: three members, three joints'),
+        mk('Warren', [['A', 0, 0], ['B', 1, 0], ['C', 2, 0], ['D', 3, 0], ['E', 0.5, 1], ['F', 1.5, 1], ['G', 2.5, 1]], 'AB BC CD EF FG AE EB BF FC CG GD', { A: 'pin', D: 'roller' }, { B: [0, 10e3], C: [0, 10e3] }, 2.5, 2, 'B', 'all diagonals, no verticals'),
+        mk('Pratt', bridgeJ, bridgeM + 'FC HC', { A: 'pin', E: 'roller' }, { B: [0, 10e3], C: [0, 10e3], D: [0, 10e3] }, 2.5, 2.5, 'C', 'diagonals slope down toward the middle, so they are in tension'),
+        mk('Howe', bridgeJ, bridgeM + 'BG DG', { A: 'pin', E: 'roller' }, { B: [0, 10e3], C: [0, 10e3], D: [0, 10e3] }, 2.5, 2.5, 'C', 'the Pratt turned around: diagonals now squeezed, verticals stretched'),
+        mk('Cantilever', [['A', 0, 0], ['B', 0, 1], ['C', 1, 0], ['D', 1, 1], ['E', 2, 0]], 'AC CE BD BC CD DE', { A: 'wall', B: 'wall' }, { E: [0, 10e3] }, 1.5, 1.5, 'E', 'bolted to a wall at A and B, loaded at the tip')
+      ];
+      let cur = PRESETS[0], loads = {}, sel = 'C', S = null;
+
+      const clean = (v, tol) => Math.abs(v) < tol ? 0 : v;
+      const fN = v => withUnit(UNITS.N, Math.abs(v));
+      const sN = (v, tol) => { v = clean(v, tol); return v === 0 ? '0' : (v < 0 ? '−' : '+') + fN(v); };
+      const angDist = (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+
+      // ----- statics: one equation pair per joint, solved for every member force and reaction -----
+      function solve(p, h) {
+        const idx = {}; cur.joints.forEach((j, k) => { idx[j[0]] = k; });
+        const pts = cur.joints.map(j => ({ id: j[0], x: j[1] * p, y: j[2] * h }));
+        const mem = cur.members.map(nm => {
+          const a = idx[nm[0]], b = idx[nm[1]], dx = pts[b].x - pts[a].x, dy = pts[b].y - pts[a].y, L = Math.hypot(dx, dy);
+          return { name: nm, a, b, L, ux: dx / L, uy: dy / L };
+        });
+        const reacs = [];
+        Object.entries(cur.sup).forEach(([id, kind]) => { if (kind !== 'roller') reacs.push({ k: idx[id], id, dir: 'x' }); reacs.push({ k: idx[id], id, dir: 'y' }); });
+        const n = 2 * pts.length, m = mem.length, r = reacs.length;
+        const info = { pts, mem, reacs, idx, n, m, r };
+        if (m + r !== n) return Object.assign(info, { error: 'This truss is not statically determinate.' });
+        const A = Array.from({ length: n }, () => new Array(n + 1).fill(0));
+        mem.forEach((e, c) => { A[2 * e.a][c] += e.ux; A[2 * e.a + 1][c] += e.uy; A[2 * e.b][c] -= e.ux; A[2 * e.b + 1][c] -= e.uy; });
+        reacs.forEach((q, c) => { A[2 * q.k + (q.dir === 'y' ? 1 : 0)][m + c] += 1; });
+        pts.forEach((pt, k) => { const l = loads[pt.id] || [0, 0]; A[2 * k][n] = -l[0]; A[2 * k + 1][n] = l[1]; });
+        for (let c = 0; c < n; c++) {
+          let piv = c; for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[piv][c])) piv = i;
+          if (Math.abs(A[piv][c]) < 1e-9) return Object.assign(info, { error: 'With this shape the truss is a mechanism: the equations have no single answer. Try a taller or wider truss.' });
+          [A[c], A[piv]] = [A[piv], A[c]];
+          for (let i = 0; i < n; i++) if (i !== c) { const f = A[i][c] / A[c][c]; if (f) for (let j = c; j <= n; j++) A[i][j] -= f * A[c][j]; }
+        }
+        const x = A.map((row, i) => row[n] / row[i]);
+        const big = Math.max(...x.map(Math.abs), ...Object.values(loads).flat().map(Math.abs), 1);
+        const tol = big * 1e-9;
+        mem.forEach((e, c) => { e.F = clean(x[c], tol); });
+        reacs.forEach((q, c) => { q.v = clean(x[m + c], tol); });
+        return Object.assign(info, { tol });
+      }
+
+      // ----- drawing -----
+      function render() {
+        const { pts, mem, reacs } = S, W = 640, H = 310;
+        const hasWall = Object.values(cur.sup).includes('wall');
+        const ML = hasWall ? 168 : 72, MR = 82, MT = 78, MB = 92;
+        const x0 = Math.min(...pts.map(q => q.x)), x1 = Math.max(...pts.map(q => q.x)), y0 = Math.min(...pts.map(q => q.y)), y1 = Math.max(...pts.map(q => q.y));
+        const sc = Math.min((W - ML - MR) / Math.max(x1 - x0, 1e-9), (H - MT - MB) / Math.max(y1 - y0, 1e-9));
+        const offX = ML + ((W - ML - MR) - (x1 - x0) * sc) / 2, offY = MT + ((H - MT - MB) - (y1 - y0) * sc) / 2;
+        const P = pts.map(q => ({ id: q.id, x: offX + (q.x - x0) * sc, y: offY + (y1 - q.y) * sc }));
+        const cx = P.reduce((t, q) => t + q.x, 0) / P.length, cy = P.reduce((t, q) => t + q.y, 0) / P.length;
+        const Fmax = Math.max(...mem.map(e => Math.abs(e.F)), 1e-12);
+        let s = '', lab = '';
+        const occ = P.map(() => []);                        // directions already used at each joint
+        const R = {}; reacs.forEach(q => { (R[q.id] = R[q.id] || {})[q.dir] = q.v; });
+        const rl = (nm, v, pa, na) => nm + ' = ' + (v === 0 ? '0' : fN(v) + ' ' + (v > 0 ? pa : na));
+        // text placement: every label tries a few spots and takes the one that overlaps the least
+        const boxes = [];
+        const boxOf = (x, y, an, t, cw) => { const w = t.length * cw + 2, l = an === 'middle' ? x - w / 2 : an === 'start' ? x : x - w; return { l, r: l + w, t: y - 10, b: y + 3 }; };
+        const ovl = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+        const cost = bx => boxes.reduce((c, o) => c + ovl(bx, o), 0) + ((bx.l < 3 || bx.r > W - 3 || bx.t < 3 || bx.b > H - 3) ? 5000 : 0);
+        const moving = [];
+        const choose = (cands, t, cw) => {
+          let best = null, bc = Infinity;
+          cands.forEach(c => { const bx = boxOf(c.x, c.y, c.an, t, cw), k = cost(bx) + (c.pen || 0); if (k < bc) { bc = k; best = { c, bx }; } });
+          return best;
+        };
+        const put = (cands, t, cls, cw) => { const m = { cands, t, cls, cw, pick: choose(cands, t, cw) }; boxes.push(m.pick.bx); moving.push(m); };
+        // labels that still touch something try a grid of spots around where they started
+        const refine = () => {
+          for (let pass = 0; pass < 3; pass++) moving.forEach(m => {
+            boxes.splice(boxes.indexOf(m.pick.bx), 1);
+            if (m.cls !== 'trn' && cost(m.pick.bx) > 0) {
+              const ext = [];
+              for (let dx = -40; dx <= 40; dx += 8) for (let dy = -30; dy <= 30; dy += 6) ext.push({ x: m.pick.c.x + dx, y: m.pick.c.y + dy, an: m.pick.c.an, pen: (m.pick.c.pen || 0) + Math.hypot(dx, dy) * 1.2 + 20 });
+              const alt = choose(ext, m.t, m.cw); if (cost(alt.bx) + alt.c.pen < cost(m.pick.bx) + (m.pick.c.pen || 0)) m.pick = alt;
+            }
+            boxes.push(m.pick.bx);
+          });
+          moving.forEach(m => { lab += '<text class="' + m.cls + '" text-anchor="' + m.pick.c.an + '" x="' + f1(m.pick.c.x) + '" y="' + f1(m.pick.c.y) + '">' + m.t + '</text>'; });
+        };
+        const fixed = (x, y, an, t, cls, cw) => { boxes.push(boxOf(x, y, an, t, cw)); lab += '<text class="' + cls + '" text-anchor="' + an + '" x="' + f1(x) + '" y="' + f1(y) + '">' + t + '</text>'; };
+        P.forEach(q => boxes.push({ l: q.x - 8, r: q.x + 8, t: q.y - 8, b: q.y + 8 }));
+        // wall and supports
+        const wallJ = Object.entries(cur.sup).filter(e => e[1] === 'wall').map(e => P[S.idx[e[0]]]);
+        if (wallJ.length) {
+          const wx = Math.min(...wallJ.map(q => q.x)) - 26, ya = Math.min(...wallJ.map(q => q.y)) - 16, yb = Math.max(...wallJ.map(q => q.y)) + 16;
+          s += '<path class="trg" d="M' + f1(wx) + ' ' + f1(ya) + 'V' + f1(yb) + '"/>';
+          for (let y = ya; y < yb - 4; y += 10) s += '<path class="trg" d="M' + f1(wx) + ' ' + f1(y + 8) + 'l-8 -8"/>';
+          boxes.push({ l: wx - 9, r: wx + 2, t: ya, b: yb });
+          wallJ.forEach(q => { s += '<path class="trg" d="M' + f1(wx) + ' ' + f1(q.y) + 'H' + f1(q.x) + '"/>'; occ[S.idx[q.id]].push(Math.PI); boxes.push({ l: wx, r: q.x, t: q.y - 3, b: q.y + 3 }); });
+          wallJ.forEach(q => {
+            fixed(wx - 14, q.y - 2, 'end', rl('Ay', R[q.id].y, '↑', '↓'), 'trrt', 6.9);
+            fixed(wx - 14, q.y + 13, 'end', rl('Ax', R[q.id].x, '→', '←'), 'trrt', 6.9);
+          });
+        }
+        Object.entries(cur.sup).forEach(([id, kind]) => {
+          if (kind === 'wall') return;
+          const q = P[S.idx[id]], pin = kind === 'pin', th = pin ? 16 : 12, gy = q.y + th + (pin ? 0 : 7);
+          s += '<path class="trs" d="M' + f1(q.x) + ' ' + f1(q.y) + 'L' + f1(q.x - 10) + ' ' + f1(q.y + th) + 'H' + f1(q.x + 10) + 'Z"/>';
+          if (!pin) s += '<circle class="trs" cx="' + f1(q.x - 5) + '" cy="' + f1(q.y + th + 3.5) + '" r="3.5"/><circle class="trs" cx="' + f1(q.x + 5) + '" cy="' + f1(q.y + th + 3.5) + '" r="3.5"/>';
+          s += '<path class="trg" d="M' + f1(q.x - 16) + ' ' + f1(gy) + 'H' + f1(q.x + 16) + '"/>';
+          for (let t = -12; t <= 8; t += 8) s += '<path class="trg" d="M' + f1(q.x + t + 8) + ' ' + f1(gy) + 'l-6 6"/>';
+          boxes.push({ l: q.x - 17, r: q.x + 17, t: q.y, b: gy + 7 });
+          occ[S.idx[id]].push(Math.PI / 2);
+          const near = Object.keys(cur.sup).filter(o => o !== id && cur.sup[o] !== 'wall' && Math.abs(P[S.idx[o]].x - q.x) < 110).map(o => P[S.idx[o]].x - q.x);
+          const an = near.length ? (near[0] > 0 ? 'end' : 'start') : 'middle', tx = near.length ? q.x + (near[0] > 0 ? 14 : -14) : q.x;
+          fixed(tx, gy + 22, an, rl('Ay', R[id].y, '↑', '↓'), 'trrt', 6.9);
+          if (pin) fixed(tx, gy + 37, an, rl('Ax', R[id].x, '→', '←'), 'trrt', 6.9);
+        });
+        // members, thicker for bigger forces
+        mem.forEach(e => {
+          const a = P[e.a], b = P[e.b], cls = e.F === 0 ? 'trz' : e.F > 0 ? 'trt' : 'trc', w = 2 + 4 * Math.abs(e.F) / Fmax;
+          s += '<path class="' + cls + '"' + (e.F === 0 ? '' : ' style="stroke-width:' + f1(w) + '"') + ' d="M' + f1(a.x) + ' ' + f1(a.y) + 'L' + f1(b.x) + ' ' + f1(b.y) + '"/>';
+          const ang = Math.atan2(b.y - a.y, b.x - a.x); occ[e.a].push(ang); occ[e.b].push(ang + Math.PI);
+        });
+        // applied loads: the arrow sits outside the truss when it can
+        const loadLabels = [];
+        P.forEach((q, k) => {
+          const l = loads[q.id] || [0, 0];
+          [[l[0], 1, 0], [l[1], 0, 1]].forEach(([v, ex, ey]) => {
+            if (!v) return;
+            const dx = ex * Math.sign(v), dy = ey * Math.sign(v), onSup = cur.sup[q.id] && cur.sup[q.id] !== 'wall', into = onSup ? dy > 0 : dx * (cx - q.x) + dy * (cy - q.y) > 0;
+            const Hx = into ? q.x - dx * 8 : q.x + dx * 52, Hy = into ? q.y - dy * 8 : q.y + dy * 52;
+            const Tx = Hx - dx * 44, Ty = Hy - dy * 44;
+            s += '<path class="trl" d="M' + f1(Tx) + ' ' + f1(Ty) + 'L' + f1(Hx) + ' ' + f1(Hy) + '"/><path class="trlh" d="M' + f1(Hx) + ' ' + f1(Hy) + 'l' + f1(-dx * 9 - dy * 5) + ' ' + f1(-dy * 9 + dx * 5) + 'l' + f1(dy * 10) + ' ' + f1(-dx * 10) + 'Z"/>';
+            boxes.push({ l: Math.min(Tx, Hx) - 4, r: Math.max(Tx, Hx) + 4, t: Math.min(Ty, Hy) - 4, b: Math.max(Ty, Hy) + 4 });
+            const ox = into ? -dx : dx, oy = into ? -dy : dy, Ex = into ? Tx : Hx, Ey = into ? Ty : Hy, ao = Math.atan2(oy, ox);
+            occ[k].push(ao); if (oy === 0) occ[k].push(ao - 0.7, ao + 0.7);
+            const mx = (Tx + Hx) / 2, my = (Ty + Hy) / 2;
+            loadLabels.push({ t: fN(v), c: oy !== 0
+              ? [{ x: Ex, y: Ey + (oy > 0 ? 15 : -6), an: 'middle' }, { x: mx + 8, y: my + 4, an: 'start', pen: 30 }, { x: mx - 8, y: my + 4, an: 'end', pen: 30 }, { x: mx + 8, y: Ty + (oy > 0 ? 8 : 0) + 4, an: 'start', pen: 45 }]
+              : [{ x: mx, y: Ty - 8, an: 'middle' }, { x: mx, y: Ty + 17, an: 'middle', pen: 20 }, { x: mx, y: Ty - 24, an: 'middle', pen: 35 }, { x: Ex + ox * 6, y: Ey + 4, an: ox > 0 ? 'start' : 'end', pen: 40 }] });
+          });
+        });
+        // joints and their names
+        const si = S.idx[sel];
+        P.forEach((q, k) => {
+          if (k === si) s += '<circle class="trh" cx="' + f1(q.x) + '" cy="' + f1(q.y) + '" r="10"/>';
+          s += '<circle class="trj" cx="' + f1(q.x) + '" cy="' + f1(q.y) + '" r="4.5"/>';
+          const out = Math.atan2(q.y - cy, q.x - cx), cands = [];
+          for (let i = 0; i < 24; i++) {
+            const a = i * Math.PI / 12, v = Math.min(...occ[k].map(o => angDist(a, o)), Math.PI) + 0.35 * Math.cos(a - out);
+            cands.push({ x: q.x + Math.cos(a) * 17, y: q.y + Math.sin(a) * 17 + 4.5, an: 'middle', pen: (4 - v) * 30 });
+          }
+          put(cands, q.id, 'trn', 8.5);
+        });
+        loadLabels.forEach(l => put(l.c, l.t, 'trlt', 7.3));
+        // member forces: beside each member, away from the middle of the truss when there is room
+        mem.forEach(e => {
+          const a = P[e.a], b = P[e.b], len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+          const t = e.F === 0 ? '0' : (e.F > 0 ? '+' : '−') + fN(e.F), w = t.length * 7.3, cands = [];
+          const mx0 = (a.x + b.x) / 2, my0 = (a.y + b.y) / 2;
+          let nx = -uy, ny = ux; const side = nx * (mx0 - cx) + ny * (my0 - cy);
+          if (side < -1e-6 || (Math.abs(side) <= 1e-6 && ny > 0)) { nx = -nx; ny = -ny; }
+          const d = Math.abs(nx) * w / 2 + Math.abs(ny) * 7 + 5;
+          [0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8].forEach(f => [1, -1].forEach(sg => [1, 1.8].forEach(m => {
+            const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f, dd = d * m - (m > 1 ? 0 : 0);
+            cands.push({ x: px + sg * nx * dd, y: py + sg * ny * dd + 4, an: 'middle', pen: Math.abs(f - 0.5) * 60 + (sg < 0 ? 12 : 0) + (m > 1 ? 25 : 0) });
+          })));
+          put(cands, t, e.F === 0 ? 'trfz' : e.F > 0 ? 'trft' : 'trfc', 7.3);
+        });
+        refine();
+        svg.innerHTML = s + lab;
+      }
+
+      // ----- numbers beside the picture -----
+      function results() {
+        const { pts, mem, reacs, tol, m, r } = S, j = pts.length;
+        const rows = [['Members + reactions = 2 × joints', m + ' + ' + r + ' = 2 × ' + j, true]];
+        reacs.forEach(q => rows.push(['Reaction at ' + q.id + (q.dir === 'x' ? ', horizontal' : ', vertical'), sN(q.v, tol) + (q.v === 0 ? '' : q.dir === 'x' ? (q.v > 0 ? '  (right)' : '  (left)') : (q.v > 0 ? '  (up)' : '  (down)'))]));
+        const T = mem.reduce((a, e) => (e.F > a.F ? e : a), { F: 0 }), C = mem.reduce((a, e) => (e.F < a.F ? e : a), { F: 0 });
+        rows.push(['Largest tension', T.F > 0 ? 'member ' + T.name + ',  ' + fN(T.F) : 'none']);
+        rows.push(['Largest compression', C.F < 0 ? 'member ' + C.name + ',  ' + fN(C.F) : 'none']);
+        const zero = mem.filter(e => e.F === 0).map(e => e.name);
+        rows.push(['Zero-force members', zero.length ? zero.join(', ') : 'none']);
+        const A = af.get(), mx = mem.reduce((a, e) => (Math.abs(e.F) > Math.abs(a.F) ? e : a), { F: 0 });
+        if (Number.isFinite(A) && A > 0 && mx.F !== 0) rows.push(['Largest stress F/A (member ' + mx.name + ')', withUnit(UNITS.S, Math.abs(mx.F) / A) + (mx.F > 0 ? '  tension' : '  compression')]);
+        // check the truss as a whole
+        let fx = 0, fy = 0, mo = 0, big = 1e-12;
+        pts.forEach(q => { const l = loads[q.id] || [0, 0]; fx += l[0]; fy -= l[1]; mo += q.x * -l[1] - q.y * l[0]; big = Math.max(big, Math.abs(l[0]), Math.abs(l[1])); });
+        reacs.forEach(q => { const pt = pts[q.k]; if (q.dir === 'x') { fx += q.v; mo += -pt.y * q.v; } else { fy += q.v; mo += pt.x * q.v; } big = Math.max(big, Math.abs(q.v)); });
+        const span = Math.max(...pts.map(q => Math.hypot(q.x, q.y)), 1e-9), ok = (v, k) => Math.abs(v) < 1e-7 * big * k;
+        rows.push(['Whole truss: ΣFx, ΣFy, ΣM', ok(fx, 1) && ok(fy, 1) && ok(mo, span) ? 'all 0' : 'ΣFx ' + trim(fx) + ', ΣFy ' + trim(fy) + ', ΣM ' + trim(mo), true]);
+        show($('trResults'), rows);
+        show($('trMembers'), mem.map(e => [e.name + '  <span style="opacity:.6">(' + withUnit(UNITS.Ld, e.L) + ')</span>', e.F === 0 ? '0  (zero-force)' : (e.F > 0 ? '+' : '−') + fN(e.F) + (e.F > 0 ? '  tension' : '  compression'), false]));
+
+        // the joint chosen above, written out
+        const k = S.idx[sel], lines = [];
+        let sx = 0, sy = 0;
+        const fmt = (x, y) => 'x ' + sN(x, tol) + ',  y ' + sN(y, tol);
+        mem.filter(e => e.a === k || e.b === k).forEach(e => {
+          const sg = e.a === k ? 1 : -1, ex = sg * e.ux, ey = sg * e.uy, fx2 = e.F * ex, fy2 = e.F * ey;
+          sx += fx2; sy += fy2;
+          lines.push([e.name + ' &nbsp;' + (e.F === 0 ? '0' : (e.F > 0 ? '+' : '−') + fN(e.F)) + ' × (' + trim(Number(ex.toFixed(4))) + ', ' + trim(Number(ey.toFixed(4))) + ')', fmt(fx2, fy2)]);
+        });
+        const rr = reacs.filter(z => z.k === k);
+        if (rr.length) { const rx = (rr.find(z => z.dir === 'x') || { v: 0 }).v, ry = (rr.find(z => z.dir === 'y') || { v: 0 }).v; sx += rx; sy += ry; lines.push(['Support reaction', fmt(rx, ry)]); }
+        const l = loads[sel] || [0, 0];
+        if (l[0] || l[1]) { sx += l[0]; sy -= l[1]; lines.push(['Applied load', fmt(l[0], -l[1])]); }
+        lines.push(['Sum of forces at joint ' + sel, 'x ' + (Math.abs(sx) < tol * 10 ? '0' : sN(sx, 0)) + ',  y ' + (Math.abs(sy) < tol * 10 ? '0' : sN(sy, 0)), true]);
+        show($('trEq'), lines);
+        $('trSym').innerHTML = 'Joint ' + sel + ': ΣF<sub>x</sub> = 0 and ΣF<sub>y</sub> = 0.  Each member is written as its force × (Δx/L, Δy/L), pointing from the joint toward the member’s far end: a tension (+) pulls the joint that way, a compression (−) pushes it the other way.';
+        [...chipsBox.children].forEach(b => b.classList.toggle('active', b.dataset.k === sel));
+      }
+
+      function blank(msg) { svg.innerHTML = ''; show($('trResults'), [[msg[0], msg[1]]]); show($('trEq'), []); show($('trMembers'), []); $('trSym').textContent = ''; }
+      function update() {
+        const p = pf.get(), h = hf.get();
+        if (!(p > 0) || !(h > 0)) { blank(['Enter a panel width and a height above 0', '—']); return; }
+        S = solve(p, h);
+        if (S.error) { blank(['Problem', S.error]); return; }
+        render(); results();
+      }
+      function loadFields() {
+        const l = loads[sel] || [0, 0];
+        dn.set(l[1]); rt.set(l[0]);
+        lbl(dn).textContent = 'Downward load at joint ' + sel; lbl(rt).textContent = 'Rightward load at joint ' + sel;
+        $('trSelNote').textContent = 'the load applied at the joint you picked (a negative number points the other way)';
+      }
+      function readLoads() {
+        const a = rt.get(), b = dn.get();
+        loads[sel] = [Number.isFinite(a) ? a : 0, Number.isFinite(b) ? b : 0];
+      }
+      function build(i) {
+        cur = PRESETS[i]; loads = {}; Object.entries(cur.loads).forEach(([k, v]) => { loads[k] = v.slice(); });
+        sel = cur.sel; pf.set(cur.p); hf.set(cur.h);
+        chipsBox.innerHTML = '';
+        cur.joints.forEach(j => { const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.textContent = 'joint ' + j[0]; b.dataset.k = j[0]; chipsBox.append(b); });
+        [...presetBox.children].forEach((b, n) => b.classList.toggle('active', n === i));
+        $('trNote').textContent = cur.note + '  ·  blue = tension (+), orange = compression (−), grey dashed = zero-force';
+        loadFields(); update();
+      }
+      PRESETS.forEach((pr, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.textContent = pr.name; b.addEventListener('click', () => build(i)); presetBox.append(b); });
+      chipsBox.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sel = b.dataset.k; loadFields(); update(); } });
+      [pf, hf, af].forEach(f => f.onChange(update));
+      [dn, rt].forEach(f => f.onChange(() => { readLoads(); update(); }));
+      build(0);
+    })();
+
+/*END truss-js*/
   </script>
 
 </body>
