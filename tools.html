@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Small engineering calculators: Ohm's law, voltage divider, RC circuit, spring-mass-damper, and two-degree-of-freedom vibration. Built by Logan Calloway.">
+  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, and root locus. Built by Logan Calloway.">
   <title>Tools — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,6 +112,9 @@
     }
 
     .divider { height: 1px; background: var(--border); }
+    .jump { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: -36px 0 44px; }
+    .jump a { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 2px; padding: 5px 10px; transition: color 0.2s, border-color 0.2s; }
+    .jump a:hover { color: var(--accent); border-color: var(--accent); }
 
     /* One calculator */
     .calc { padding: 44px 0; border-bottom: 1px solid var(--border); }
@@ -259,6 +262,83 @@
     .plot .area { stroke: none; }
     .plot .curve { stroke-linecap: round; stroke-linejoin: round; }
 
+
+
+
+
+
+
+
+
+
+
+
+
+/*BEGIN beam-css*/
+    /* Beam diagram */
+    .diagram svg.bm { max-width: 600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .diagram .hit { fill: transparent; stroke: none; cursor: grab; }
+    .diagram .load { color: var(--ink); }
+    .diagram .load.sel { color: var(--accent); }
+    .diagram .lstroke { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram .lfill { fill: currentColor; stroke: none; }
+    .diagram .load text { fill: currentColor; }
+    .diagram .lblock { fill: currentColor; fill-opacity: 0.1; stroke: none; }
+    .diagram .beam { fill: var(--ink); fill-opacity: 0.12; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .defl { fill: none; stroke: var(--warm); stroke-width: 1.7; stroke-dasharray: 5 4; stroke-linecap: round; }
+    .diagram .vm { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
+    .diagram .pos { fill: var(--accent); fill-opacity: 0.2; stroke: none; }
+    .diagram .neg { fill: var(--warm); fill-opacity: 0.24; stroke: none; }
+    .diagram .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+    .diagram .cursor-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .diagram .sup { fill: var(--bg); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
+    .diagram .zero { stroke: var(--muted); stroke-width: 1; }
+    .diagram .handle { fill: var(--bg); stroke: currentColor; stroke-width: 1.7; }
+
+/*END beam-css*/
+
+/*BEGIN mohr-css*/
+    /* Mohr's circle */
+    .diagram .sig { color: var(--accent); }
+    .diagram .tau { color: var(--warm); }
+    .diagram .circ { fill: var(--accent); fill-opacity: 0.06; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .elem { fill: var(--accent); fill-opacity: 0.12; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .elem-ghost { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+    .diagram .pt-x { fill: var(--warm); stroke: var(--bg); stroke-width: 2; }
+    .diagram .pt-now { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .diagram .spoke { fill: none; stroke: var(--accent); stroke-width: 1.7; }
+    .diagram .ang { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+    .slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+/*END mohr-css*/
+
+/*BEGIN wall-css*/
+    /* Heat through a wall */
+    .diagram .tprof { fill: none; stroke: var(--warm); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+    .diagram .layer-1 { fill: var(--accent); fill-opacity: 0.2; stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .layer-2 { fill: var(--warm); fill-opacity: 0.2; stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .layer-3 { fill: var(--muted); fill-opacity: 0.3; stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .film { fill: var(--muted); fill-opacity: 0.07; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+    .diagram .hot { fill: var(--warm); fill-opacity: 0.14; }
+    .diagram .cold { fill: var(--accent); fill-opacity: 0.1; }
+
+/*END wall-css*/
+
+/*BEGIN cool-css*/
+
+/*END cool-css*/
+
+/*BEGIN locus-css*/
+    /* Root locus */
+    .diagram .rhp { fill: var(--warm); fill-opacity: 0.07; }
+    .diagram .lhp { fill: var(--accent); fill-opacity: 0.05; }
+    .diagram .branch { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.85; }
+    .diagram .pole-x { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+    .diagram .cl-pole { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .diagram .cl-pole.bad { fill: var(--warm); }
+
+/*END locus-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -268,6 +348,7 @@
       body { padding: 56px 20px; }
       .calc-body { grid-template-columns: 1fr; }
       .page-intro { margin-bottom: 40px; }
+      .jump { margin-top: -18px; margin-bottom: 36px; }
       .plot text { font-size: 15px; }
       .diagram text { font-size: 18px; }
       .diagram { padding: 14px 4px 10px; }
@@ -295,7 +376,8 @@
 
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
-    <p class="page-intro">Small calculators from my circuits and vibrations courses. Everything runs in your browser. Change a value and the results update.</p>
+    <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, and controls. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a></nav>
 
     <div class="divider"></div>
 
@@ -400,6 +482,162 @@
       </div>
     </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+<!--BEGIN beam-->
+    <!-- Beam shear and moment -->
+    <section class="calc" id="beam">
+      <p class="calc-course">MAE 206 · MAE 214</p>
+      <h2>Shear &amp; moment diagrams</h2>
+      <p class="calc-note">Drag the loads and supports along the beam, or click a load to change its size. Slide across the diagrams to read the shear and moment at any point.</p>
+      <p class="formula">dV/dx = −w &nbsp;&nbsp; dM/dx = V &nbsp;&nbsp; σ = M·c / I = 6M / (b·h²) &nbsp;&nbsp; EI·y″ = M</p>
+      <figure class="diagram">
+        <svg class="bm" id="bmDiagram" viewBox="0 0 560 496" role="img" aria-label="A beam with loads, and its shear force and bending moment diagrams"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="bmSS" type="button">simply supported</button>
+            <button class="clear" id="bmOver" type="button">overhang</button>
+            <button class="clear" id="bmCant" type="button">cantilever</button>
+          </div>
+          <p class="plot-note">dashed orange: deflected shape, exaggerated</p>
+        </div>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="bmAddP" type="button">+ force</button>
+            <button class="clear" id="bmAddW" type="button">+ distributed</button>
+            <button class="clear" id="bmAddM" type="button">+ moment</button>
+          </div>
+          <p class="plot-note">arrows point down for a positive force</p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div>
+          <div class="fields two" id="bmFields"></div>
+          <p class="plot-note" id="bmSelNote" style="margin-top:28px"></p>
+          <div class="fields two" id="bmEditor" style="margin-top:12px"></div>
+        </div>
+        <dl class="results" id="bmResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END beam-->
+
+<!--BEGIN mohr-->
+    <!-- Mohr's circle -->
+    <section class="calc" id="mohr">
+      <p class="calc-course">MAE 214</p>
+      <h2>Stress transformation &amp; Mohr's circle</h2>
+      <p class="calc-note">A small piece of material under plane stress. Turn the element, or drag the dot on the circle, and see the stresses on any plane, the principal stresses, and the maximum shear.</p>
+      <p class="formula">σ<sub>x′</sub> = (σ<sub>x</sub>+σ<sub>y</sub>)/2 + (σ<sub>x</sub>−σ<sub>y</sub>)/2·cos2θ + τ<sub>xy</sub>·sin2θ<br>τ<sub>x′y′</sub> = −(σ<sub>x</sub>−σ<sub>y</sub>)/2·sin2θ + τ<sub>xy</sub>·cos2θ &nbsp;&nbsp; R = √(((σ<sub>x</sub>−σ<sub>y</sub>)/2)² + τ<sub>xy</sub>²)</p>
+      <figure class="diagram">
+        <svg class="bm" id="mhDiagram" viewBox="0 0 560 300" role="img" aria-label="A stress element rotated by an angle, beside its Mohr's circle"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="mhSweep" type="button">▶ sweep 0° to 180°</button>
+            <button class="clear" id="mhPrin" type="button">principal planes</button>
+            <button class="clear" id="mhShear" type="button">max shear planes</button>
+          </div>
+          <p class="plot-note">shear plotted downward, as in the textbook</p>
+        </div>
+        <div class="diagram-bar">
+          <input class="slider" id="mhSlider" type="range" min="0" max="180" step="0.5" value="0" aria-label="Element angle in degrees">
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="mhFields"></div>
+        <dl class="results" id="mhResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="mhPlot" viewBox="0 0 480 250" role="img" aria-label="Normal and shear stress on a plane as the plane turns"></svg>
+        <p class="plot-note"><span style="color:var(--accent)">━</span> σ<sub>x′</sub> (normal) &nbsp;·&nbsp; <span style="color:var(--warm)">━</span> τ<sub>x′y′</sub> (shear) &nbsp;·&nbsp; against the angle θ of the plane</p>
+      </div>
+    </section>
+
+<!--END mohr-->
+
+<!--BEGIN wall-->
+    <!-- Composite wall -->
+    <section class="calc" id="wall">
+      <p class="calc-course">MAE 310</p>
+      <h2>Heat through a wall</h2>
+      <p class="calc-note">Hot gas on one side, cool air on the other, up to three layers between. Heat meets a resistance at every step: the gas film, each layer, the air film. The biggest resistance takes the biggest temperature drop. Set a thickness to 0 to remove a layer.</p>
+      <p class="formula">R″ = 1/h + L/k + … &nbsp;&nbsp; q″ = (T<sub>∞,1</sub> − T<sub>∞,2</sub>) / R″<sub>total</sub> &nbsp;&nbsp; ΔT<sub>layer</sub> = q″ · L/k</p>
+      <figure class="diagram">
+        <svg id="wlDiagram" viewBox="0 0 560 330" role="img" aria-label="Temperature through a wall made of layers, with the matching thermal resistance circuit"></svg>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="wlFields"></div>
+        <dl class="results" id="wlResults" aria-live="polite"></dl>
+      </div>
+    </section>
+
+<!--END wall-->
+
+<!--BEGIN cool-->
+    <!-- Cooling sphere -->
+    <section class="calc" id="cool">
+      <p class="calc-course">MAE 310</p>
+      <h2>Cooling a hot sphere</h2>
+      <p class="calc-note">A hot ball dropped into cooler air or water. The quick "lumped" model treats the whole ball as one temperature. It only works when the Biot number is small, so the graph also shows the real centre and surface temperatures.</p>
+      <p class="formula">Bi = h·L<sub>c</sub> / k &nbsp; (L<sub>c</sub> = V/A = D/6) &nbsp;&nbsp; τ = ρ·c·V / (h·A) &nbsp;&nbsp; (T − T<sub>∞</sub>)/(T<sub>i</sub> − T<sub>∞</sub>) = e<sup>−t/τ</sup> &nbsp; if Bi &lt; 0.1</p>
+      <figure class="diagram">
+        <svg id="clDiagram" viewBox="0 0 560 250" role="img" aria-label="A hot sphere cooling, coloured by its temperature"></svg>
+        <div class="diagram-bar">
+          <button class="clear" id="clPlay" type="button">↻ cool down</button>
+          <p class="plot-note" id="clSpeed"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="clFields"></div>
+        <dl class="results" id="clResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="clPlot" viewBox="0 0 480 250" role="img" aria-label="Temperature of the sphere over time"></svg>
+        <p class="plot-note"><span style="color:var(--accent)">━</span> lumped model &nbsp;·&nbsp; <span style="color:var(--warm)">━</span> centre &nbsp;·&nbsp; dashed: surface &nbsp;·&nbsp; the three lines coincide when Bi is small</p>
+      </div>
+    </section>
+
+<!--END cool-->
+
+<!--BEGIN locus-->
+    <!-- Root locus and step response -->
+    <section class="calc" id="locus">
+      <p class="calc-course">MAE 435 · JEM 420</p>
+      <h2>Root locus &amp; step response</h2>
+      <p class="calc-note">A motor-like plant (one pole at the origin, two more you choose) in a feedback loop with gain K. Drag the dot along the locus to turn the gain up and watch the closed-loop poles move, the step response change, and the system go unstable when a pole crosses into the right half.</p>
+      <p class="formula">G(s) = 1 / (s(s+a)(s+b)) &nbsp;&nbsp; closed loop: K / (s³ + (a+b)s² + ab·s + K)<br>stable while K &lt; K<sub>crit</sub> = (a+b)·a·b &nbsp;&nbsp; crossing at ω = √(a·b)</p>
+      <figure class="diagram">
+        <svg class="bm" id="ctDiagram" viewBox="0 0 560 280" role="img" aria-label="Root locus plot with the closed-loop poles"></svg>
+        <div class="diagram-bar">
+          <input class="slider" id="ctSlider" type="range" min="0" max="1000" step="1" value="300" aria-label="Loop gain K">
+        </div>
+        <div class="diagram-bar">
+          <button class="clear" id="ctPlay" type="button">↻ replay step</button>
+          <p class="plot-note" id="ctNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="ctFields"></div>
+        <dl class="results" id="ctResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="ctPlot" viewBox="0 0 480 250" role="img" aria-label="Closed-loop unit step response"></svg>
+        <p class="plot-note">response to a unit step in the command &nbsp;·&nbsp; dashed line: the target value 1</p>
+      </div>
+    </section>
+
+<!--END locus-->
+
     <footer>
       <span class="footer-copy">© 2026 Logan Calloway</span>
     </footer>
@@ -426,7 +664,21 @@
       M: [['g', 1e-3], ['kg', 1]],
       K: [['N/m', 1], ['kN/m', 1e3]],
       D: [['N·s/m', 1]],
-      X: [['µm', 1e-6], ['mm', 1e-3], ['cm', 1e-2], ['m', 1]]
+      X: [['µm', 1e-6], ['mm', 1e-3], ['cm', 1e-2], ['m', 1]],
+      Ld: [['mm', 1e-3], ['m', 1]],
+      N: [['N', 1], ['kN', 1e3], ['MN', 1e6]],
+      Mo: [['N·m', 1], ['kN·m', 1e3]],
+      S: [['Pa', 1], ['kPa', 1e3], ['MPa', 1e6], ['GPa', 1e9]],
+      A: [['°', 1]],
+      Tc: [['°C', 1]],
+      Ht: [['W/m²·K', 1]],
+      Kt: [['W/m·K', 1]],
+      Rho: [['kg/m³', 1]],
+      Cp: [['J/kg·K', 1]],
+      Tl: [['s', 1], ['min', 60], ['h', 3600]],
+      Ar: [['cm²', 1e-4], ['m²', 1]],
+      Rs: [['rad/s', 1]],
+      G: [['', 1]]
     };
 
     // 4 significant digits, no trailing zeros
@@ -1251,6 +1503,906 @@
       [m1, m2, k1, k2, k3, c1, c2, c3, p1, p2].forEach(x => x.onChange(update));
       update();
     })();
+/*BEGIN beam-js*/
+    // ---------- Beam: shear and moment diagrams ----------
+    (function () {
+      const svg = $('bmDiagram');
+      const X0 = 50, X1 = 510, BY = 124, VB = 270, MB = 418, HALF = 50;
+      const out = $('bmResults'), ed = $('bmEditor');
+      const Lf = field($('bmFields'), 'Beam length', 'Ld', 6);
+      const bf = field($('bmFields'), 'Section width b', 'Ld', 0.1);
+      const hf = field($('bmFields'), 'Section depth h', 'Ld', 0.2);
+      const Ef = field($('bmFields'), 'Modulus E', 'S', 200e9);
+
+      let L = 6, nextId = 1;
+      // Loads: P = point force, W = uniform load between x1 and x2, M = applied couple.
+      // Forces are positive downward and couples positive clockwise.
+      const st = { support: 'pr', a: 0, b: 6, loads: [], sel: 1, cursor: null };
+      const addLoad = (type, mag, x1, x2) => { const l = { id: nextId++, type, mag, x1, x2 }; st.loads.push(l); return l; };
+      addLoad('P', 20e3, 2);
+      addLoad('W', 5e3, 3, 5.5);
+
+      const px = x => X0 + x / L * (X1 - X0);
+      const toPos = X => (X - X0) / (X1 - X0) * L;
+      const stepOf = () => [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => s >= L / 150) || 10;
+      const snap = x => { const s = stepOf(); return Number((Math.round(x / s) * s).toFixed(6)); };
+      const fmtLen = x => withUnit(UNITS.Ld, x);
+      const clean = v => Math.abs(v) < 1e-6 ? 0 : v;
+      const sgn = (v, units) => (v < 0 ? '−' : v > 0 ? '+' : '') + withUnit(units, Math.abs(v));
+
+      // ----- statics: find the support reactions -----
+      function reactions() {
+        let F = 0, M0 = 0, C = 0;   // total downward force, its moment about x = 0 (clockwise), applied couples
+        st.loads.forEach(l => {
+          if (l.type === 'P') { F += l.mag; M0 += l.mag * l.x1; }
+          else if (l.type === 'W') { const f = l.mag * (l.x2 - l.x1); F += f; M0 += f * (l.x1 + l.x2) / 2; }
+          else C += l.mag;
+        });
+        if (st.support === 'cant') return { ups: [{ x: 0, F }], cps: [{ x: 0, cw: -(M0 + C) }] };
+        const a = st.a, b = st.b, Rb = (M0 - F * a + C) / (b - a);   // moments about the left support
+        return { ups: [{ x: a, F: F - Rb }, { x: b, F: Rb }], cps: [] };
+      }
+
+      // ----- shear V(x), moment M(x): add up everything to the left of the cut -----
+      // side = +1 includes forces exactly at x, side = -1 stops just before them
+      function analyze() {
+        const R = reactions();
+        const inc = (xi, x, side) => side > 0 ? xi <= x + 1e-9 : xi < x - 1e-9;
+        const Vf = (x, side) => {
+          let v = 0;
+          R.ups.forEach(r => { if (inc(r.x, x, side)) v += r.F; });
+          st.loads.forEach(l => {
+            if (l.type === 'P') { if (inc(l.x1, x, side)) v -= l.mag; }
+            else if (l.type === 'W') v -= l.mag * clamp(x - l.x1, 0, l.x2 - l.x1);
+          });
+          return v;
+        };
+        const Mf = (x, side) => {
+          let m = 0;
+          R.ups.forEach(r => { if (inc(r.x, x, side)) m += r.F * (x - r.x); });
+          R.cps.forEach(c => { if (inc(c.x, x, side)) m += c.cw; });
+          st.loads.forEach(l => {
+            if (l.type === 'P') { if (inc(l.x1, x, side)) m -= l.mag * (x - l.x1); }
+            else if (l.type === 'M') { if (inc(l.x1, x, side)) m += l.mag; }
+            else { const len = clamp(x - l.x1, 0, l.x2 - l.x1); m -= l.mag * len * (x - l.x1 - len / 2); }
+          });
+          return m;
+        };
+        // sample each stretch between loads and supports (V is straight there, M is a parabola)
+        const cuts = [0, L];
+        R.ups.forEach(r => cuts.push(r.x));
+        st.loads.forEach(l => { cuts.push(l.x1); if (l.type === 'W') cuts.push(l.x2); });
+        cuts.sort((p, q) => p - q);
+        const bp = cuts.filter((c, i) => i === 0 || c - cuts[i - 1] > 1e-9);
+        const V = [], M = [];
+        for (let i = 0; i < bp.length - 1; i++) {
+          const a = bp[i], b = bp[i + 1], n = Math.max(2, Math.ceil(90 * (b - a) / L));
+          for (let j = 0; j <= n; j++) {
+            const x = a + (b - a) * j / n, side = j === n ? -1 : 1;
+            V.push([x, clean(Vf(x, side))]); M.push([x, clean(Mf(x, side))]);
+          }
+        }
+        V.push([L, clean(Vf(L, 1))]); M.push([L, clean(Mf(L, 1))]);
+        const peak = pts => pts.reduce((best, p) => Math.abs(p[1]) > Math.abs(best[1]) + 1e-9 ? p : best, pts[0]);
+        return { R, Vf, Mf, V, M, vmax: peak(V), mmax: peak(M) };
+      }
+
+      // ----- deflected shape: EI·y'' = M, integrated twice, then fitted to the supports -----
+      function deflection(A, EI) {
+        const N = 1200, h = L / N, th = [0], y = [0];
+        let prev = A.Mf(0, 1);
+        for (let i = 1; i <= N; i++) {
+          const m = A.Mf(i * h, i === N ? -1 : 1);
+          th.push(th[i - 1] + 0.5 * (prev + m) / EI * h);
+          y.push(y[i - 1] + 0.5 * (th[i - 1] + th[i]) * h);
+          prev = m;
+        }
+        if (st.support !== 'cant') {
+          const at = x => { const t = x / h, i = Math.min(N - 1, Math.floor(t)); return y[i] + (y[i + 1] - y[i]) * (t - i); };
+          const ya = at(st.a), yb = at(st.b), c1 = -(yb - ya) / (st.b - st.a), c0 = -ya - c1 * st.a;
+          for (let i = 0; i <= N; i++) y[i] += c0 + c1 * i * h;
+        }
+        let k = 0;
+        y.forEach((v, i) => { if (Math.abs(v) > Math.abs(y[k])) k = i; });
+        return { y, h, max: Math.abs(y[k]), at: k * h };
+      }
+
+      // ----- drawing -----
+      function loadSVG(l, maxP) {
+        const sel = l.id === st.sel ? ' sel' : '', up = l.mag < 0, hs = up ? 9 : -9;
+        const head = (x, y) => '<path class="lfill" d="M' + f1(x) + ' ' + f1(y) + 'L' + f1(x - 4.5) + ' ' + f1(y + hs) + 'L' + f1(x + 4.5) + ' ' + f1(y + hs) + 'Z"/>';
+        let g = '<g class="load' + sel + '">';
+        if (l.type === 'P') {
+          const x = px(l.x1), len = 34 + 44 * Math.abs(l.mag) / maxP;
+          const yh = up ? BY + 5 : BY - 5, yt = up ? yh + len : yh - len;
+          g += '<path class="lstroke" d="M' + f1(x) + ' ' + f1(yt) + 'V' + f1(yh + hs) + '"/>' + head(x, yh) +
+            '<text x="' + f1(x) + '" y="' + f1(up ? yt + 16 : yt - 6) + '" text-anchor="middle">' + withUnit(UNITS.N, Math.abs(l.mag)) + '</text>' +
+            '<rect class="hit" data-hit="P:' + l.id + ':b" x="' + f1(x - 15) + '" y="' + f1(Math.min(yt, yh) - 4) + '" width="30" height="' + f1(len + 14) + '"/>';
+        } else if (l.type === 'W') {
+          const x1 = px(l.x1), x2 = px(l.x2), yb = up ? BY + 5 : BY - 5, top = up ? yb + 26 : yb - 26;
+          const n = Math.max(2, Math.round((x2 - x1) / 24) + 1);
+          g += '<rect class="lblock" x="' + f1(x1) + '" y="' + f1(Math.min(top, yb)) + '" width="' + f1(x2 - x1) + '" height="26"/>' +
+            '<path class="lstroke" d="M' + f1(x1) + ' ' + top + 'H' + f1(x2);
+          let heads = '';
+          for (let i = 0; i < n; i++) {
+            const x = x1 + (x2 - x1) * i / (n - 1);
+            g += 'M' + f1(x) + ' ' + top + 'V' + (yb + hs); heads += head(x, yb);
+          }
+          g += '"/>' + heads +
+            '<text x="' + f1((x1 + x2) / 2) + '" y="' + (up ? top + 16 : top - 6) + '" text-anchor="middle">' + withUnit(UNITS.K, Math.abs(l.mag)) + '</text>' +
+            '<rect class="hit" data-hit="W:' + l.id + ':b" x="' + f1(x1) + '" y="' + f1(Math.min(top, yb) - 2) + '" width="' + f1(x2 - x1) + '" height="30"/>' +
+            [[x1, 'l'], [x2, 'r']].map(e => '<circle class="handle" cx="' + f1(e[0]) + '" cy="' + top + '" r="4.5"/><circle class="hit" data-hit="W:' + l.id + ':' + e[1] + '" cx="' + f1(e[0]) + '" cy="' + top + '" r="13"/>').join('');
+        } else {
+          const cx = px(l.x1), cy = BY - 2, r = 26, cw = l.mag > 0, rad = d => d * Math.PI / 180;
+          const pt = t => [cx + r * Math.cos(rad(t)), cy - r * Math.sin(rad(t))];
+          const s = pt(cw ? 160 : 20), e = pt(cw ? 20 : 160), t = rad(cw ? 20 : 160);
+          const u = cw ? [Math.sin(t), Math.cos(t)] : [-Math.sin(t), -Math.cos(t)], n = [-u[1], u[0]];
+          g += '<path class="lstroke" d="M' + f1(s[0]) + ' ' + f1(s[1]) + 'A' + r + ' ' + r + ' 0 0 ' + (cw ? 1 : 0) + ' ' + f1(e[0]) + ' ' + f1(e[1]) + '"/>' +
+            '<path class="lfill" d="M' + f1(e[0] + u[0] * 5) + ' ' + f1(e[1] + u[1] * 5) + 'L' + f1(e[0] - u[0] * 5 + n[0] * 5) + ' ' + f1(e[1] - u[1] * 5 + n[1] * 5) + 'L' + f1(e[0] - u[0] * 5 - n[0] * 5) + ' ' + f1(e[1] - u[1] * 5 - n[1] * 5) + 'Z"/>' +
+            '<text x="' + f1(cx) + '" y="' + (cy - r - 8) + '" text-anchor="middle">' + withUnit(UNITS.Mo, Math.abs(l.mag)) + '</text>' +
+            '<circle class="hit" data-hit="M:' + l.id + ':b" cx="' + f1(cx) + '" cy="' + cy + '" r="' + (r + 4) + '"/>';
+        }
+        return g + '</g>';
+      }
+
+      function supportsSVG() {
+        let s = '';
+        if (st.support === 'cant') {
+          let h = '';
+          for (let y = BY - 30; y <= BY + 26; y += 9) h += 'M' + X0 + ' ' + (y + 9) + 'l-9 -9';
+          return '<path class="wire" opacity="0.5" d="' + h + '"/><path class="part heavy" d="M' + X0 + ' ' + (BY - 34) + 'V' + (BY + 34) + '"/>';
+        }
+        const xa = px(st.a), xb = px(st.b);
+        s += '<path class="sup" d="M' + f1(xa) + ' ' + (BY + 5) + 'l-13 22h26Z"/><path class="part" d="M' + f1(xa - 20) + ' ' + (BY + 27) + 'h40"/>';
+        let hatch = '';
+        for (let i = -20; i < 20; i += 8) hatch += 'M' + f1(xa + i + 8) + ' ' + (BY + 27) + 'l-7 7';
+        s += '<path class="wire" opacity="0.5" d="' + hatch + '"/>';
+        s += '<path class="sup" d="M' + f1(xb) + ' ' + (BY + 5) + 'l-11 16h22Z"/><circle class="sup" cx="' + f1(xb - 6) + '" cy="' + (BY + 26) + '" r="4.5"/><circle class="sup" cx="' + f1(xb + 6) + '" cy="' + (BY + 26) + '" r="4.5"/><path class="part" d="M' + f1(xb - 20) + ' ' + (BY + 31) + 'h40"/>';
+        s += '<rect class="hit" data-hit="S:a" x="' + f1(xa - 22) + '" y="' + (BY + 3) + '" width="44" height="38"/><rect class="hit" data-hit="S:b" x="' + f1(xb - 22) + '" y="' + (BY + 3) + '" width="44" height="38"/>';
+        return s;
+      }
+
+      // One diagram (V or M): filled area, outline, the biggest value, and the cursor readout
+      function panel(tag, pts, base, peak, units, name, xc, yc) {
+        const top = Math.max(Math.abs(peak[1]), 1e-12), k = HALF / top, sy = v => base - v * k;
+        const curve = pts.map((p, i) => (i ? 'L' : 'M') + f1(px(p[0])) + ' ' + f1(sy(p[1]))).join('');
+        const area = curve + 'L' + f1(px(L)) + ' ' + base + 'L' + f1(px(0)) + ' ' + base + 'Z';
+        let s = '<clipPath id="bm' + tag + 'u"><rect x="' + (X0 - 2) + '" y="' + (base - HALF - 14) + '" width="' + (X1 - X0 + 4) + '" height="' + (HALF + 14) + '"/></clipPath>' +
+          '<clipPath id="bm' + tag + 'd"><rect x="' + (X0 - 2) + '" y="' + base + '" width="' + (X1 - X0 + 4) + '" height="' + (HALF + 14) + '"/></clipPath>' +
+          '<path class="pos" clip-path="url(#bm' + tag + 'u)" d="' + area + '"/><path class="neg" clip-path="url(#bm' + tag + 'd)" d="' + area + '"/>' +
+          '<path class="zero" d="M' + X0 + ' ' + base + 'H' + X1 + '"/><path class="vm" d="' + curve + '"/>';
+        s += '<text x="' + X0 + '" y="' + (base - HALF - 30) + '">' + name + '</text>' +
+          '<text class="val" x="' + X1 + '" y="' + (base - HALF - 30) + '" text-anchor="end">x ' + fmtLen(xc) + ' · ' + tag + ' ' + sgn(yc, units) + '</text>';
+        if (Math.abs(peak[1]) > 0) {
+          const X = px(peak[0]), Y = sy(peak[1]), a = X > X1 - 70 ? 'end' : X < X0 + 70 ? 'start' : 'middle';
+          s += '<circle class="cursor-dot" style="fill:var(--ink)" cx="' + f1(X) + '" cy="' + f1(Y) + '" r="3.5"/>' +
+            '<text class="halo big" x="' + f1(X + (a === 'end' ? -7 : a === 'start' ? 7 : 0)) + '" y="' + f1(Y + (peak[1] > 0 ? -9 : 17)) + '" text-anchor="' + a + '">' + sgn(peak[1], units) + '</text>';
+        }
+        s += '<circle class="cursor-dot" cx="' + f1(px(xc)) + '" cy="' + f1(sy(yc)) + '" r="4.5"/>';
+        return s;
+      }
+
+      let editorFields = null;
+      function update() {
+        const newL = Lf.get();
+        if (!(newL > 0)) { show(out, [['Enter a beam length above zero', '—']]); return; }
+        if (Math.abs(newL - L) > 1e-12) {            // a new length rescales the whole picture
+          const k = newL / L;
+          st.loads.forEach(l => { l.x1 *= k; if (l.x2 !== undefined) l.x2 *= k; });
+          st.a *= k; st.b *= k; if (st.cursor !== null) st.cursor *= k;
+          L = newL;
+        }
+        if (st.support === 'pr' && st.b <= st.a) { st.a = 0; st.b = L; }
+        const A = analyze();
+        if (st.cursor === null) st.cursor = A.mmax[0];
+        st.cursor = clamp(st.cursor, 0, L);
+        const xc = st.cursor, side = xc >= L - 1e-9 ? -1 : 1, Vc = clean(A.Vf(xc, side)), Mc = clean(A.Mf(xc, side));
+
+        const B = bf.get(), H = hf.get(), E = Ef.get(), EI = E * B * H * H * H / 12;
+        const secOK = B > 0 && H > 0 && E > 0;
+        const D = secOK ? deflection(A, EI) : null;
+
+        const maxP = Math.max(1e-9, ...st.loads.filter(l => l.type === 'P').map(l => Math.abs(l.mag)));
+        let s = '<rect x="0" y="0" width="560" height="496" fill="transparent"/>';
+        s += supportsSVG();
+        s += '<rect class="beam" x="' + X0 + '" y="' + (BY - 5) + '" width="' + (X1 - X0) + '" height="10" rx="1.5"/>';
+        if (D && D.max > 0) {
+          const k = 15 / D.max;
+          let d = '';
+          for (let i = 0; i <= 1200; i += 8) d += (i ? 'L' : 'M') + f1(px(i * D.h)) + ' ' + f1(BY - D.y[i] * k);
+          s += '<path class="defl" d="' + d + '"/>';
+        }
+        st.loads.forEach(l => { s += loadSVG(l, maxP); });
+        s += panel('V', A.V, VB, A.vmax, UNITS.N, 'shear force V', xc, Vc);
+        s += panel('M', A.M, MB, A.mmax, UNITS.Mo, 'bending moment M', xc, Mc);
+        s += '<text x="' + X0 + '" y="' + (MB + HALF + 22) + '" text-anchor="middle">0</text><text x="' + X1 + '" y="' + (MB + HALF + 22) + '" text-anchor="middle">' + fmtLen(L) + '</text>';
+        s += '<path class="guide" d="M' + f1(px(xc)) + ' 14V' + (MB + HALF + 6) + '"/>';
+        svg.innerHTML = s;
+
+        // buttons
+        const atEnds = st.support === 'pr' && Math.abs(st.a) < 1e-9 && Math.abs(st.b - L) < 1e-9;
+        $('bmSS').classList.toggle('active', atEnds);
+        $('bmOver').classList.toggle('active', st.support === 'pr' && !atEnds);
+        $('bmCant').classList.toggle('active', st.support === 'cant');
+
+        // results
+        const rows = [];
+        const dir = v => v >= 0 ? ' up' : ' down';
+        if (st.support === 'cant') {
+          const f = A.R.ups[0].F, m = A.R.cps[0].cw;
+          rows.push(['Reaction force at the wall', withUnit(UNITS.N, Math.abs(clean(f))) + dir(f)]);
+          rows.push(['Reaction moment at the wall', withUnit(UNITS.Mo, Math.abs(clean(m))) + (m > 0 ? ' clockwise' : m < 0 ? ' counter-clockwise' : '')]);
+        } else {
+          const ra = A.R.ups[0].F, rb = A.R.ups[1].F;
+          rows.push(['Reaction at the pin (x = ' + fmtLen(st.a) + ')', withUnit(UNITS.N, Math.abs(clean(ra))) + dir(ra)]);
+          rows.push(['Reaction at the roller (x = ' + fmtLen(st.b) + ')', withUnit(UNITS.N, Math.abs(clean(rb))) + dir(rb)]);
+        }
+        rows.push(['Largest shear |V|', Math.abs(A.vmax[1]) > 0 ? withUnit(UNITS.N, Math.abs(A.vmax[1])) + ' at x = ' + fmtLen(A.vmax[0]) : '0', true]);
+        rows.push(['Largest moment |M|', Math.abs(A.mmax[1]) > 0 ? withUnit(UNITS.Mo, Math.abs(A.mmax[1])) + (A.mmax[1] > 0 ? ' sagging' : ' hogging') + ' at x = ' + fmtLen(A.mmax[0]) : '0', true]);
+        if (secOK) {
+          rows.push(['Section: I = b·h³/12', trim(B * H * H * H / 12 * 1e12) + ' mm⁴']);
+          rows.push(['Largest bending stress σ', withUnit(UNITS.S, 6 * Math.abs(A.mmax[1]) / (B * H * H))]);
+          rows.push(['Largest deflection δ', D.max > 0 ? withUnit(UNITS.X, D.max) + ' at x = ' + fmtLen(D.at) : '0']);
+        } else rows.push(['Enter b, h and E for stress and deflection', '—']);
+        rows.push(['Shear at the cursor', sgn(Vc, UNITS.N)]);
+        rows.push(['Moment at the cursor', sgn(Mc, UNITS.Mo)]);
+        show(out, rows);
+      }
+
+      // ----- editing the selected load -----
+      function syncEditor() {
+        const l = st.loads.find(q => q.id === st.sel);
+        if (!l || !editorFields) return;
+        editorFields.mag.set(l.mag); editorFields.x1.set(l.x1); if (editorFields.x2) editorFields.x2.set(l.x2);
+      }
+      function buildEditor() {
+        ed.innerHTML = '';
+        editorFields = null;
+        const l = st.loads.find(q => q.id === st.sel);
+        if (!l) { setText('bmSelNote', 'Click a load in the picture to edit it, or add one with the buttons.'); return; }
+        setText('bmSelNote', 'Selected: ' + { P: 'point force', W: 'distributed load', M: 'applied moment' }[l.type] + ' (click another load to switch)');
+        const f = {
+          mag: l.type === 'P' ? field(ed, 'Force (down)', 'N') : l.type === 'W' ? field(ed, 'Load (down)', 'K') : field(ed, 'Moment (clockwise)', 'Mo'),
+          x1: field(ed, l.type === 'W' ? 'Starts at' : 'Position', 'Ld')
+        };
+        if (l.type === 'W') f.x2 = field(ed, 'Ends at', 'Ld');
+        const del = document.createElement('button');
+        del.className = 'clear'; del.type = 'button'; del.textContent = 'remove this load';
+        del.style.cssText = 'margin-top:0;grid-column:1/-1;justify-self:start';
+        ed.append(del);
+        del.addEventListener('click', () => {
+          st.loads = st.loads.filter(q => q.id !== l.id);
+          st.sel = st.loads.length ? st.loads[st.loads.length - 1].id : null;
+          buildEditor(); update();
+        });
+        Object.keys(f).forEach(key => f[key].onChange(() => {
+          const v = f[key].get();
+          if (!Number.isFinite(v)) return;
+          if (key === 'mag') l.mag = v;
+          else if (key === 'x1') { const x = clamp(v, 0, L); if (l.type !== 'W' || x < l.x2 - 1e-9) l.x1 = x; }
+          else { const x = clamp(v, 0, L); if (x > l.x1 + 1e-9) l.x2 = x; }
+          update();
+        }));
+        editorFields = f;
+        syncEditor();
+      }
+
+      function newLoad(type) {
+        if (st.loads.length >= 8) return;
+        const l = type === 'P' ? addLoad('P', 10e3, snap(L / 2)) : type === 'W' ? addLoad('W', 2e3, snap(L * 0.25), snap(L * 0.75)) : addLoad('M', 10e3, snap(L / 2));
+        st.sel = l.id; buildEditor(); update();
+      }
+      $('bmAddP').addEventListener('click', () => newLoad('P'));
+      $('bmAddW').addEventListener('click', () => newLoad('W'));
+      $('bmAddM').addEventListener('click', () => newLoad('M'));
+      $('bmSS').addEventListener('click', () => { st.support = 'pr'; st.a = 0; st.b = L; update(); });
+      $('bmOver').addEventListener('click', () => { st.support = 'pr'; st.a = snap(0.2 * L); st.b = snap(0.8 * L); update(); });
+      $('bmCant').addEventListener('click', () => { st.support = 'cant'; update(); });
+
+      // ----- dragging -----
+      const svgPoint = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+      let drag = null;
+      svg.addEventListener('pointerdown', e => {
+        const p = svgPoint(e), hit = e.target.closest ? e.target.closest('[data-hit]') : null;
+        if (hit) {
+          const [kind, id, part] = hit.dataset.hit.split(':');
+          if (kind === 'S') drag = { kind: 'S', part: id };
+          else {
+            const l = st.loads.find(q => q.id === +id);
+            drag = { kind: 'L', id: +id, part, off: toPos(p.x) - l.x1 };
+            if (st.sel !== l.id) { st.sel = l.id; buildEditor(); }
+          }
+        } else drag = { kind: 'C' };
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        move(p);
+      });
+      function move(p) {
+        const X = clamp(toPos(p.x), 0, L);
+        if (!drag) { st.cursor = X; update(); return; }
+        if (drag.kind === 'C') st.cursor = X;
+        else if (drag.kind === 'S') {
+          const gap = 0.1 * L, x = snap(X);
+          if (drag.part === 'a') st.a = clamp(x, 0, st.b - gap); else st.b = clamp(x, st.a + gap, L);
+        } else {
+          const l = st.loads.find(q => q.id === drag.id), s = stepOf();
+          if (l.type !== 'W') l.x1 = snap(clamp(toPos(p.x) - drag.off, 0, L));
+          else if (drag.part === 'b') { const w = l.x2 - l.x1; l.x1 = snap(clamp(toPos(p.x) - drag.off, 0, L - w)); l.x2 = l.x1 + w; }
+          else if (drag.part === 'l') l.x1 = snap(clamp(X, 0, l.x2 - s));
+          else l.x2 = snap(clamp(X, l.x1 + s, L));
+        }
+        update(); syncEditor();
+      }
+      svg.addEventListener('pointermove', e => {
+        const p = svgPoint(e);
+        if (drag) move(p);
+        else if (e.pointerType === 'mouse' && p.y > 190) move(p);
+      });
+      const end = () => { drag = null; };
+      svg.addEventListener('pointerup', end);
+      svg.addEventListener('pointercancel', end);
+
+      [Lf, bf, hf, Ef].forEach(x => x.onChange(update));
+      st.b = L;
+      buildEditor();
+      update();
+    })();
+
+/*END beam-js*/
+/*BEGIN mohr-js*/
+    // ---------- Stress transformation and Mohr's circle ----------
+    (function () {
+      const svg = $('mhDiagram'), plotSvg = $('mhPlot'), out = $('mhResults'), slider = $('mhSlider');
+      const box = $('mhFields');
+      const fx = field(box, 'Normal stress σx', 'S', 80e6), fy = field(box, 'Normal stress σy', 'S', -20e6);
+      const ft = field(box, 'Shear stress τxy', 'S', 40e6), fY = field(box, 'Yield strength', 'S', 250e6);
+      const fa = field(box, 'Element angle θ', 'A', 0);
+
+      const EC = [125, 148], H = 38;                 // element centre and half-size
+      const CA = { x: 276, y: 18, w: 272, h: 262 };  // the box the circle has to fit in
+      let th = 0, sweeping = false, refs = null, dots = null, P = null;
+      const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+      const signed = (v, u) => (v < 0 ? '−' : '') + withUnit(u, Math.abs(v));
+
+      function arrow(x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, nx = -uy, ny = ux;
+        return '<path class="lstroke" d="M' + f1(x1) + ' ' + f1(y1) + 'L' + f1(x2 - ux * 4) + ' ' + f1(y2 - uy * 4) + '"/>' +
+          '<path class="lfill" d="M' + f1(x2) + ' ' + f1(y2) + 'L' + f1(x2 - ux * 8 + nx * 4) + ' ' + f1(y2 - uy * 8 + ny * 4) + 'L' + f1(x2 - ux * 8 - nx * 4) + ' ' + f1(y2 - uy * 8 - ny * 4) + 'Z"/>';
+      }
+
+      // stresses on the plane turned by t degrees
+      function at(t) {
+        const a = (P.sx - P.sy) / 2, b = P.t, c = P.c, p = rad(2 * t);
+        return { sx: c + a * Math.cos(p) + b * Math.sin(p), sy: c - a * Math.cos(p) - b * Math.sin(p), t: -a * Math.sin(p) + b * Math.cos(p) };
+      }
+
+      function draw() {
+        if (!P) return;
+        const S = at(th), smax = Math.max(P.R + Math.abs(P.c), 1e-9);
+        // ----- the circle -----
+        const lo = Math.min(0, P.c - P.R), hi = Math.max(0, P.c + P.R), spanS = Math.max(hi - lo, 1e-12), spanT = Math.max(2 * P.R, 1e-12);
+        const k = Math.min((CA.w - 56) / spanS, (CA.h - 44) / spanT);
+        const ox = CA.x + (CA.w - spanS * k) / 2 - lo * k, oy = CA.y + CA.h / 2;      // where sigma = 0, tau = 0 land
+        const mx = s => ox + s * k, my = t => oy + t * k;
+        const cx = mx(P.c), cy = oy, r = P.R * k;
+        P.map = { cx, cy, k, beta: Math.atan2(P.t, (P.sx - P.sy) / 2) };
+        let s = '<rect x="0" y="0" width="560" height="300" fill="transparent"/>';
+        s += '<path class="zero" d="M' + f1(CA.x) + ' ' + f1(oy) + 'H' + f1(CA.x + CA.w) + 'M' + f1(mx(0)) + ' ' + f1(CA.y) + 'V' + f1(CA.y + CA.h) + '"/>' +
+          '<text x="' + f1(CA.x + CA.w) + '" y="' + f1(oy - 6) + '" text-anchor="end">σ</text><text x="' + f1(mx(0) + 6) + '" y="' + f1(CA.y + CA.h) + '">τ</text>';
+        s += '<circle class="circ" cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(r) + '"/>';
+        const Xp = [mx(P.sx), my(P.t)], Yp = [mx(P.sy), my(-P.t)];
+        s += '<path class="guide" d="M' + f1(Xp[0]) + ' ' + f1(Xp[1]) + 'L' + f1(Yp[0]) + ' ' + f1(Yp[1]) + '"/>';
+        const Np = [mx(S.sx), my(S.t)], Mp = [mx(S.sy), my(-S.t)];
+        s += '<path class="spoke" d="M' + f1(Np[0]) + ' ' + f1(Np[1]) + 'L' + f1(Mp[0]) + ' ' + f1(Mp[1]) + '"/>';
+        // the angle 2θ between the reference spoke (to X) and the turned one
+        if (r > 1 && th > 0.3 && th < 179.7) {
+          const ar = Math.min(26, r * 0.45), a0 = -P.map.beta, a1 = a0 + rad(2 * th);
+          s += '<path class="ang" d="M' + f1(cx + ar * Math.cos(a0)) + ' ' + f1(cy - ar * Math.sin(a0)) + 'A' + f1(ar) + ' ' + f1(ar) + ' 0 ' + (th > 90 ? 1 : 0) + ' 0 ' + f1(cx + ar * Math.cos(a1)) + ' ' + f1(cy - ar * Math.sin(a1)) + '"/>' +
+            '<text class="halo big" x="' + f1(cx + (ar + 12) * Math.cos((a0 + a1) / 2)) + '" y="' + f1(cy - (ar + 12) * Math.sin((a0 + a1) / 2) + 4) + '" text-anchor="middle">2θ</text>';
+        }
+        const lab = (x, y, t, anchor) => '<text class="halo" x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (anchor || 'middle') + '">' + t + '</text>';
+        s += '<circle class="pt-x" cx="' + f1(Xp[0]) + '" cy="' + f1(Xp[1]) + '" r="4.5"/><circle class="pt-x" cx="' + f1(Yp[0]) + '" cy="' + f1(Yp[1]) + '" r="4.5"/>' +
+          lab(Xp[0] + (P.sx >= P.c ? 9 : -9), Xp[1] + (P.t >= 0 ? 15 : -8), 'X', P.sx >= P.c ? 'start' : 'end') +
+          lab(Yp[0] + (P.sy >= P.c ? 9 : -9), Yp[1] + (P.t >= 0 ? -8 : 15), 'Y', P.sy >= P.c ? 'start' : 'end');
+        s += '<circle class="pt-now" cx="' + f1(Np[0]) + '" cy="' + f1(Np[1]) + '" r="6"/><circle class="pt-now" cx="' + f1(Mp[0]) + '" cy="' + f1(Mp[1]) + '" r="4"/>' +
+          '<circle class="hit" data-hit="N" cx="' + f1(Np[0]) + '" cy="' + f1(Np[1]) + '" r="17"/>';
+        if (P.R > 1e-9 * smax) {
+          s += '<circle cx="' + f1(mx(P.c + P.R)) + '" cy="' + f1(oy) + '" r="2.5" fill="var(--ink)"/><circle cx="' + f1(mx(P.c - P.R)) + '" cy="' + f1(oy) + '" r="2.5" fill="var(--ink)"/>' +
+            lab(mx(P.c + P.R) + 5, oy + 15, 'σ₁', 'start') + lab(mx(P.c - P.R) - 5, oy + 15, 'σ₂', 'end') +
+            lab(cx, cy + r + 15, 'τmax');
+        }
+        // ----- the element -----
+        const nA = (v, sx) => { const len = 12 + 24 * Math.min(1, Math.abs(v) / smax); return Math.abs(v) < 1e-9 * smax ? '' : v > 0 ? arrow(sx * H, 0, sx * (H + len), 0) : arrow(sx * (H + len), 0, sx * H, 0); };
+        const nB = (v, sy) => { const len = 12 + 24 * Math.min(1, Math.abs(v) / smax); return Math.abs(v) < 1e-9 * smax ? '' : v > 0 ? arrow(0, sy * H, 0, sy * (H + len)) : arrow(0, sy * (H + len), 0, sy * H); };
+        const q = S.t >= 0 ? 1 : -1, g = H + 9, h = 15;
+        const tA = Math.abs(S.t) < 1e-9 * smax ? '' :
+          arrow(g, q * h, g, -q * h) + arrow(-g, -q * h, -g, q * h) + arrow(-q * h, -g, q * h, -g) + arrow(q * h, g, -q * h, g);
+        s += '<rect class="elem-ghost" x="' + (EC[0] - H) + '" y="' + (EC[1] - H) + '" width="' + 2 * H + '" height="' + 2 * H + '"/>';
+        s += '<g transform="translate(' + EC[0] + ' ' + EC[1] + ') rotate(' + f1(-th) + ')">' +
+          '<rect class="elem" x="' + -H + '" y="' + -H + '" width="' + 2 * H + '" height="' + 2 * H + '"/>' +
+          '<g class="sig">' + nA(S.sx, 1) + nA(S.sx, -1) + nB(S.sy, -1) + nB(S.sy, 1) + '</g><g class="tau">' + tA + '</g></g>';
+        // axis labels for the turned element, kept upright
+        const ex = [Math.cos(rad(th)), -Math.sin(rad(th))], ey = [-Math.sin(rad(th)), -Math.cos(rad(th))];
+        s += '<text class="halo big" x="' + f1(EC[0] + ex[0] * 100) + '" y="' + f1(EC[1] + ex[1] * 100 + 4) + '" text-anchor="middle">x′</text>' +
+          '<text class="halo big" x="' + f1(EC[0] + ey[0] * 100) + '" y="' + f1(EC[1] + ey[1] * 100 + 4) + '" text-anchor="middle">y′</text>';
+        s += '<text x="20" y="262">σx′ <tspan class="val">' + signed(S.sx, UNITS.S) + '</tspan></text>' +
+          '<text x="20" y="280">σy′ <tspan class="val">' + signed(S.sy, UNITS.S) + '</tspan></text>' +
+          '<text x="20" y="298">τ <tspan class="val">' + signed(S.t, UNITS.S) + '</tspan> &nbsp;θ <tspan class="val">' + trim(th) + '°</tspan></text>';
+        svg.innerHTML = s;
+        if (dots && refs) {
+          dots[0].setAttribute('cx', refs.sx(th)); dots[0].setAttribute('cy', refs.sy(S.sx / refs.unit));
+          dots[1].setAttribute('cx', refs.sx(th)); dots[1].setAttribute('cy', refs.sy(S.t / refs.unit));
+        }
+        slider.value = th;
+      }
+
+      function update() {
+        const sx = fx.get(), sy = fy.get(), t = ft.get(), Y = fY.get();
+        if (![sx, sy, t].every(Number.isFinite)) {
+          show(out, [['Enter σx, σy and τxy', '—']]); P = null; svg.innerHTML = ''; clearPlot(plotSvg); return;
+        }
+        const c = (sx + sy) / 2, R = Math.hypot((sx - sy) / 2, t);
+        P = { sx, sy, t, c, R };
+        const tiny = R < 1e-9 * (Math.abs(c) + 1);
+        const s1 = c + R, s2 = c - R;
+        const thp = tiny ? NaN : deg(0.5 * Math.atan2(t, (sx - sy) / 2));
+        const vm = Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2);
+        const tabs = Math.max(Math.abs(s1 - s2), Math.abs(s1), Math.abs(s2)) / 2;      // the third principal stress is zero
+        const rows = [
+          ['Average stress (circle centre)', signed(c, UNITS.S)],
+          ['Radius R', withUnit(UNITS.S, R)],
+          ['Principal stress σ₁', signed(s1, UNITS.S), true],
+          ['Principal stress σ₂', signed(s2, UNITS.S), true],
+          ['Principal plane angle θp', tiny ? '—' : trim(thp) + '°'],
+          ['Max in-plane shear τmax = R', withUnit(UNITS.S, R), true],
+          ['Max shear plane angle', tiny ? '—' : trim(thp - 45) + '°'],
+          ['Absolute max shear (counting σ₃ = 0)', withUnit(UNITS.S, tabs)],
+          ['Von Mises stress', withUnit(UNITS.S, vm)]
+        ];
+        if (Y > 0) {
+          rows.push(['Safety factor (von Mises)', vm > 0 ? trim(Y / vm) : '∞']);
+          rows.push(['Safety factor (Tresca)', tabs > 0 ? trim(Y / (2 * tabs)) : '∞']);
+        }
+        show(out, rows);
+
+        // graph of the stress on a plane against its angle
+        const N = 361, a = [], b = [];
+        const yu = UNITS.S[pickUnit(UNITS.S, R + Math.abs(c))], unit = yu[1], top0 = (R + Math.abs(c)) / unit;
+        const mag = Math.pow(10, Math.floor(Math.log10(Math.max(top0, 1e-12) * 1.03)));
+        const top = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(v => v * mag).find(v => v >= top0 * 1.03) || 1;
+        for (let i = 0; i < N; i++) { const th2 = 180 * i / (N - 1), S = at(th2); a.push([th2, S.sx / unit]); b.push([th2, S.t / unit]); }
+        refs = plot(plotSvg, {
+          xmax: 180, xunit: ['°', 1], xlabel: 'plane angle θ', ymin: -top, ymax: top, yticks: [-top, -top / 2, 0, top / 2, top], ylabel: 'stress (' + yu[0] + ')',
+          curves: [a, b]
+        });
+        refs.unit = unit;
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/><circle class="dot dot2" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dots = [...refs.live.children];
+        draw();
+      }
+
+      // ----- interaction -----
+      const setTheta = (t, fromField) => { th = ((t % 180) + 180) % 180; if (!fromField) fa.set(Math.round(th * 100) / 100); draw(); };
+      slider.addEventListener('input', () => { sweeping = false; setTheta(Number(slider.value)); });
+      fa.onChange(() => { const v = fa.get(); if (Number.isFinite(v)) { sweeping = false; setTheta(v, true); } });
+      $('mhSweep').addEventListener('click', () => { if (!P) return; setTheta(0); sweeping = !REDUCE; if (REDUCE) setTheta(90); });
+      $('mhPrin').addEventListener('click', () => { if (!P || P.R === 0) return; sweeping = false; setTheta(0.5 * deg(Math.atan2(P.t, (P.sx - P.sy) / 2))); });
+      $('mhShear').addEventListener('click', () => { if (!P || P.R === 0) return; sweeping = false; setTheta(0.5 * deg(Math.atan2(P.t, (P.sx - P.sy) / 2)) - 45); });
+      whileVisible(svg, dt => { if (sweeping && P) { const t = th + dt * 30; if (t >= 180) { sweeping = false; setTheta(179.99); } else setTheta(t); } });
+
+      const svgPoint = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+      let dragging = false;
+      function follow(p) {                              // the pointer's angle around the circle gives 2θ
+        if (!P || !P.map) return;
+        const ang = Math.atan2(-(p.y - P.map.cy), p.x - P.map.cx);     // as seen on screen, counter-clockwise
+        setTheta(deg(ang + P.map.beta) / 2);
+      }
+      svg.addEventListener('pointerdown', e => {
+        const p = svgPoint(e), hit = e.target.closest && e.target.closest('[data-hit]');
+        if (!hit && p.x < CA.x) return;
+        dragging = true; sweeping = false; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ } follow(p);
+      });
+      svg.addEventListener('pointermove', e => { if (dragging) follow(svgPoint(e)); });
+      const end = () => { dragging = false; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+
+      [fx, fy, ft, fY].forEach(x => x.onChange(update));
+      update();
+    })();
+
+/*END mohr-js*/
+/*BEGIN wall-js*/
+    // ---------- Heat through a wall ----------
+    (function () {
+      const svg = $('wlDiagram'), out = $('wlResults'), box = $('wlFields');
+      const hotT = field(box, 'Hot side temperature T∞,1', 'Tc', 800), h1 = field(box, 'Hot side film h₁', 'Ht', 40);
+      const coldT = field(box, 'Cool side temperature T∞,2', 'Tc', 25), h2 = field(box, 'Cool side film h₂', 'Ht', 15);
+      const layers = [['Firebrick', 0.12, 1.1], ['Insulation', 0.08, 0.06], ['Steel', 0.003, 45]].map((d, i) => ({
+        name: d[0], t: field(box, 'Layer ' + (i + 1) + ' thickness', 'Ld', d[1]), k: field(box, 'Layer ' + (i + 1) + ' conductivity k', 'Kt', d[2])
+      }));
+      const A = field(box, 'Wall area', 'Ar', 1);
+      const TOP = 52, BOT = 190, WL = 90, WR = 470, FILM = 46;   // temperature goes from TOP (hottest) to BOT (coolest)
+
+      function update() {
+        const Th = hotT.get(), Tc = coldT.get(), H1 = h1.get(), H2 = h2.get(), area = A.get();
+        const L = layers.map(l => ({ t: l.t.get(), k: l.k.get() })).filter(l => l.t > 0);
+        const bad = ![Th, Tc].every(Number.isFinite) || !(H1 > 0) || !(H2 > 0) || L.some(l => !(l.k > 0));
+        if (!bad && !L.length) { show(out, [['Give at least one layer a thickness above 0', '—']]); svg.innerHTML = ''; return; }
+        if (bad) { show(out, [['Enter both temperatures, h above zero, and k for each layer', '—']]); svg.innerHTML = ''; return; }
+        // the resistance chain: film, layers, film (all per square metre)
+        const steps = [{ name: '1/h₁', R: 1 / H1, film: true }].concat(L.map((l, i) => ({ name: 'L' + (i + 1), R: l.t / l.k, layer: i })), [{ name: '1/h₂', R: 1 / H2, film: true }]);
+        const Rtot = steps.reduce((s, x) => s + x.R, 0), flux = (Th - Tc) / Rtot;
+        let T = Th;
+        steps.forEach(x => { x.T0 = T; T -= flux * x.R; x.T1 = T; x.dT = x.T0 - x.T1; });
+        const Tmax = Math.max(Th, Tc), Tmin = Math.min(Th, Tc), span = Math.max(Tmax - Tmin, 1e-9);
+        const sy = t => TOP + (Tmax - t) / span * (BOT - TOP);
+
+        // widths: layers share the wall width by thickness, with a minimum so thin ones stay visible
+        const tot = L.reduce((s, l) => s + l.t, 0) || 1;
+        let share = L.map(l => Math.max(l.t / tot, 0.1)); const sum = share.reduce((a, b) => a + b, 0) || 1; share = share.map(v => v / sum);
+        let x = WL, s = '';
+        // fluids and films
+        s += '<rect class="hot" x="14" y="' + (TOP - 24) + '" width="' + (WL - FILM - 14) + '" height="' + (BOT - TOP + 48) + '"/>' +
+          '<rect class="cold" x="' + (WR + FILM) + '" y="' + (TOP - 24) + '" width="' + (546 - WR - FILM) + '" height="' + (BOT - TOP + 48) + '"/>' +
+          '<rect class="film" x="' + (WL - FILM) + '" y="' + (TOP - 24) + '" width="' + FILM + '" height="' + (BOT - TOP + 48) + '"/>' +
+          '<rect class="film" x="' + WR + '" y="' + (TOP - 24) + '" width="' + FILM + '" height="' + (BOT - TOP + 48) + '"/>';
+        s += '<text x="' + (14 + (WL - FILM - 14) / 2) + '" y="' + (TOP - 32) + '" text-anchor="middle">hot gas</text><text x="' + (WR + FILM + (546 - WR - FILM) / 2) + '" y="' + (TOP - 32) + '" text-anchor="middle">cool air</text>';
+        // layers
+        const edges = [WL];
+        L.forEach((l, i) => {
+          const w = share[i] * (WR - WL);
+          s += '<rect class="layer-' + (i + 1) + '" x="' + f1(x) + '" y="' + (TOP - 24) + '" width="' + f1(w) + '" height="' + (BOT - TOP + 48) + '"/>' +
+            '<text x="' + f1(x + w / 2) + '" y="' + (BOT + 40) + '" text-anchor="middle">' + withUnit(UNITS.Ld, l.t) + '</text>';
+          x += w; edges.push(x);
+        });
+        // temperature profile: straight through each layer, sloped through each film
+        const prof = [[WL - FILM, steps[0].T0], [WL, steps[0].T1]];
+        L.forEach((l, i) => prof.push([edges[i + 1], steps[i + 1].T1]));
+        prof.push([WR + FILM, steps[steps.length - 1].T1]);
+        s += '<path class="tprof" d="' + prof.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(sy(p[1]))).join('') + '"/>';
+        const nodeLab = (px, t, above, side) => '<circle cx="' + f1(px) + '" cy="' + f1(sy(t)) + '" r="3.5" fill="var(--warm)"/><text class="halo big" x="' + f1(px + (side || 0)) + '" y="' + f1(sy(t) + (side ? 4 : above ? -9 : 17)) + '" text-anchor="' + (side > 0 ? 'start' : side < 0 ? 'end' : 'middle') + '">' + trim(t) + '°</text>';
+        s += nodeLab(WL - FILM, Th, true, -8) + nodeLab(WR + FILM, Tc, false, 8);
+        edges.forEach((e, i) => {
+          const t = i === 0 ? steps[0].T1 : steps[i].T1;
+          s += nodeLab(e, t, i % 2 === 0);
+        });
+        // heat flow arrow, dashes running faster with more heat
+        const dur = clamp(3.2 - 0.35 * Math.log10(Math.max(Math.abs(flux), 1)), 0.7, 4);
+        s += '<path class="flow" style="--flow:' + dur.toFixed(2) + 's;opacity:' + (Math.abs(flux) < 1e-9 ? 0 : 1) + '" d="M20 ' + (TOP - 8) + 'H540" transform="' + (flux < 0 ? 'translate(560 0) scale(-1 1)' : '') + '"/>';
+        // the resistor circuit underneath
+        const cy = 288, n = steps.length, slot = 520 / n;
+        s += '<path class="wire" d="M20 ' + cy + 'H540"/>';
+        steps.forEach((st, i) => {
+          const x0 = 20 + slot * i + slot * 0.18, x1 = 20 + slot * (i + 1) - slot * 0.18;
+          s += '<path class="part" d="' + zig(x0, cy, x1, cy, 4, 8, 0.15) + '"/>' +
+            '<path class="part" d="M' + f1(20 + slot * i) + ' ' + cy + 'H' + f1(x0) + 'M' + f1(x1) + ' ' + cy + 'H' + f1(20 + slot * (i + 1)) + '"/>' +
+            '<text class="val" x="' + f1((x0 + x1) / 2) + '" y="' + (cy + 24) + '" text-anchor="middle">' + trim(st.R) + '</text>' +
+            '<text x="' + f1((x0 + x1) / 2) + '" y="' + (cy - 16) + '" text-anchor="middle">' + (st.film ? st.name : 'layer ' + (st.layer + 1)) + '</text>';
+        });
+        s += '<text x="20" y="' + (cy + 44) + '">thermal resistance of each step, m²·K/W</text>';
+        svg.innerHTML = s;
+
+        const rows = [
+          ['Total resistance R″', trim(Rtot) + ' m²·K/W'],
+          ['Heat flux q″', trim(flux) + ' W/m²', true]
+        ];
+        if (area > 0) rows.push(['Heat flow q = q″ · A', withUnit(UNITS.P, flux * area)]);
+        rows.push(['Hot surface of the wall', trim(steps[0].T1) + ' °C']);
+        L.forEach((l, i) => rows.push(['After layer ' + (i + 1), trim(steps[i + 1].T1) + ' °C']));
+        rows.push(['Cool surface of the wall', trim(steps[steps.length - 2].T1) + ' °C', true]);
+        const big = steps.reduce((m, x) => x.R > m.R ? x : m, steps[0]);
+        rows.push(['Biggest resistance', (big.film ? 'a film (' + big.name + ')' : 'layer ' + (big.layer + 1)) + ', ' + trim(100 * big.dT / (Th - Tc || 1)) + '% of the drop']);
+        show(out, rows);
+      }
+      [hotT, h1, coldT, h2, A].concat(...layers.map(l => [l.t, l.k])).forEach(f => f.onChange(update));
+      update();
+    })();
+
+/*END wall-js*/
+/*BEGIN cool-js*/
+    // ---------- Cooling a sphere: lumped model vs the real temperature inside ----------
+    (function () {
+      const svg = $('clDiagram'), plotSvg = $('clPlot'), out = $('clResults'), box = $('clFields');
+      const MAT = [['Aluminum', 2700, 900, 237], ['Copper', 8933, 385, 401], ['Steel', 7850, 475, 45], ['Glass', 2500, 840, 1.0], ['Oak wood', 700, 2400, 0.17], ['Custom']];
+      const wrap = document.createElement('label'); wrap.className = 'field';
+      wrap.innerHTML = '<span class="field-label">Material</span><span class="field-row"><select aria-label="Material"></select></span>';
+      const sel = wrap.querySelector('select'); MAT.forEach(m => sel.append(new Option(m[0]))); box.append(wrap);
+      const D = field(box, 'Diameter D', 'Ld', 0.05);
+      const rho = field(box, 'Density ρ', 'Rho', 2700), cp = field(box, 'Specific heat c', 'Cp', 900), k = field(box, 'Conductivity k', 'Kt', 237);
+      const h = field(box, 'Film coefficient h', 'Ht', 100);
+      const Ti = field(box, 'Starting temperature Tᵢ', 'Tc', 300), Ta = field(box, 'Surroundings T∞', 'Tc', 25), Tt = field(box, 'Cool to', 'Tc', 100);
+      let S = null, u = 0, running = false, hold = 0, refs = null, dots = null;
+
+      // The exact answer for a sphere with convection: a sum of decaying terms, one for each root of ζ·cosζ + (Bi−1)·sinζ = 0
+      function series(Bir) {
+        const terms = [];
+        for (let n = 1; n <= 60; n++) {
+          let lo = (n - 1) * Math.PI + 1e-7, hi = n * Math.PI - 1e-7;
+          const g = z => z * Math.cos(z) + (Bir - 1) * Math.sin(z);
+          for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (g(lo) * g(mid) <= 0) hi = mid; else lo = mid; }
+          const z = (lo + hi) / 2;
+          terms.push({ z, C: 4 * (Math.sin(z) - z * Math.cos(z)) / (2 * z - Math.sin(2 * z)), s: Math.sin(z) / z });
+        }
+        return terms;
+      }
+      const centre = (tm, fo) => fo <= 0 ? 1 : tm.reduce((a, q) => a + q.C * Math.exp(-q.z * q.z * fo), 0);
+      const surface = (tm, fo) => fo <= 0 ? 1 : tm.reduce((a, q) => a + q.C * q.s * Math.exp(-q.z * q.z * fo), 0);
+
+      const mix = (v, hot) => 'color-mix(in srgb, ' + hot + ' ' + Math.round(clamp(v, 0, 1) * 100) + '%, var(--bg))';
+      const at = (t) => ({ lump: Math.exp(-t / S.tau), c: clamp(centre(S.tm, S.alpha * t / (S.r * S.r)), 0, 1), s: clamp(surface(S.tm, S.alpha * t / (S.r * S.r)), 0, 1) });
+
+      function draw() {
+        if (!S) return;
+        const v = at(u), T = th => S.Ta + th * (S.Ti - S.Ta), hot = S.Ti > S.Ta ? 'var(--warm)' : 'var(--accent)';
+        let s = '<defs><radialGradient id="clGrad"><stop offset="0" stop-color="' + mix(v.c, hot) + '"/><stop offset="1" stop-color="' + mix(v.s, hot) + '"/></radialGradient></defs>';
+        const cx = 150, cy = 124, r = 72;
+        for (let i = 0; i < 12; i++) {                           // heat leaving the surface
+          const a = i * Math.PI / 6, x1 = cx + (r + 10) * Math.cos(a), y1 = cy + (r + 10) * Math.sin(a), x2 = cx + (r + 28) * Math.cos(a), y2 = cy + (r + 28) * Math.sin(a);
+          s += '<path class="wire" opacity="' + (0.12 + 0.7 * v.s).toFixed(2) + '" d="M' + f1(x1) + ' ' + f1(y1) + 'L' + f1(x2) + ' ' + f1(y2) + '"/>';
+        }
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#clGrad)" stroke="var(--ink)" stroke-width="1.7"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="var(--ink)"/>';
+        s += '<text x="320" y="62">time <tspan class="val">' + withUnit(UNITS.Tl, u) + '</tspan></text>' +
+          '<text x="320" y="92">centre <tspan class="val">' + trim(T(v.c)) + ' °C</tspan></text>' +
+          '<text x="320" y="122">surface <tspan class="val">' + trim(T(v.s)) + ' °C</tspan></text>' +
+          '<text x="320" y="152">lumped model <tspan class="val">' + trim(T(v.lump)) + ' °C</tspan></text>' +
+          '<text x="320" y="196" style="fill:' + (S.Bi < 0.1 ? 'var(--accent)' : 'var(--warm)') + '">Bi = ' + trim(S.Bi) + (S.Bi < 0.1 ? ' (lumped is fine)' : ' (lumped is off)') + '</text>';
+        svg.innerHTML = s;
+        if (dots && refs) {
+          [v.lump, v.c].forEach((th, i) => { dots[i].setAttribute('cx', refs.sx(u)); dots[i].setAttribute('cy', refs.sy(T(th))); });
+        }
+      }
+
+      function update() {
+        const d = D.get(), R = rho.get(), C = cp.get(), K = k.get(), H = h.get(), Tin = Ti.get(), Tout = Ta.get(), Tg = Tt.get();
+        if (!(d > 0 && R > 0 && C > 0 && K > 0 && H > 0) || ![Tin, Tout].every(Number.isFinite) || Math.abs(Tin - Tout) < 1e-9) {
+          show(out, [['Enter positive size, ρ, c, k, h and two different temperatures', '—']]); S = null; svg.innerHTML = ''; clearPlot(plotSvg); setText('clSpeed', ''); return;
+        }
+        const r = d / 2, Lc = d / 6, Bi = H * Lc / K, tau = R * C * d / (6 * H), alpha = K / (R * C);
+        const tm = series(H * r / K);
+        S = { r, Bi, tau, alpha, tm, Ti: Tin, Ta: Tout };
+        // run long enough for the slowest curve to get within 2% of the surroundings
+        let tEnd = 3.9 * tau;
+        if (centre(tm, alpha * tEnd / (r * r)) > 0.02) { let lo = tEnd, hi = tEnd * 2; while (centre(tm, alpha * hi / (r * r)) > 0.02 && hi < tEnd * 1e6) hi *= 2; for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (centre(tm, alpha * mid / (r * r)) > 0.02) lo = mid; else hi = mid; } tEnd = hi; }
+        tEnd *= 1.05; S.tEnd = tEnd;
+
+        // largest gap between centre and surface while it cools
+        let gap = 0, tgap = 0;
+        for (let i = 1; i <= 400; i++) { const t = tEnd * i / 400, g = centre(tm, alpha * t / (r * r)) - surface(tm, alpha * t / (r * r)); if (g > gap) { gap = g; tgap = t; } }
+        const frac = (Tg - Tout) / (Tin - Tout), okT = frac > 0 && frac < 1;
+        let tCenter = NaN;
+        if (okT) { let lo = 0, hi = tEnd * 4; for (let i = 0; i < 70; i++) { const mid = (lo + hi) / 2; if (centre(tm, alpha * mid / (r * r)) > frac) lo = mid; else hi = mid; } tCenter = hi; }
+        show(out, [
+          ['Biot number Bi', trim(Bi), true],
+          ['Lumped model OK (Bi < 0.1)?', Bi < 0.1 ? 'yes' : 'no: temperature varies inside', Bi >= 0.1],
+          ['Time constant τ', withUnit(UNITS.Tl, tau)],
+          ['Thermal diffusivity α', trim(alpha) + ' m²/s'],
+          ['Largest centre-to-surface gap', trim(gap * Math.abs(Tin - Tout)) + ' °C'],
+          ['Time to reach ' + trim(Tg) + ' °C: lumped', okT ? withUnit(UNITS.Tl, -tau * Math.log(frac)) : 'pick a value between Tᵢ and T∞'],
+          ['Time to reach it at the centre', okT ? withUnit(UNITS.Tl, tCenter) : '—']
+        ]);
+
+        const ts = [], a = [], b = [], c = [], tu = UNITS.Tl[pickUnit(UNITS.Tl, tEnd)];
+        const T = th => Tout + th * (Tin - Tout);
+        for (let i = 0; i <= 300; i++) { const t = tEnd * i / 300, w = at(t); a.push([t, T(w.lump)]); b.push([t, T(w.c)]); c.push([t, T(w.s)]); }
+        const lo = Math.min(Tin, Tout), hi = Math.max(Tin, Tout), pad = (hi - lo) * 0.04;
+        refs = plot(plotSvg, {
+          xmax: tEnd, xunit: tu, xlabel: 'time', ymin: lo - pad, ymax: hi + pad,
+          yticks: [0, 0.25, 0.5, 0.75, 1].map(f => lo + (hi - lo) * f), ylabel: 'temperature (°C)',
+          curves: [a, b], dashed: [c]
+        });
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/><circle class="dot dot2" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dots = [...refs.live.children];
+        const DUR = 6, rate = tEnd / DUR; S.D = DUR;
+        setText('clSpeed', '1 second here = ' + withUnit(UNITS.Tl, rate));
+        u = 0; running = !REDUCE; hold = 0; draw();
+      }
+
+      sel.addEventListener('change', () => {
+        const m = MAT[sel.selectedIndex];
+        if (m.length > 1) { rho.set(m[1]); cp.set(m[2]); k.set(m[3]); update(); }
+      });
+      const custom = () => { sel.selectedIndex = MAT.length - 1; update(); };
+      [rho, cp, k].forEach(f => f.onChange(custom));
+      [D, h, Ti, Ta, Tt].forEach(f => f.onChange(update));
+      $('clPlay').addEventListener('click', () => { if (!S) return; u = 0; running = true; hold = 0; draw(); });
+      whileVisible(svg, dt => {
+        if (!S) return;
+        if (running) { u += dt * S.tEnd / S.D; if (u >= S.tEnd) { u = S.tEnd; running = false; hold = REDUCE ? 0 : 1.2; } }
+        else if (hold > 0) { hold -= dt; if (hold <= 0) { u = 0; running = true; } }
+        draw();
+      });
+      update();
+    })();
+
+/*END cool-js*/
+/*BEGIN locus-js*/
+    // ---------- Root locus and step response ----------
+    (function () {
+      const svg = $('ctDiagram'), plotSvg = $('ctPlot'), out = $('ctResults'), slider = $('ctSlider'), box = $('ctFields');
+      const fa = field(box, 'Plant pole a', 'Rs', 2), fb = field(box, 'Plant pole b', 'Rs', 6);
+      const fk = field(box, 'Loop gain K', 'G', 40);
+      let st = null, K = 40, refs = null, dot = null, u = 0, running = false, hold = 0, resp = null;
+
+      // complex numbers as [re, im]
+      const cmul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
+      const csub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+      const cdiv = (p, q) => { const d = q[0] * q[0] + q[1] * q[1]; return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; };
+      // roots of s³ + c2 s² + c1 s + c0, refined from a starting guess
+      function roots(c2, c1, c0, init) {
+        const r = init.map((z, i) => [z[0] + 1e-3 * (i - 1), z[1] + 1e-3 * (i % 2 ? 1 : -1)]);
+        const f = z => { const z2 = cmul(z, z), z3 = cmul(z2, z); return [z3[0] + c2 * z2[0] + c1 * z[0] + c0, z3[1] + c2 * z2[1] + c1 * z[1]]; };
+        for (let it = 0; it < 80; it++) {
+          for (let i = 0; i < 3; i++) {
+            let den = [1, 0];
+            for (let j = 0; j < 3; j++) if (j !== i) den = cmul(den, csub(r[i], r[j]));
+            const d = cdiv(f(r[i]), den); r[i] = csub(r[i], d);
+          }
+        }
+        return r.map(z => [z[0], Math.abs(z[1]) < 1e-7 ? 0 : z[1]]);
+      }
+      // keep each root next to where it was, so the branches are continuous
+      function match(prev, now) {
+        const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        let best = null, bd = Infinity;
+        perms.forEach(p => { const d = p.reduce((s, j, i) => s + Math.hypot(now[j][0] - prev[i][0], now[j][1] - prev[i][1]), 0); if (d < bd) { bd = d; best = p; } });
+        return best.map(j => now[j]);
+      }
+
+      function build() {
+        const a = fa.get(), b = fb.get();
+        if (!(a > 0) || !(b > 0)) return null;
+        const c2 = a + b, c1 = a * b, Kc = c2 * c1, Kmax = 1.8 * Kc;
+        const N = 500, branches = [[], [], []];
+        let prev = [[0, 0], [-a, 0], [-b, 0]];
+        for (let i = 0; i <= N; i++) {
+          const k = Kmax * i / N;
+          prev = i === 0 ? prev : match(prev, roots(c2, c1, k, prev));
+          prev.forEach((z, j) => branches[j].push({ k, z: z.slice() }));
+        }
+        return { a, b, c2, c1, Kc, Kmax, branches };
+      }
+
+      // step response of K / (s³ + c2 s² + c1 s + K), by Runge-Kutta
+      function simulate(k, tEnd) {
+        const n = 3000, dt = tEnd / n, y = [0];
+        let x = [0, 0, 0];
+        const f = x => [x[1], x[2], -k * x[0] - st.c1 * x[1] - st.c2 * x[2] + k];
+        for (let i = 0; i < n; i++) {
+          const k1 = f(x), k2 = f(x.map((v, j) => v + dt / 2 * k1[j])), k3 = f(x.map((v, j) => v + dt / 2 * k2[j])), k4 = f(x.map((v, j) => v + dt * k3[j]));
+          x = x.map((v, j) => v + dt / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
+          y.push(x[0]);
+        }
+        return { y, dt };
+      }
+
+      let view = null;
+      function drawPlane(poles) {
+        const { a, b, branches } = st;
+        let xmin = -b, xmax = 0, ymax = 1;
+        branches.forEach(br => br.forEach(p => { xmin = Math.min(xmin, p.z[0]); xmax = Math.max(xmax, p.z[0]); ymax = Math.max(ymax, Math.abs(p.z[1])); }));
+        xmin -= 0.4; xmax += 0.8; ymax *= 1.08;
+        const W = 520, Hh = 236, k = Math.min(W / (xmax - xmin), Hh / (2 * ymax));
+        const ox = 20 + (W - (xmax - xmin) * k) / 2 - xmin * k, oy = 138;
+        const mx = re => ox + re * k, my = im => oy - im * k;
+        view = { mx, my, k, ox, oy };
+        let s = '<rect x="0" y="0" width="560" height="280" fill="transparent"/>';
+        s += '<rect class="lhp" x="20" y="' + (oy - Hh / 2) + '" width="' + f1(ox - 20) + '" height="' + Hh + '"/><rect class="rhp" x="' + f1(ox) + '" y="' + (oy - Hh / 2) + '" width="' + f1(540 - ox) + '" height="' + Hh + '"/>';
+        s += '<path class="zero" d="M20 ' + oy + 'H540M' + f1(ox) + ' ' + (oy - Hh / 2) + 'V' + (oy + Hh / 2) + '"/>' +
+          '<text x="' + f1(ox - 8) + '" y="' + (oy - Hh / 2 + 12) + '" text-anchor="end">stable</text><text x="' + f1(ox + 8) + '" y="' + (oy - Hh / 2 + 12) + '">unstable</text>' +
+          '<text x="540" y="' + (oy + 15) + '" text-anchor="end">real</text><text x="' + f1(ox + 6) + '" y="' + (oy + Hh / 2 - 6) + '">imaginary</text>';
+        branches.forEach(br => { s += '<path class="branch" d="' + br.map((p, i) => (i ? 'L' : 'M') + f1(mx(p.z[0])) + ' ' + f1(my(p.z[1]))).join('') + '"/>'; });
+        // where the locus crosses the imaginary axis
+        const wc = Math.sqrt(st.c1);
+        s += '<circle cx="' + f1(ox) + '" cy="' + f1(my(wc)) + '" r="3" fill="var(--warm)"/><circle cx="' + f1(ox) + '" cy="' + f1(my(-wc)) + '" r="3" fill="var(--warm)"/>' +
+          '<text class="halo" x="' + f1(ox + 8) + '" y="' + f1(my(wc) + 4) + '">K = ' + trim(st.Kc) + '</text>';
+        // open-loop poles
+        [0, -a, -b].forEach(p => { const x = mx(p), y = my(0); s += '<path class="pole-x" d="M' + f1(x - 5) + ' ' + f1(y - 5) + 'l10 10M' + f1(x + 5) + ' ' + f1(y - 5) + 'l-10 10"/>'; });
+        // closed-loop poles for the current gain
+        const bad = poles.some(z => z[0] > 1e-9);
+        poles.forEach(z => { s += '<circle class="cl-pole' + (bad ? ' bad' : '') + '" cx="' + f1(mx(z[0])) + '" cy="' + f1(my(z[1])) + '" r="5.5"/>'; });
+        poles.forEach(z => { s += '<circle class="hit" data-hit="P" cx="' + f1(mx(z[0])) + '" cy="' + f1(my(z[1])) + '" r="16"/>'; });
+        s += '<text x="20" y="274">K <tspan class="val">' + trim(K) + '</tspan> &nbsp; poles <tspan class="val">' + poles.map(z => z[1] === 0 ? trim(z[0]) : trim(z[0]) + (z[1] > 0 ? '+' : '−') + 'j' + trim(Math.abs(z[1]))).filter((v, i, arr) => i === 0 || !/−j/.test(v)).join(', ') + '</tspan></text>';
+        svg.innerHTML = s;
+      }
+
+      function draw() {
+        if (!st) return;
+        const poles = roots(st.c2, st.c1, K, nearest(K));
+        drawPlane(poles);
+        if (dot && refs && resp) {
+          const i = clamp(Math.round(u / resp.tEnd * (resp.y.length - 1)), 0, resp.y.length - 1);
+          dot.setAttribute('cx', refs.sx(u)); dot.setAttribute('cy', refs.sy(clamp(resp.y[i], -0.2, resp.top)));
+        }
+      }
+      const nearest = k => st.branches.map(br => br[clamp(Math.round(k / st.Kmax * (br.length - 1)), 0, br.length - 1)].z);
+
+      function update() {
+        st = build();
+        if (!st) { show(out, [['Enter a and b above zero', '—']]); svg.innerHTML = ''; clearPlot(plotSvg); setText('ctNote', ''); return; }
+        K = fk.get(); if (!(K >= 0)) K = 0;
+        K = Math.min(K, st.Kmax);
+        slider.value = Math.round(K / st.Kmax * 1000);
+        const poles = roots(st.c2, st.c1, K, nearest(K));
+        const sigma = Math.max(...poles.map(z => z[0]));
+        const stable = sigma < -1e-9, marginal = Math.abs(K - st.Kc) < 1e-6 * st.Kc;
+        const dom = poles.reduce((m, z) => z[0] > m[0] ? z : m, poles[0]);
+        const cplx = Math.abs(dom[1]) > 1e-9, wn = Math.hypot(dom[0], dom[1]), zeta = cplx ? -dom[0] / wn : 1;
+
+        // how long to simulate
+        let tEnd;
+        if (stable) tEnd = clamp(5 / -sigma, 1, 200);
+        else tEnd = clamp(10 / Math.max(Math.abs(dom[1]), 0.2), 2, 60);
+        resp = simulate(K, tEnd);
+        const y = resp.y, dt = resp.dt;
+        let peak = 0, iPeak = 0; y.forEach((v, i) => { if (v > peak) { peak = v; iPeak = i; } });
+        let t10 = NaN, t90 = NaN;
+        for (let i = 0; i < y.length; i++) { if (isNaN(t10) && y[i] >= 0.1) t10 = i * dt; if (isNaN(t90) && y[i] >= 0.9) { t90 = i * dt; break; } }
+        let ts = NaN;
+        if (stable) { let last = -1; for (let i = 0; i < y.length; i++) if (Math.abs(y[i] - 1) > 0.02) last = i; ts = last < y.length - 1 ? (last + 1) * dt : NaN; }
+        const rows = [
+          ['Behavior', marginal ? 'Marginally stable (oscillates forever)' : stable ? 'Stable' : 'Unstable', !stable],
+          ['Critical gain K<sub>crit</sub>', trim(st.Kc)],
+          ['Gain margin K<sub>crit</sub> / K', K > 0 ? trim(st.Kc / K) + (st.Kc / K > 1 ? '  (' + trim(20 * Math.log10(st.Kc / K)) + ' dB)' : ' (past the limit)') : '∞']
+        ];
+        if (stable) {
+          if (cplx) rows.push(['Dominant poles', trim(dom[0]) + ' ± j' + trim(Math.abs(dom[1]))], ['Damping ratio ζ', trim(zeta)], ['Natural frequency ω<sub>n</sub>', trim(wn) + ' rad/s']);
+          else rows.push(['Dominant pole', trim(dom[0])]);
+          rows.push(['Overshoot', peak > 1.0005 ? trim((peak - 1) * 100) + ' %  at ' + withUnit(UNITS.T, iPeak * dt) : 'none'],
+            ['Rise time (10% to 90%)', Number.isFinite(t90) ? withUnit(UNITS.T, t90 - t10) : '—'],
+            ['Settling time (2%)', Number.isFinite(ts) ? withUnit(UNITS.T, ts) : '—'],
+            ['Steady-state error to a step', '0 (one pole at the origin)']);
+        } else rows.push(['Unstable poles', poles.filter(z => z[0] > 1e-9).map(z => trim(z[0]) + (z[1] ? ' ± j' + trim(Math.abs(z[1])) : '')).filter((v, i, arr) => arr.indexOf(v) === i).join(', ') || '—']);
+        show(out, rows);
+
+        // step response graph
+        const top = stable ? Math.max(1.2, Math.min(2.2, peak * 1.08)) : 2.4;
+        resp.top = top;
+        const pts = y.map((v, i) => [i * dt, clamp(v, -0.2, top + 0.4)]);
+        const mag = top;
+        refs = plot(plotSvg, {
+          xmax: tEnd, xunit: UNITS.T[pickUnit(UNITS.T, tEnd)], xlabel: 'time', ymin: -0.1, ymax: top,
+          yticks: [0, 0.5, 1, 1.5, 2].filter(v => v <= top + 1e-9), ylabel: 'output',
+          curves: [pts.filter((p, i) => i % 3 === 0)], dashed: [[[0, 1], [tEnd, 1]]]
+        });
+        refs.live.innerHTML = '<circle class="dot" r="5" stroke="var(--bg)" stroke-width="2"/>';
+        dot = refs.live.firstChild;
+        resp.tEnd = tEnd;
+        setText('ctNote', 'drag a dot along the locus, or use the slider');
+        u = 0; running = !REDUCE; hold = 0;
+        draw();
+      }
+
+      // ----- interaction -----
+      slider.addEventListener('input', () => { fk.set(Number(slider.value) / 1000 * st.Kmax); update(); });
+      fk.onChange(update); fa.onChange(update); fb.onChange(update);
+      const svgPoint = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+      let dragging = false;
+      function follow(p) {                         // nearest point on the locus to the pointer
+        if (!st || !view) return;
+        let best = 0, bd = Infinity;
+        st.branches.forEach(br => br.forEach(q => { const d = Math.hypot(view.mx(q.z[0]) - p.x, view.my(q.z[1]) - p.y); if (d < bd) { bd = d; best = q.k; } }));
+        fk.set(Math.round(best * 1000) / 1000); update();
+      }
+      svg.addEventListener('pointerdown', e => {
+        const hit = e.target.closest && e.target.closest('[data-hit]');
+        if (!hit) return;
+        dragging = true; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+        follow(svgPoint(e));
+      });
+      svg.addEventListener('pointermove', e => { if (dragging) follow(svgPoint(e)); });
+      const end = () => { dragging = false; };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      $('ctPlay').addEventListener('click', () => { if (!st) return; u = 0; running = true; hold = 0; draw(); });
+      whileVisible(plotSvg, dt => {
+        if (!st || !resp || dragging) return;
+        if (running) { u += dt * resp.tEnd / 4; if (u >= resp.tEnd) { u = resp.tEnd; running = false; hold = REDUCE ? 0 : 1; } }
+        else if (hold > 0) { hold -= dt; if (hold <= 0) { u = 0; running = true; } }
+        if (dot && refs) { const i = clamp(Math.round(u / resp.tEnd * (resp.y.length - 1)), 0, resp.y.length - 1); dot.setAttribute('cx', refs.sx(u)); dot.setAttribute('cy', refs.sy(clamp(resp.y[i], -0.2, resp.top))); }
+      });
+      update();
+    })();
+
+/*END locus-js*/
   </script>
 
 </body>
