@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Interactive engineering tools: circuits, vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, Bode plots and PID tuning, a robot arm, path planning, pipe flow, Karnaugh maps, and state machines. Built by Logan Calloway.">
+  <meta name="description" content="Interactive engineering tools: circuits (KVL and KCL, Thévenin and Norton, RC and RLC), vibrations, shear and moment diagrams, Mohr's circle, heat transfer, root locus, Bode plots and PID tuning, a robot arm, path planning, pipe flow, Karnaugh maps, and state machines. Built by Logan Calloway.">
   <title>Tools — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -493,6 +493,23 @@
 
 /*END kirch-css*/
 
+
+
+
+
+
+
+
+/*BEGIN rlc-css*/
+
+/*END rlc-css*/
+
+/*BEGIN thev-css*/
+    /* Thevenin and Norton */
+    .diagram .thc { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+
+/*END thev-css*/
+
     @media (prefers-reduced-motion: reduce) { .diagram .flow { animation: none; } }
 
     footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -531,7 +548,7 @@
     <p class="page-eyebrow">Tools</p>
     <h1>Engineering Tools</h1>
     <p class="page-intro">Small calculators and visual models from my engineering courses: circuits, vibrations, statics and solids, heat transfer, fluids, controls, robotics, and digital logic. Everything runs in your browser. Change a value, or drag something, and the results update.</p>
-    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#kirch">KVL &amp; KCL</a><a href="#rc">RC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
+    <nav class="jump" aria-label="Jump to a tool"><a href="#ohm">Ohm’s law</a><a href="#divider">voltage divider</a><a href="#kirch">KVL &amp; KCL</a><a href="#thev">Thévenin</a><a href="#rc">RC circuit</a><a href="#rlc">RLC circuit</a><a href="#smd">spring-mass-damper</a><a href="#twodof">two masses</a><a href="#beam">shear &amp; moment</a><a href="#mohr">Mohr’s circle</a><a href="#wall">heat through a wall</a><a href="#cool">cooling sphere</a><a href="#locus">root locus</a><a href="#arm">robot arm</a><a href="#dijk">path planning</a><a href="#pipe">pipe flow</a><a href="#pid">Bode &amp; PID</a><a href="#kmap">K-map</a><a href="#fsm">state machine</a></nav>
 
     <div class="divider"></div>
 
@@ -596,6 +613,35 @@
 
 <!--END kirch-->
 
+<!--BEGIN thev-->
+    <!-- Thevenin and Norton -->
+    <section class="calc" id="thev">
+      <p class="calc-course">ECE 200</p>
+      <h2>Thévenin &amp; Norton equivalents</h2>
+      <p class="calc-note">Any network of sources and resistors, seen from two terminals, behaves like one source and one resistor. Change the network, then slide the load and watch the power. The load gets the most power when its resistance matches the equivalent resistance, and then half the power is wasted.</p>
+      <p class="formula">V<sub>th</sub> = open-circuit voltage at A–B &nbsp;&nbsp; R<sub>th</sub> = resistance at A–B with the sources turned off &nbsp;&nbsp; I<sub>N</sub> = V<sub>th</sub>/R<sub>th</sub> = short-circuit current<br>P<sub>load</sub> = V<sub>th</sub>²·R<sub>L</sub>/(R<sub>th</sub>+R<sub>L</sub>)² &nbsp;&nbsp; maximum at R<sub>L</sub> = R<sub>th</sub>, where P<sub>max</sub> = V<sub>th</sub>²/(4R<sub>th</sub>)</p>
+      <figure class="diagram">
+        <svg id="thSvg" viewBox="-30 0 670 440" role="img" aria-label="A resistor network with a load, and its Thevenin or Norton equivalent"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="thTh" type="button">Thévenin form</button>
+            <button class="clear" id="thNo" type="button">Norton form</button>
+          </div>
+          <p class="plot-note" id="thNote"></p>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="thFields"></div>
+        <dl class="results" id="thResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="thPlot" viewBox="0 0 480 250" role="img" aria-label="Load power and efficiency against load resistance"></svg>
+        <p class="plot-note">solid: load power as a fraction of the maximum &nbsp;·&nbsp; second curve: efficiency of the equivalent circuit, R<sub>L</sub>/(R<sub>L</sub>+R<sub>th</sub>)</p>
+      </div>
+    </section>
+
+<!--END thev-->
+
     <!-- RC circuit -->
     <section class="calc" id="rc">
       <p class="calc-course">ECE 200</p>
@@ -618,6 +664,39 @@
         <p class="plot-note">solid: charging from 0 &nbsp;·&nbsp; dashed: discharging from V<sub>s</sub> &nbsp;·&nbsp; dots mark τ and the moment shown above</p>
       </div>
     </section>
+
+<!--BEGIN rlc-->
+    <!-- RLC circuit -->
+    <section class="calc" id="rlc">
+      <p class="calc-course">ECE 200</p>
+      <h2>RLC circuit: ringing &amp; resonance</h2>
+      <p class="calc-note">A series resistor, inductor and capacitor hit with a step. The inductor and capacitor trade energy back and forth, and the resistor drains it. Turn up R and the ringing dies out; turn it down and the circuit rings longer and its frequency response grows a peak at the natural frequency.</p>
+      <p class="formula">ω<sub>0</sub> = 1/√(LC) &nbsp;&nbsp; ζ = (R/2)·√(C/L) &nbsp;&nbsp; Q = 1/(2ζ) &nbsp;&nbsp; poles: s = −ζω<sub>0</sub> ± ω<sub>0</sub>√(ζ²−1)<br>underdamped (ζ &lt; 1): v<sub>C</sub>(t) = V<sub>s</sub>·[1 − e<sup>−αt</sup>(cos ω<sub>d</sub>t + (α/ω<sub>d</sub>) sin ω<sub>d</sub>t)] &nbsp;&nbsp; α = R/2L, ω<sub>d</sub> = ω<sub>0</sub>√(1−ζ²)</p>
+      <figure class="diagram">
+        <svg id="rlSvg" viewBox="-50 0 650 190" role="img" aria-label="A series RLC circuit driven by a voltage step, with the output across the capacitor"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear active" id="rlUnder" type="button">underdamped</button>
+            <button class="clear" id="rlCrit" type="button">critically damped</button>
+            <button class="clear" id="rlOver" type="button">overdamped</button>
+          </div>
+        </div>
+      </figure>
+      <div class="calc-body">
+        <div class="fields two" id="rlFields"></div>
+        <dl class="results" id="rlResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="rlStep" viewBox="0 0 480 250" role="img" aria-label="Capacitor voltage after a voltage step"></svg>
+        <p class="plot-note">capacitor voltage after the source steps from 0 to V<sub>s</sub> &nbsp;·&nbsp; dashed: the final value, and the e<sup>−αt</sup> envelope when it rings</p>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="rlBode" viewBox="0 0 480 250" role="img" aria-label="Frequency response of the capacitor voltage"></svg>
+        <p class="plot-note">gain from the source to the capacitor, in dB &nbsp;·&nbsp; dashed: 0 dB &nbsp;·&nbsp; the dot marks the natural frequency</p>
+      </div>
+    </section>
+
+<!--END rlc-->
 
     <!-- Spring-mass-damper -->
     <section class="calc" id="smd">
@@ -1083,6 +1162,7 @@
     // Each unit is [label, how many base units it is]. Lists go from smallest to largest.
     const UNITS = {
       V: [['mV', 1e-3], ['V', 1], ['kV', 1e3]],
+      L: [['µH', 1e-6], ['mH', 1e-3], ['H', 1]],
       I: [['µA', 1e-6], ['mA', 1e-3], ['A', 1]],
       R: [['Ω', 1], ['kΩ', 1e3], ['MΩ', 1e6]],
       P: [['µW', 1e-6], ['mW', 1e-3], ['W', 1], ['kW', 1e3]],
@@ -3954,6 +4034,240 @@
     })();
 
 /*END kirch-js*/
+/*BEGIN rlc-js*/
+    // ---------- RLC circuit ----------
+    (function () {
+      const svg = $('rlSvg'), out = $('rlResults'), stepSvg = $('rlStep'), bodeSvg = $('rlBode'), box = $('rlFields');
+      const vs = field(box, 'Source Vs', 'V', 5), R = field(box, 'Resistor R', 'R', 20), L = field(box, 'Inductor L', 'L', 10e-3), C = field(box, 'Capacitor C', 'C', 10e-6);
+      const nice = t => { const e = Math.pow(10, Math.floor(Math.log10(t))); for (const m of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (m * e >= t * 0.999) return m * e; return 10 * e; };
+      let ST = null;
+
+      function calc() {
+        const Vs = vs.get(), r = R.get(), l = L.get(), c = C.get();
+        if (![Vs, r, l, c].every(Number.isFinite) || Vs <= 0 || r < 0 || l <= 0 || c <= 0) return null;
+        const w0 = 1 / Math.sqrt(l * c), al = r / (2 * l), z = al / w0, Q = z > 0 ? 1 / (2 * z) : Infinity;
+        const kind = Math.abs(z - 1) < 1e-4 ? 'crit' : z < 1 ? 'under' : 'over';
+        const wd = kind === 'under' ? w0 * Math.sqrt(1 - z * z) : 0, root = kind === 'over' ? Math.sqrt(al * al - w0 * w0) : 0;
+        return { Vs, r, l, c, w0, al, z, Q, kind, wd, s1: -al + root, s2: -al - root };
+      }
+      function vcAt(P, t) {                      // capacitor voltage after a step, exact
+        const { Vs, al, w0, wd, kind, s1, s2 } = P;
+        if (kind === 'under') return Vs * (1 - Math.exp(-al * t) * (Math.cos(wd * t) + (al / wd) * Math.sin(wd * t)));
+        if (kind === 'crit') return Vs * (1 - (1 + w0 * t) * Math.exp(-w0 * t));
+        return Vs * (1 - (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1));
+      }
+
+      // ----- schematic -----
+      function drawCircuit() {
+        const P = ST; let s = '', lab = '';
+        const wire = (x1, y1, x2, y2) => { s += '<path class="wire" d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '"/>'; };
+        const txt = (x, y, t, an, cls) => { lab += '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '"' + (cls ? ' class="' + cls + '"' : '') + ' style="font-size:12px">' + t + '</text>'; };
+        const T = 55, B = 150;
+        wire(70, B, 480, B);
+        // source
+        wire(70, T, 70, 90); wire(70, 100, 70, B);
+        s += '<path class="part" d="M55 90H85M62 100H78" style="stroke-width:3"/>';
+        lab += '<text x="46" y="94" text-anchor="end" class="big" style="font-size:12px">Vs  ' + withUnit(UNITS.V, P.Vs) + '</text><text x="92" y="88" class="kcs">+</text><text x="92" y="112" class="kcs">−</text>';
+        // R
+        s += '<path class="part" d="' + zig(70, T, 200, T, 3, 7, (130 - 52) / 2 / 130) + '"/>';
+        txt(135, T - 15, 'R  ' + withUnit(UNITS.R, P.r), 'middle', 'big');
+        // L: four loops
+        s += '<path class="part" d="M200 ' + T + 'H240' + 'a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H360"/>';
+        txt(280, T - 22, 'L  ' + withUnit(UNITS.L, P.l), 'middle', 'big');
+        // C and output
+        wire(360, T, 470, T); wire(470, T, 470, 94); wire(470, 110, 470, B);
+        s += '<path class="part" d="M452 94H488M452 110H488" style="stroke-width:3"/>';
+        txt(500, 106, 'C  ' + withUnit(UNITS.C, P.c), 'start', 'big');
+        s += '<circle class="node" cx="470" cy="' + T + '" r="4"/><circle class="node" cx="470" cy="' + B + '" r="4"/>';
+        txt(440, 80, 'vC', 'end', 'kcv');
+        txt(70, 176, 'the source steps from 0 to Vs at t = 0', 'start');
+        svg.innerHTML = s + lab;
+      }
+
+      // ----- a log-frequency panel -----
+      function bodePanel(P) {
+        const f0 = P.w0 / (2 * Math.PI), e0 = Math.floor(Math.log10(f0) - 1.5), e1 = e0 + 4;
+        const W = 480, H = 250, Lm = 66, Rm = 14, Tm = 14, Bm = 40, ymin = -80, pkDb = P.z > 0 && P.z < Math.SQRT1_2 ? 20 * Math.log10(1 / (2 * P.z * Math.sqrt(1 - P.z * P.z))) : (P.z === 0 ? 60 : 0), ymax = Math.max(20, Math.ceil((pkDb + 8) / 20) * 20);
+        const sx = f => Lm + (Math.log10(f) - e0) / (e1 - e0) * (W - Lm - Rm), sy = v => Tm + (ymax - v) / (ymax - ymin) * (H - Tm - Bm);
+        const mag = f => { const w = 2 * Math.PI * f, a = 1 - w * w * P.l * P.c, b = w * P.r * P.c; return 20 * Math.log10(1 / Math.hypot(a, b)); };
+        let s = '<defs><clipPath id="rlClip"><rect x="' + Lm + '" y="' + Tm + '" width="' + (W - Lm - Rm) + '" height="' + (H - Tm - Bm) + '"/></clipPath></defs>';
+        for (let v = ymin; v <= ymax; v += 20) s += '<line class="grid" x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + f1(sy(v)) + '" y2="' + f1(sy(v)) + '"/><text x="' + (Lm - 6) + '" y="' + f1(sy(v) + 4) + '" text-anchor="end">' + v + '</text>';
+        for (let e = e0; e <= e1; e++) s += '<line class="grid" x1="' + f1(sx(Math.pow(10, e))) + '" x2="' + f1(sx(Math.pow(10, e))) + '" y1="' + Tm + '" y2="' + (H - Bm) + '"/><text x="' + f1(sx(Math.pow(10, e))) + '" y="' + (H - Bm + 16) + '" text-anchor="middle" style="font-size:10.5px">' + withUnit(UNITS.F, Math.pow(10, e)) + '</text>';
+        s += '<line class="axis" x1="' + Lm + '" x2="' + Lm + '" y1="' + Tm + '" y2="' + (H - Bm) + '"/><line class="axis" x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + (H - Bm) + '" y2="' + (H - Bm) + '"/>';
+        s += '<text x="' + ((Lm + W - Rm) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">frequency</text><text x="10" y="' + ((Tm + H - Bm) / 2) + '" text-anchor="middle" transform="rotate(-90 10 ' + ((Tm + H - Bm) / 2) + ')">gain (dB)</text>';
+        let d = ''; for (let i = 0; i <= 300; i++) { const f = Math.pow(10, e0 + (e1 - e0) * i / 300); d += (i ? 'L' : 'M') + f1(sx(f)) + ' ' + f1(clamp(sy(mag(f)), Tm - 30, H - Bm + 30)); }
+        s += '<g clip-path="url(#rlClip)"><path class="curve-b" d="M' + Lm + ' ' + f1(sy(0)) + 'H' + (W - Rm) + '"/><path class="curve" d="' + d + '"/></g>';
+        // markers: natural frequency, and the -3 dB point
+        const x3 = 1 - 2 * P.z * P.z, f3 = f0 * Math.sqrt(x3 >= 0 ? x3 + Math.sqrt(x3 * x3 + 1) : 1 / (Math.sqrt(x3 * x3 + 1) - x3)), same = Math.abs(Math.log10(f3 / f0)) < 0.06;
+        s += '<path class="guide" d="M' + f1(sx(f0)) + ' ' + Tm + 'V' + (H - Bm) + '"/>';
+        s += '<circle class="dot" cx="' + f1(sx(f0)) + '" cy="' + f1(clamp(sy(mag(f0)), Tm, H - Bm)) + '" r="4.5" stroke="var(--bg)" stroke-width="2"/>';
+        s += '<text class="dot-label" x="' + f1(sx(f0) + 8) + '" y="' + f1(clamp(sy(mag(f0)), Tm + 14, H - Bm - 4) - 8) + '">f0' + (same ? ' · −3 dB' : '') + '</text>';
+        if (!same && f3 >= Math.pow(10, e0) && f3 <= Math.pow(10, e1)) s += '<circle cx="' + f1(sx(f3)) + '" cy="' + f1(sy(-3.0103)) + '" r="4" fill="var(--warm)" stroke="var(--bg)" stroke-width="2"/><text class="dot-label" text-anchor="end" x="' + f1(sx(f3) - 8) + '" y="' + f1(sy(-3.0103) + 16) + '" style="fill:var(--warm)">−3 dB</text>';
+        bodeSvg.innerHTML = s; return { f0, f3 };
+      }
+
+      function update() {
+        const P = ST = calc();
+        if (!P) { show(out, [['Enter V, L and C above 0 and R of 0 or more', '—']]); [svg, stepSvg, bodeSvg].forEach(e => { e.innerHTML = ''; }); return; }
+        // time window
+        const T0 = 2 * Math.PI / (P.kind === 'under' ? P.wd : P.w0);
+        let tEnd;
+        if (P.kind === 'under') tEnd = P.al > 0 ? Math.max(Math.min(6 / P.al, 30 * T0), 1.5 * T0) : 10 * T0;
+        else if (P.kind === 'crit') tEnd = 8 / P.w0; else tEnd = 6 / -P.s1;
+        tEnd = nice(tEnd);
+        const N = 1200, ts = [], vs_ = []; let peak = 0, t10 = NaN, t90 = NaN, last = -1;
+        for (let i = 0; i <= N; i++) { const t = tEnd * i / N, v = vcAt(P, t) / P.Vs; ts.push(t); vs_.push(v); if (v > peak) peak = v; if (isNaN(t10) && v >= 0.1) t10 = t; if (isNaN(t90) && v >= 0.9) t90 = t; if (Math.abs(v - 1) > 0.02) last = i; }
+        const settles = last < N ? ts[last + 1] : NaN;
+        const os = P.kind === 'under' ? Math.exp(-Math.PI * P.z / Math.sqrt(1 - P.z * P.z)) : 0;
+        const pf = P.z < Math.SQRT1_2 && P.z > 0 ? P.w0 * Math.sqrt(1 - 2 * P.z * P.z) / (2 * Math.PI) : 0, pk = P.z < Math.SQRT1_2 && P.z > 0 ? 20 * Math.log10(1 / (2 * P.z * Math.sqrt(1 - P.z * P.z))) : 0;
+        const bd = bodePanel(P);
+        const hz = x => withUnit(UNITS.F, x / (2 * Math.PI));
+        const regime = P.kind === 'under' ? 'Underdamped (rings)' : P.kind === 'crit' ? 'Critically damped' : 'Overdamped (no ringing)';
+        const poles = P.kind === 'under' ? (P.al > 0 ? '−' + trim(P.al) + ' ' : '') + '± j' + trim(P.wd) + ' rad/s' : P.kind === 'crit' ? '−' + trim(P.w0) + ' rad/s (double)' : '−' + trim(-P.s1) + ' and −' + trim(-P.s2) + ' rad/s';
+        show(out, [
+          ['Response', regime, true],
+          ['Natural frequency f<sub>0</sub>', hz(P.w0) + '  (ω<sub>0</sub> = ' + trim(P.w0) + ' rad/s)'],
+          ['Damping ratio ζ', trim(P.z)],
+          ['Quality factor Q', Number.isFinite(P.Q) ? trim(P.Q) : '∞ (no resistance)'],
+          ['Poles', poles],
+          ['Overshoot', P.kind === 'under' ? trim(os * 100) + ' %  at ' + withUnit(UNITS.T, Math.PI / P.wd) : 'none'],
+          ['Rise time (10% to 90%)', Number.isFinite(t90) ? withUnit(UNITS.T, t90 - t10) : '—'],
+          ['Settling time (2%)', Number.isFinite(settles) ? withUnit(UNITS.T, settles) : (P.z === 0 ? 'never (nothing removes the energy)' : 'slower than the plot')],
+          ['Resonant peak', P.z === 0 ? 'unbounded at ' + withUnit(UNITS.F, P.w0 / (2 * Math.PI)) : pk > 0.005 ? trim(pk) + ' dB at ' + withUnit(UNITS.F, pf) : 'none: the gain only falls'],
+          ['−3 dB frequency', withUnit(UNITS.F, bd.f3)]
+        ]);
+        // step response plot
+        const top = Math.max(1.2, (1 + os) * 1.1) * P.Vs;
+        const env = (sg) => ts.filter((_, i) => i % 6 === 0).map(t => [t, P.Vs * (1 + sg * Math.exp(-P.al * t) / Math.sqrt(1 - P.z * P.z))]);
+        const dashed = [[[0, P.Vs], [tEnd, P.Vs]]]; if (P.kind === 'under' && P.z > 0.03) dashed.push(env(1), env(-1));
+        plot(stepSvg, { xmax: tEnd, xunit: UNITS.T[pickUnit(UNITS.T, tEnd)], xlabel: 'time', ymin: 0, ymax: top, yticks: [0, 0.5, 1, 1.5, 2].map(k => k * P.Vs).filter(v => v <= top * 1.0001), ylabel: 'capacitor voltage (V)', curves: [ts.map((t, i) => [t, vs_[i] * P.Vs])], dashed });
+        drawCircuit();
+      }
+
+      [vs, R, L, C].forEach(f => f.onChange(update));
+      const setZ = z => { if (!ST) return; R.set(2 * z * Math.sqrt(ST.l / ST.c)); update(); };
+      $('rlUnder').addEventListener('click', () => setZ(0.2)); $('rlCrit').addEventListener('click', () => setZ(1)); $('rlOver').addEventListener('click', () => setZ(3));
+      update();
+    })();
+
+/*END rlc-js*/
+/*BEGIN thev-js*/
+    // ---------- Thevenin and Norton ----------
+    (function () {
+      const svg = $('thSvg'), out = $('thResults'), plotSvg = $('thPlot'), box = $('thFields');
+      const vs = field(box, 'Source Vs', 'V', 12), r1 = field(box, 'R1', 'R', 1000), r2 = field(box, 'R2', 'R', 2000), r3 = field(box, 'R3', 'R', 500), rl = field(box, 'Load RL', 'R', 1000);
+      const sw = document.createElement('label'); sw.className = 'field'; sw.style.gridColumn = '1 / -1';
+      sw.innerHTML = '<span class="field-label">Slide the load: R<sub>L</sub> / R<sub>th</sub></span><span class="field-row" style="align-items:center"><input type="range" class="slider" min="-1.3" max="1.3" step="0.01" value="0" style="flex:1;width:auto"><output style="font-family:var(--mono);font-size:0.8rem;min-width:62px;text-align:right;color:var(--accent)"></output></span>';
+      box.append(sw);
+      const slider = sw.querySelector('input'), sout = sw.querySelector('output');
+      const KI = [['nA', 1e-9], ['µA', 1e-6], ['mA', 1e-3], ['A', 1]], fi = x => withUnit(KI, x);
+      let norton = false, th = null;
+
+      function calc() {
+        const Vs = vs.get(), R1 = r1.get(), R2 = r2.get(), R3 = r3.get(), RL = rl.get();
+        if (![Vs, R1, R2, R3, RL].every(Number.isFinite) || Vs < 0 || ![R1, R2, R3, RL].every(x => x > 0)) return null;
+        const Vth = Vs * R2 / (R1 + R2), Rth = R3 + R1 * R2 / (R1 + R2), In = Vth / Rth;
+        // the real network with the load on it (node analysis) and with a short instead
+        const g1 = 1 / R1, g2 = 1 / R2, g3 = 1 / R3, gl = 1 / RL;
+        const Vn = g1 * Vs / (g1 + g2 + g3 - g3 * g3 / (g3 + gl)), VL = g3 * Vn / (g3 + gl), IL = VL / RL;
+        const Isc = g3 * (g1 * Vs / (g1 + g2 + g3));
+        return { Vs, R1, R2, R3, RL, Vth, Rth, In, VL, IL, Isc, ILeq: Vth / (Rth + RL) };
+      }
+
+      // ----- drawing -----
+      function render() {
+        let s = '', lab = '';
+        const fv = x => withUnit(UNITS.V, x), fr = x => withUnit(UNITS.R, x);
+        const wire = (x1, y1, x2, y2) => { s += '<path class="wire" d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '"/>'; };
+        const text = (x, y, t, an, cls) => { lab += '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '"' + (cls ? ' class="' + cls + '"' : '') + ' style="font-size:12px">' + t + '</text>'; };
+        // a part between two points; labels go above (horizontal) or to a side (vertical)
+        function part(kind, x1, y1, x2, y2, name, val, side) {
+          const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, px = -uy, py = ux, horiz = Math.abs(uy) < 0.5;
+          if (kind === 'R') s += '<path class="part" d="' + zig(x1, y1, x2, y2, 3, 7, (len - 52) / 2 / len) + '"/>';
+          else if (kind === 'V') {
+            wire(x1, y1, f1(cx - ux * 5), f1(cy - uy * 5)); wire(f1(cx + ux * 5), f1(cy + uy * 5), x2, y2);
+            s += '<path class="part" d="M' + f1(cx - ux * 5 + px * 15) + ' ' + f1(cy - uy * 5 + py * 15) + 'L' + f1(cx - ux * 5 - px * 15) + ' ' + f1(cy - uy * 5 - py * 15) + 'M' + f1(cx + ux * 5 + px * 8) + ' ' + f1(cy + uy * 5 + py * 8) + 'L' + f1(cx + ux * 5 - px * 8) + ' ' + f1(cy + uy * 5 - py * 8) + '" style="stroke-width:3"/>';
+            const sd = side === 'l' ? [1, 0] : [-1, 0];
+            lab += '<text x="' + f1(cx - ux * 21 + sd[0] * 14) + '" y="' + f1(cy - uy * 21 + 4.5) + '" text-anchor="middle" class="kcs">+</text><text x="' + f1(cx + ux * 21 + sd[0] * 14) + '" y="' + f1(cy + uy * 21 + 4.5) + '" text-anchor="middle" class="kcs">−</text>';
+          } else {                                    // current source: circle with an arrow along p to q
+            wire(x1, y1, f1(cx - ux * 15), f1(cy - uy * 15)); wire(f1(cx + ux * 15), f1(cy + uy * 15), x2, y2);
+            s += '<circle class="term" cx="' + cx + '" cy="' + cy + '" r="15"/><path class="part" d="M' + f1(cx - ux * 9) + ' ' + f1(cy - uy * 9) + 'L' + f1(cx + ux * 6) + ' ' + f1(cy + uy * 6) + '" style="stroke-width:2"/><path class="arrow" d="M' + f1(cx + ux * 10) + ' ' + f1(cy + uy * 10) + 'L' + f1(cx + ux * 3 + px * 4) + ' ' + f1(cy + uy * 3 + py * 4) + 'L' + f1(cx + ux * 3 - px * 4) + ' ' + f1(cy + uy * 3 - py * 4) + 'Z"/>';
+          }
+          if (name === null) return;
+          const t = name + '  ' + val;
+          if (horiz) text(cx, cy - 15, t, 'middle', 'big');
+          else text(side === 'l' ? cx - 24 : cx + 24, cy + 4, t, side === 'l' ? 'end' : 'start', 'big');
+        }
+        const caption = (y, t) => { lab += '<text class="thc" x="60" y="' + y + '" style="text-anchor:start">' + t + '</text>'; };
+        const terminals = (y1, y2) => { s += '<circle class="term" cx="430" cy="' + y1 + '" r="4.5"/><circle class="term" cx="430" cy="' + y2 + '" r="4.5"/>'; text(444, y1 - 8, 'A', 'start', 'kcv'); text(444, y2 + 17, 'B', 'start', 'kcv'); };
+        const loadAt = (y1, y2) => {
+          wire(430, y1, 570, y1); wire(430, y2, 570, y2);
+          const cy = (y1 + y2) / 2;
+          part('R', 570, y1, 570, y2, null, null, 'r');
+          text(546, cy - 13, 'RL  ' + fr(th.RL), 'end', 'big'); text(546, cy + 3, 'VL = ' + fv(th.VL), 'end', 'kcv'); text(546, cy + 19, 'IL = ' + fi(th.IL), 'end', 'kci');
+        };
+        const dash = (y1, y2) => { s += '<rect class="guide" x="60" y="' + y1 + '" width="360" height="' + (y2 - y1) + '" rx="6"/>'; };
+
+        // original network (top)
+        caption(20, 'the network');
+        dash(34, 186); const T = 62, Bt = 168;
+        part('V', 100, T, 100, Bt, 'Vs', fv(th.Vs), 'l');
+        part('R', 100, T, 250, T, 'R1', fr(th.R1));
+        part('R', 250, T, 250, Bt, 'R2', fr(th.R2), 'r');
+        part('R', 250, T, 400, T, 'R3', fr(th.R3));
+        wire(400, T, 430, T); wire(100, Bt, 430, Bt);
+        s += '<circle class="node" cx="250" cy="' + T + '" r="4"/>';
+        terminals(T, Bt); loadAt(T, Bt);
+        // equivalent (bottom)
+        const T2 = 292, B2 = 398;
+        caption(252, norton ? 'Norton equivalent' : 'Thévenin equivalent');
+        dash(266, 416);
+        if (!norton) {
+          part('V', 100, T2, 100, B2, 'Vth', fv(th.Vth), 'l');
+          part('R', 100, T2, 400, T2, 'Rth', fr(th.Rth)); wire(400, T2, 430, T2); wire(100, B2, 430, B2);
+        } else {
+          part('I', 190, B2, 190, T2, 'IN', fi(th.In), 'l');
+          part('R', 330, T2, 330, B2, 'Rn', fr(th.Rth), 'r');
+          wire(190, T2, 430, T2); wire(190, B2, 430, B2); s += '<circle class="node" cx="330" cy="' + T2 + '" r="4"/><circle class="node" cx="330" cy="' + B2 + '" r="4"/>';
+        }
+        terminals(T2, B2); loadAt(T2, B2);
+        svg.innerHTML = s + lab;
+      }
+
+      function update() {
+        th = calc();
+        if (!th) { show(out, [['Enter a source and resistors above 0', '—']]); svg.innerHTML = ''; plotSvg.innerHTML = ''; setText('thNote', ''); return; }
+        const P = th.VL * th.IL, Pmax = th.Vth * th.Vth / (4 * th.Rth), eta = th.RL / (th.RL + th.Rth), t = th.RL / th.Rth;
+        slider.value = clamp(Math.log10(t), -1.3, 1.3); sout.textContent = trim(t) + '×';
+        show(out, [
+          ['Thévenin voltage V<sub>th</sub>', withUnit(UNITS.V, th.Vth), true],
+          ['Thévenin resistance R<sub>th</sub>', withUnit(UNITS.R, th.Rth) + '  = R3 + R1‖R2', true],
+          ['Norton current I<sub>N</sub>', fi(th.In)],
+          ['Short-circuit current (check)', fi(th.Isc)],
+          ['Load voltage', withUnit(UNITS.V, th.VL)],
+          ['Load current, real network', fi(th.IL)],
+          ['Load current, equivalent', fi(th.ILeq)],
+          ['Load power', withUnit(UNITS.P, P)],
+          ['Most power possible (at R<sub>L</sub> = R<sub>th</sub>)', withUnit(UNITS.P, Pmax)],
+          ['Efficiency of the equivalent', trim(eta * 100) + ' %']
+        ]);
+        setText('thNote', Math.abs(t - 1) < 0.02 ? 'matched: the load gets the most power' : (t < 1 ? 'load smaller than Rth: current is high but the voltage is low' : 'load larger than Rth: the voltage is high but the current is low'));
+        const XM = 5, tx = Math.min(t, XM), pn = x => 4 * x / ((1 + x) * (1 + x));
+        const pts = [], etas = []; for (let i = 0; i <= 200; i++) { const x = XM * i / 200; pts.push([x, pn(x)]); etas.push([x, x / (1 + x)]); }
+        const dots = [{ x: tx, y: pn(tx), label: t > XM ? 'beyond the plot' : 'your load', below: true }];
+        if (Math.abs(t - 1) > 0.2) dots.push({ x: 1, y: 1, label: 'max power' });
+        plot(plotSvg, { xmax: XM, xunit: ['RL/Rth', 1], xlabel: 'load resistance', ymin: 0, ymax: 1.1, yticks: [0, 0.25, 0.5, 0.75, 1], ylabel: 'fraction', curves: [pts, etas], dots });
+        render();
+      }
+
+      [vs, r1, r2, r3, rl].forEach(f => f.onChange(update));
+      slider.addEventListener('input', () => { if (!th) return; rl.set(th.Rth * Math.pow(10, Number(slider.value))); update(); });
+      $('thTh').addEventListener('click', () => { norton = false; $('thTh').classList.add('active'); $('thNo').classList.remove('active'); if (th) render(); });
+      $('thNo').addEventListener('click', () => { norton = true; $('thNo').classList.add('active'); $('thTh').classList.remove('active'); if (th) render(); });
+      update();
+    })();
+
+/*END thev-js*/
   </script>
 
 </body>
