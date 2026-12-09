@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Math and physics ideas drawn out so you can see why they work: completing the square and the quadratic formula. Built by Logan Calloway.">
+  <title>Math — Logan Calloway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --ink: #111110;
+      --muted: #888580;
+      --accent: #2563eb;
+      --border: #e2e0da;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+      --warm: #c2410c;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #131211;
+      --ink: #f0eee8;
+      --muted: #9c988f;
+      --accent: #529bff;
+      --border: #2b2a26;
+      --warm: #fb923c;
+      color-scheme: dark;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23f7f6f3' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.18'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 80px 28px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    :root[data-theme="dark"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='paperDark'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23131211' surfaceScale='2'%3E%3CfeDistantLight azimuth='60' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperDark)' opacity='0.12'/%3E%3C/svg%3E");
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+    .theme-toggle:hover { color: var(--ink); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    :root[data-theme="dark"] .icon-sun { display: block; }
+    :root[data-theme="dark"] .icon-moon { display: none; }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    .page-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    .page-intro {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 64px;
+      max-width: 520px;
+    }
+
+    .divider { height: 1px; background: var(--border); }
+    .jump { display: flex; flex-direction: column; gap: 10px; margin: -36px 0 44px; }
+    .jump-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+    .jump-label { flex: 0 0 16em; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .jump a { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-decoration: none; border: 1px solid var(--border); border-radius: 2px; padding: 5px 10px; transition: color 0.2s, border-color 0.2s; }
+    .jump a:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* One calculator */
+    .calc { padding: 44px 0; border-bottom: 1px solid var(--border); }
+    .calc-course {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .calc h2 { font-size: 1.25rem; font-weight: 400; letter-spacing: -0.01em; margin-bottom: 6px; }
+    .calc-note { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; max-width: 520px; }
+    .formula {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      margin-bottom: 26px;
+      line-height: 1.9;
+    }
+    .calc-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; align-items: start; }
+
+    /* Inputs */
+    .fields { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .fields.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
+    .field { display: block; min-width: 0; }
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .field-row { display: flex; gap: 6px; }
+    .field input, .field select {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 10px;
+      min-width: 0;
+      transition: border-color 0.2s;
+    }
+    .field input { flex: 1; width: 100%; -moz-appearance: textfield; appearance: textfield; }
+    .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field select { flex: 0 0 auto; padding-right: 4px; cursor: pointer; }
+    .field select:only-child { flex: 1; }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+    .field.computed input { border-style: dashed; color: var(--accent); }
+    .unit-fixed {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 8px 4px;
+      white-space: nowrap;
+    }
+
+    .clear {
+      margin-top: 18px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .clear:hover { color: var(--ink); border-color: var(--muted); }
+
+    /* Results */
+    .results { display: grid; gap: 0; }
+    .results div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .results div:first-child { border-top: 1px solid var(--border); }
+    .results dt { font-size: 0.88rem; color: var(--muted); }
+    .results dd { font-family: var(--mono); font-size: 0.88rem; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+    .results dd.hit { color: var(--accent); }
+
+    /* Plots */
+    .plot-wrap { margin-top: 36px; }
+    .plot { display: block; width: 100%; height: auto; overflow: visible; }
+    .plot text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+    .plot .grid { stroke: var(--border); stroke-width: 1; }
+    .plot .axis { stroke: var(--muted); stroke-width: 1; }
+    .plot .curve { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+    .plot .curve-b { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .plot .dot { fill: var(--accent); }
+    .plot .dot-label { fill: var(--ink); }
+    .plot .curve-2 { stroke: var(--warm); }
+    .plot .dot2 { fill: var(--warm); }
+    .clear.active { color: var(--accent); border-color: var(--accent); }
+    .diagram-bar .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .plot-note { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
+
+
+    /* Diagrams */
+    .diagram {
+      margin: 0 0 32px;
+      padding: 20px 12px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background-image: radial-gradient(var(--border) 1px, transparent 1.3px);
+      background-size: 18px 18px;
+    }
+    .diagram svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; overflow: visible; }
+    .diagram text { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+    .diagram .val { fill: var(--accent); font-weight: 500; }
+    .diagram .big { fill: var(--ink); }
+    .diagram .wire, .diagram .part {
+      fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .diagram .heavy { stroke-width: 4.5; }
+    .diagram .guide { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
+    .diagram .term { fill: var(--bg); stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .node { fill: var(--ink); }
+    .diagram .arrow { fill: var(--ink); }
+    .diagram .block { fill: var(--accent); fill-opacity: 0.14; stroke: var(--ink); stroke-width: 1.7; }
+    .diagram .wheel { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+    .diagram .glow { fill: var(--accent); opacity: 0; filter: blur(9px); transition: opacity 0.4s; }
+    .diagram .flow {
+      fill: none; stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 0.1 15;
+      animation: flow var(--flow, 2.4s) linear infinite; transition: opacity 0.3s;
+    }
+    .diagram .flow.manual { animation: none; }
+    .diagram .flow.off { opacity: 0; }
+    @keyframes flow { to { stroke-dashoffset: -15.1; } }
+    .diagram .fade { transition: opacity 0.3s; }
+    .diagram .bar-top { fill: var(--muted); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 1.5; transition: y 0.35s, height 0.35s; }
+    .diagram .bar-bottom { fill: var(--accent); fill-opacity: 0.85; stroke: var(--ink); stroke-width: 1.5; transition: y 0.35s, height 0.35s; }
+    .diagram .gauge-fill { fill: var(--accent); fill-opacity: 0.85; }
+    .diagram-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 8px 0; }
+    .diagram-bar .clear { margin-top: 0; white-space: nowrap; }
+
+    .slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .slider-bar { gap: 20px; flex-wrap: wrap; }
+    .slider-row { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .slider-row output { min-width: 52px; text-align: right; color: var(--accent); }
+    .slider-row .slider { flex: 1; width: auto; }
+    footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
+    .footer-copy { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+    /* Quadratic formula */
+    .qd-sliders { padding: 0 0 18px; }
+    .qd-fig .diagram-bar { padding-top: 14px; }
+    .clear:disabled { opacity: 0.35; cursor: default; }
+    .clear:disabled:hover { color: var(--muted); border-color: var(--border); }
+    .diagram .qp { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+    .diagram .qp-sq { fill: var(--accent); fill-opacity: 0.16; }
+    .diagram .qp-st { fill: var(--warm); fill-opacity: 0.3; }
+    .diagram .qp-co { fill: var(--accent); fill-opacity: 0.6; }
+    .diagram .qp-cp { fill: var(--muted); fill-opacity: 0.28; }
+    .diagram .qp-cn { fill: url(#qdHatch); stroke: var(--warm); stroke-dasharray: 5 4; }
+    .diagram .qp-res { fill: var(--accent); fill-opacity: 0.3; }
+    .diagram .qd-hl { stroke: var(--warm); stroke-width: 2; opacity: 0.6; }
+    .diagram .qd-labels { transition: opacity 0.35s; }
+    .diagram .qd-t { fill: var(--muted); font-size: 12.5px; }
+    .diagram .qd-big { fill: var(--ink); font-size: 15px; }
+    .diagram .qd-eq { fill: var(--ink); font-size: 28px; }
+    .diagram .qd-acc { fill: var(--accent); font-size: 13px; font-weight: 500; }
+    .diagram .qd-warn { fill: var(--warm); font-size: 13px; }
+    .diagram .qd-tick { fill: var(--muted); font-size: 11.5px; }
+    .diagram .qd-out { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 7 5; }
+    .diagram .qd-axis { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+    .diagram .qd-mid { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .diagram .qd-brace { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+    .diagram .qd-root { fill: var(--warm); stroke: var(--bg); stroke-width: 2; }
+    .qd-cap { font-size: 0.92rem; color: var(--ink); padding: 14px 8px 0; max-width: 680px; min-height: 4.8em; }
+    .qd-num { font-family: var(--mono); font-size: 0.82rem; color: var(--accent); padding: 4px 8px 2px; overflow-wrap: anywhere; }
+    .qd-steps { list-style: none; counter-reset: qd; display: grid; gap: 2px; }
+    .qd-steps li { counter-increment: qd; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); padding: 8px 12px; border-left: 2px solid var(--border); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+    .qd-steps li::before { content: counter(qd) '.'; display: inline-block; width: 1.8em; color: var(--muted); }
+    .qd-steps li:hover { color: var(--ink); }
+    .qd-steps li.on { color: var(--ink); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+
+    @media (max-width: 768px) {
+      body { padding: 56px 20px; }
+      .calc-body { grid-template-columns: 1fr; }
+      .page-intro { margin-bottom: 40px; }
+      .jump { margin-top: -18px; margin-bottom: 36px; gap: 14px; }
+      .jump-label { flex-basis: 100%; }
+      .plot text { font-size: 15px; }
+      .diagram text { font-size: 18px; }
+      .diagram { padding: 14px 4px 10px; }
+      .diagram-bar { flex-wrap: wrap; }
+      .diagram-bar .plot-note { text-align: left; }
+      .diagram .qd-t, .diagram .qd-acc, .diagram .qd-warn { font-size: 17px; }
+      .diagram .qd-big { font-size: 19px; }
+      .diagram .qd-tick { font-size: 15px; }
+      .diagram .qd-eq { font-size: 32px; }
+      .qd-steps li { font-size: 0.76rem; padding: 7px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .diagram .qd-labels { transition: none; } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="page-header">
+      <a href="https://logancalloway.com" style="font-family: 'DM Mono', monospace; font-size: 0.85rem; font-weight: 500; color: var(--ink); text-decoration: none;">lc</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="page-eyebrow">Math</p>
+    <h1>Math &amp; Physics</h1>
+    <p class="page-intro">My favorite ideas from math and physics, drawn out so you can see why they work, not just what the formula is. Move the sliders and step through. The engineering calculators are on the <a href="/tools" style="color: var(--accent); text-decoration: none;">tools page</a>.</p>
+    <nav class="jump" aria-label="Jump to a topic">
+      <div class="jump-group"><span class="jump-label">algebra</span><a href="#quad">quadratic formula</a></div>
+    </nav>
+
+    <div class="divider"></div>
+
+<!--BEGIN quad-->
+    <!-- Quadratic formula by completing the square -->
+    <section class="calc" id="quad">
+      <p class="calc-course">ALGEBRA</p>
+      <h2>The quadratic formula, by completing the square</h2>
+      <p class="calc-note">Every quadratic can be solved by turning it into a perfect square. The trick is a picture: x² is a square, (b/a)·x is a strip, and splitting the strip in half and folding it around the square leaves one small corner missing. Fill that corner in and you have a bigger square you can take the square root of. Step through it, then move the sliders and watch every piece change.</p>
+      <p class="formula">ax² + bx + c = 0 &nbsp;→&nbsp; x = (−b ± √(b² − 4ac)) / 2a</p>
+      <div class="diagram-bar slider-bar qd-sliders">
+        <label class="slider-row">a <input class="slider" id="qdA" type="range" min="-5" max="5" step="0.1" value="1"><output id="qdAo"></output></label>
+        <label class="slider-row">b <input class="slider" id="qdB" type="range" min="-10" max="10" step="0.1" value="2"><output id="qdBo"></output></label>
+        <label class="slider-row">c <input class="slider" id="qdC" type="range" min="-10" max="10" step="0.1" value="-8"><output id="qdCo"></output></label>
+      </div>
+      <figure class="diagram qd-fig">
+        <svg id="qdSvg" viewBox="0 0 580 360" role="img" aria-label="Completing the square, drawn as areas"></svg>
+        <div class="diagram-bar">
+          <div class="buttons">
+            <button class="clear" id="qdPrev" type="button">← back</button>
+            <button class="clear" id="qdNext" type="button">next →</button>
+            <button class="clear" id="qdPlay" type="button">play all</button>
+          </div>
+          <p class="plot-note" id="qdStepNo"></p>
+        </div>
+        <p class="qd-cap" id="qdCap"></p>
+        <p class="qd-num" id="qdNum"></p>
+      </figure>
+      <div class="calc-body">
+        <ol class="qd-steps" id="qdSteps"></ol>
+        <dl class="results" id="qdResults" aria-live="polite"></dl>
+      </div>
+      <div class="plot-wrap">
+        <svg class="plot" id="qdGraph" viewBox="0 0 560 280" role="img" aria-label="The parabola y = ax² + bx + c with its roots"></svg>
+        <p class="plot-note">the parabola y = ax² + bx + c. Its roots are where it crosses zero: both sit the same distance √(b² − 4ac)/2|a| either side of the middle line x = −b/2a.</p>
+      </div>
+    </section>
+<!--END quad-->
+
+    <footer>
+      <span class="footer-copy">© 2026 Logan Calloway</span>
+    </footer>
+
+  </div>
+
+  <script>
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // ---------- small helpers shared by every topic ----------
+    const $ = id => document.getElementById(id);
+    const f1 = n => n.toFixed(1);
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const setText = (id, t) => { $(id).textContent = t; };
+    const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(dl, rows) {
+      dl.innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="hit"' : '') + '>' + r[1] + '</dd></div>').join('');
+    }
+
+/*BEGIN quad-js*/
+    // ---------- Quadratic formula by completing the square ----------
+    (function () {
+      const svg = $('qdSvg'), gsvg = $('qdGraph'), sA = $('qdA'), sB = $('qdB'), sC = $('qdC');
+      const NS = 'http://www.w3.org/2000/svg';
+      const STEPS = [
+        ['ax² + bx + c = 0', 'The equation to solve. In the picture x² is a square with side x, the x term is a strip x tall, and the constant is a block of area.'],
+        ['x² + (b/a)x + c/a = 0', 'Divide everything by a so there is exactly one x² square. The strip is now b/a wide and the block has area c/a.'],
+        ['x² + (b/a)x = −c/a', 'Move the block to the other side. The question becomes: what x makes the square plus the strip cover an area of −c/a?'],
+        ['x² + 2·(b/2a)·x = −c/a', 'Cut the strip in half and fold one half down under the square. Same area as before, but now it is an L shape with one corner missing.'],
+        ['x² + 2·(b/2a)·x + (b/2a)² = (b/2a)² − c/a', 'The missing corner is a small square, b/2a on each side. Add it to both sides so the equation stays balanced.'],
+        ['(x + b/2a)² = (b² − 4ac) / 4a²', 'The left side is now one complete square with side x + b/2a. The right side, put over a common denominator, is (b² − 4ac)/4a².'],
+        ['x + b/2a = ±√(b² − 4ac) / 2a', 'Two squares with the same area have the same side, so take the square root of both sides. It can be + or −, because a negative number squared is positive too.'],
+        ['x = (−b ± √(b² − 4ac)) / 2a', 'Subtract b/2a. Every answer is the middle point −b/2a, plus or minus the same distance. That distance is the side of the square you just found.']
+      ];
+      let step = 0, M = null, cur = null, anim = 0, playing = 0;
+
+      const fm = v => { v = Number(v.toPrecision(4)); if (Math.abs(v) < 1e-9) v = 0; return (v < 0 ? '−' : '') + Math.abs(v); };
+      const term = (v, body, first) => {
+        if (Math.abs(v) < 1e-12) return '';
+        const mag = Math.abs(v), coef = body && Math.abs(mag - 1) < 1e-12 ? '' : fm(mag);
+        return (v < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + ')) + coef + body;
+      };
+      const poly = (a, b, c) => { let s = term(a, 'x²', true); s += term(b, 'x', !s); s += term(c, '', !s); return s || '0'; };
+      const shift = h => Math.abs(h) < 1e-12 ? 'x' : 'x ' + (h > 0 ? '+ ' : '− ') + fm(Math.abs(h));
+
+      // ----- the numbers behind every picture -----
+      function model() {
+        const a = +sA.value, b = +sB.value, c = +sC.value;
+        if (Math.abs(a) < 1e-9) return { a, b, c, lin: true };
+        const p = b / a, q = c / a, h = b / (2 * a), s2 = h * h - q, D = b * b - 4 * a * c;
+        const real = s2 > -1e-12, s = Math.sqrt(Math.abs(s2)), H = Math.abs(h), Q = Math.sqrt(Math.abs(q));
+        const classic = q < -1e-12;                         // then a positive x exists and every length is positive
+        const X = classic ? s - H : Math.max(1.3 * H, 0.9 * Q, 1);
+        // one scale for every step, so equal areas always look equal
+        const k = Math.min(240 / (X + 2 * H), (262 - 16) / (X + Q), (196 - 16) / (Q + H || 1), 262 / (X + H), real ? 262 / Math.max(s, 1e-9) : 1e9, 262 / Math.max(H, Q, 1e-9), 150);
+        return { a, b, c, p, q, h, s2, D, real, s, H, Q, classic, mirror: classic && h < -1e-12, X, k };
+      }
+
+      // ----- where every piece sits at each step (centre, size, rotation, opacity) -----
+      const L0 = [44, 48], R0 = [352, 48];
+      const box = (x, y, w, h, op, cls, rot) => ({ cx: x + w / 2, cy: y + h / 2, w, h, rot: rot || 0, op: op === undefined ? 1 : op, cls });
+      function layout(m, n) {
+        const k = m.k, X = m.X * k, H = m.H * k, Q = m.Q * k, S = m.s * k, [lx, ly] = L0, [rx, ry] = R0;
+        const cqCls = (n < 2 ? m.q >= 0 : m.q <= 0) ? 'qp-cp' : 'qp-cn';
+        const t = {
+          SQ: box(lx, ly, X, X, 1, 'qp-sq'),
+          S1: box(lx + X, ly, H, X, H > 0 ? 1 : 0, 'qp-st'),
+          S2: box(lx + X + H, ly, H, X, H > 0 ? 1 : 0, 'qp-st'),
+          CO: box(lx + X, ly + X, H, H, 0, 'qp-co'),
+          CQ: box(lx, ly + X + 16, Q, Q, Q > 0 ? 1 : 0, cqCls),
+          CO2: box(rx + (Q > 0 ? Q + 16 : 0), ry, H, H, 0, 'qp-co')
+        };
+        if (n >= 2) t.CQ = box(rx, ry, Q, Q, Q > 0 ? 1 : 0, cqCls);
+        if (n >= 3) { t.S2 = { cx: lx + X / 2, cy: ly + X + H / 2, w: H, h: X, rot: 90, op: H > 0 ? 1 : 0, cls: 'qp-st' }; }
+        if (n >= 4) { t.CO.op = H > 0 ? 1 : 0; t.CO2.op = H > 0 ? 1 : 0; }
+        if (n >= 5) {
+          // right side: the corner square and the c/a block become one square of side √(b² − 4ac)/2|a|
+          if (m.real) { t.CQ = box(rx, ry, S, S, 0, cqCls); t.CO2 = box(rx, ry, S, S, S > 0 ? 1 : 0, 'qp-res'); }
+          if (!m.classic) {
+            // no all-positive picture of x: the left side is simply a square of the same area
+            if (m.real) { t.SQ = box(lx, ly, S, S, S > 0 ? 1 : 0, 'qp-res'); ['S1', 'S2', 'CO'].forEach(p => { t[p] = box(lx, ly, S, S, 0, t[p].cls); }); }
+            else ['SQ', 'S1', 'S2', 'CO'].forEach(p => { t[p].op = 0.25; });
+          }
+        }
+        if (n >= 7) Object.values(t).forEach(p => { p.op = 0; });
+        return t;
+      }
+
+      // ----- drawing -----
+      const ORDER = ['CQ', 'SQ', 'S1', 'S2', 'CO', 'CO2'];
+      svg.innerHTML = '<defs><pattern id="qdHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="qd-hl"/></pattern></defs><g id="qdPieces"></g><g id="qdLabels" class="qd-labels"></g>';
+      const pg = svg.querySelector('#qdPieces'), lg = svg.querySelector('#qdLabels');
+      const els = {}; ORDER.forEach(id => { const r = document.createElementNS(NS, 'rect'); pg.append(r); els[id] = r; });
+      function paint(state) {
+        ORDER.forEach(id => {
+          const p = state[id], r = els[id];
+          r.setAttribute('class', 'qp ' + p.cls);
+          r.setAttribute('x', f1(-p.w / 2)); r.setAttribute('y', f1(-p.h / 2)); r.setAttribute('width', f1(Math.max(p.w, 0))); r.setAttribute('height', f1(Math.max(p.h, 0)));
+          r.setAttribute('transform', 'translate(' + f1(p.cx) + ' ' + f1(p.cy) + ') rotate(' + f1(p.rot) + ')');
+          r.setAttribute('opacity', p.op.toFixed(3));
+        });
+      }
+      const lerp = (a, b, t) => a + (b - a) * t;
+      function tween(to) {
+        cancelAnimationFrame(anim);
+        const from = cur, t0 = performance.now(), dur = REDUCE ? 0 : 750;
+        lg.style.opacity = 0;
+        const frame = now => {
+          const u = dur ? Math.min(1, (now - t0) / dur) : 1, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, st = {};
+          ORDER.forEach(id => { const a = from[id], b = to[id]; st[id] = { cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e), rot: lerp(a.rot, b.rot, e), op: lerp(a.op, b.op, e), cls: u < 0.5 ? a.cls : b.cls }; });
+          paint(st);
+          if (u < 1) anim = requestAnimationFrame(frame); else { cur = to; labels(); lg.style.opacity = 1; }
+        };
+        anim = requestAnimationFrame(frame);
+      }
+
+      // ----- words on the picture for this step -----
+      function labels() {
+        const m = M, n = step, k = m.k, X = m.X * k, H = m.H * k, Q = m.Q * k, S = m.s * k, [lx, ly] = L0, [rx, ry] = R0;
+        let s = '';
+        const T = (x, y, t, an, cls) => {
+          const body = t.split('\n').map((l, i) => i ? '<tspan x="' + f1(x) + '" dy="1.3em">' + l + '</tspan>' : l).join('');
+          s += '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (an || 'middle') + '" class="' + (cls || 'qd-t') + '">' + body + '</text>';
+        };
+        const xs = m.mirror ? '−x' : 'x', hs = 'b/2a', leftH = n < 5 || m.classic ? X + (n >= 3 ? H : 0) : (m.real ? S : X + H);
+        if (n < 7) {
+          const midY = ly + Math.min(Math.max(leftH, 30), 262) / 2;
+          T(322, midY + 6, '=', 'middle', 'qd-eq');
+          if (n < 2) T(rx + 10, midY + 6, '0', 'start', 'qd-big');
+        }
+        if (n <= 4 || (n <= 6 && m.classic)) {
+          // the square, the strips and the corner
+          if (X >= 22) T(lx + X / 2, ly + X / 2 + 5, n >= 5 ? '' : 'x²', 'middle', 'qd-big');
+          if (n < 6) { T(lx + X / 2, ly - 10, xs); T(lx - 9, ly + X / 2 + 4, xs, 'end'); }
+          if (H >= 6 && n < 3 && 2 * H + 4 >= 0) T(lx + X + H, ly - 10, 'b/a');
+          if (H >= 6 && n >= 3 && n < 6) { T(lx + X + H / 2 + (H < 30 ? 12 : 0), ly - 10, hs, H < 30 ? 'start' : 'middle'); T(lx - 9, ly + X + H / 2 + 4, hs, 'end'); }
+          if (n === 4 && H >= 6) T(lx + X + H / 2, ly + X + H + 18, '(b/2a)²');
+          if (n >= 5) {
+            s += '<rect class="qd-out" x="' + f1(lx) + '" y="' + f1(ly) + '" width="' + f1(X + H) + '" height="' + f1(X + H) + '"/>';
+            T(lx + (X + H) / 2, ly + X + H + 20, '(x + b/2a)²' + (m.mirror ? '\ndrawn for −x' : ''));
+            if (n === 6) T(lx + (X + H) / 2, ly - 10, xs + ' + b/2a', 'middle', 'qd-acc');
+          }
+        } else if (n <= 6) {
+          // no all-positive drawing of x: the left side is just a square of the same area
+          if (m.real) {
+            T(lx + S / 2, ly + S + 20, '(x + b/2a)²');
+            if (n === 6) T(lx + S / 2, ly - 10, 'x + b/2a', 'middle', 'qd-acc');
+          } else T(lx + (X + H) / 2, ly + (X + H) / 2, 'no real square', 'middle', 'qd-warn');
+        }
+        // the right-hand side
+        if (n < 2 && Q > 0) T(lx + Q + 8, ly + X + 16 + Q / 2 + 4, 'c/a = ' + fm(m.q), 'start');
+        if (n >= 2 && n <= 4 && Q > 0) {
+          if (Q >= 44) T(rx + Q / 2, ry + Q / 2 + 4, '−c/a'); else T(rx + Q / 2, ry - 10, '−c/a');
+          T(rx + Q / 2, ry + Math.max(Q, n === 4 ? H : 0) + 18, '= ' + fm(-m.q) + (m.q > 0 ? ' (a hole)' : ''));
+        }
+        if (n === 4 && H >= 6) {
+          T(rx + (Q > 0 ? Q + 16 : 0) + H + 8, ry + H / 2 + 5, '(b/2a)²', 'start', 'qd-t qd-co-l');
+          if (Q > 0) T(rx + Q + 8, ry + Math.max(Math.max(Q, H) / 2, 16) + 6, m.q > 0 ? '−' : '+', 'middle', 'qd-big');
+        }
+        if (n === 5 || n === 6) {
+          if (m.real) {
+            T(rx + S / 2, ry + S + 20, '(b² − 4ac)/4a²\n= ' + fm(m.s2));
+            if (n === 6) T(rx + S / 2, ry - 10, '±' + fm(m.s), 'middle', 'qd-acc');
+          } else {
+            const y = ry + Math.max(Q, H) + 22;
+            s += '<text x="' + rx + '" y="' + f1(y) + '" class="qd-t">(b/2a)² − c/a<tspan x="' + rx + '" dy="1.3em">= ' + fm(m.s2) + '</tspan>' +
+              '<tspan x="' + rx + '" dy="1.6em" class="qd-warn">a square can’t have</tspan><tspan x="' + rx + '" dy="1.3em" class="qd-warn">negative area</tspan></text>';
+          }
+        }
+        if (n === 7) s += numberLine(m);
+        lg.innerHTML = s;
+        // no room beside the corner square: put its label above it instead
+        const cl = lg.querySelector('.qd-co-l');
+        if (cl && cl.getBBox().x + cl.getBBox().width > 576) { cl.setAttribute('x', f1(rx + (Q > 0 ? Q + 16 : 0) + H / 2)); cl.setAttribute('y', f1(ry - 10)); cl.setAttribute('text-anchor', 'middle'); }
+        // a caption wider than its small square would reach back into the "=": start it at the column edge instead
+        if (n < 7) lg.querySelectorAll('text').forEach(t => {
+          if (+t.getAttribute('x') >= rx - 1 && t.getBBox().x < rx - 1) { t.setAttribute('text-anchor', 'start'); [t, ...t.querySelectorAll('tspan')].forEach(e => e.setAttribute('x', rx)); }
+        });
+      }
+
+      // ----- the last step: the answer on a number line -----
+      function numberLine(m) {
+        let s = '';
+        const mid = -m.h, R = Math.max(1.5 * m.s, 1), y = 136, x0 = 290, half = 236, X = v => x0 + (v - mid) / R * half;
+        const st = niceStep(2 * R, 6);
+        s += '<path class="qd-axis" d="M' + (x0 - half - 14) + ' ' + y + 'H' + (x0 + half + 14) + '"/>';
+        for (let v = Math.ceil((mid - R) / st) * st; v <= mid + R + 1e-9; v += st) {
+          const px = X(v); s += '<path class="qd-axis" d="M' + f1(px) + ' ' + (y - 4) + 'V' + (y + 4) + '"/><text class="qd-tick" x="' + f1(px) + '" y="' + (y + 20) + '" text-anchor="middle">' + fm(v) + '</text>';
+        }
+        s += '<path class="qd-mid" d="M' + f1(X(mid)) + ' ' + (y - 70) + 'V' + (y + 30) + '"/><text class="qd-acc" x="' + f1(X(mid)) + '" y="' + (y + 50) + '" text-anchor="middle">−b/2a = ' + fm(mid) + '</text>';
+        if (m.real && m.s > 1e-9) {
+          [-1, 1].forEach(sg => {
+            const r = mid + sg * m.s, xr = X(r), xm = X(mid);
+            s += '<path class="qd-brace" d="M' + f1(xm) + ' ' + (y - 30) + 'C' + f1(xm) + ' ' + (y - 46) + ',' + f1(xr) + ' ' + (y - 46) + ',' + f1(xr) + ' ' + (y - 30) + '"/>';
+            const near = m.s / R * half < 45, tx = near ? xr + sg * 4 : xr, an = near ? (sg < 0 ? 'end' : 'start') : 'middle';
+            s += '<circle class="qd-root" cx="' + f1(xr) + '" cy="' + y + '" r="6"/><text class="qd-big" x="' + f1(tx) + '" y="' + (y - 14) + '" text-anchor="' + an + '">' + fm(r) + '</text>';
+          });
+          s += '<text class="qd-t" x="' + f1(X(mid)) + '" y="' + (y - 78) + '" text-anchor="middle">each root is ' + fm(m.s) + ' away from the middle</text>';
+        } else if (m.real) {
+          s += '<circle class="qd-root" cx="' + f1(X(mid)) + '" cy="' + y + '" r="6"/><text class="qd-t" x="' + f1(X(mid)) + '" y="' + (y - 78) + '" text-anchor="middle">the square has zero size: one repeated root</text>';
+        } else {
+          s += '<text class="qd-warn" x="' + x0 + '" y="' + (y - 78) + '" text-anchor="middle">no real roots: x = ' + fm(mid) + ' ± ' + fm(m.s) + 'i</text>';
+        }
+        return s;
+      }
+      function niceStep(range, n) { const raw = range / n, e = Math.pow(10, Math.floor(Math.log10(raw))); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= raw * 0.999) return f * e; return 10 * e; }
+
+      // ----- the parabola -----
+      function graph(m) {
+        const W = 560, Hh = 280, Lm = 52, Rm = 14, Tm = 14, Bm = 34;
+        const mid = m.lin ? 0 : -m.h, R = m.lin ? 5 : Math.max(1.7 * m.s, 3), x0 = mid - R, x1 = mid + R;
+        const f = x => m.a * x * x + m.b * x + m.c;
+        let lo = Infinity, hi = -Infinity; for (let i = 0; i <= 200; i++) { const v = f(x0 + (x1 - x0) * i / 200); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        lo = Math.min(lo, 0); hi = Math.max(hi, 0); const pad = (hi - lo || 1) * 0.12; lo -= pad; hi += pad;
+        const sx = x => Lm + (x - x0) / (x1 - x0) * (W - Lm - Rm), sy = v => Tm + (hi - v) / (hi - lo) * (Hh - Tm - Bm);
+        let s = '<defs><clipPath id="qdClip"><rect x="' + Lm + '" y="' + Tm + '" width="' + (W - Lm - Rm) + '" height="' + (Hh - Tm - Bm) + '"/></clipPath></defs>';
+        const xs = niceStep(x1 - x0, 8), ys = niceStep(hi - lo, 5);
+        for (let v = Math.ceil(lo / ys) * ys; v <= hi; v += ys) s += '<line class="grid" x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + f1(sy(v)) + '" y2="' + f1(sy(v)) + '"/>' + (sy(v) > Hh - Bm - 14 ? '' : '<text x="' + (Lm - 6) + '" y="' + f1(sy(v) + 4) + '" text-anchor="end">' + fm(v) + '</text>');
+        for (let v = Math.ceil(x0 / xs) * xs; v <= x1; v += xs) s += '<line class="grid" x1="' + f1(sx(v)) + '" x2="' + f1(sx(v)) + '" y1="' + Tm + '" y2="' + (Hh - Bm) + '"/><text x="' + f1(sx(v)) + '" y="' + (Hh - Bm + 16) + '" text-anchor="middle">' + fm(v) + '</text>';
+        s += '<line class="axis" x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + f1(sy(0)) + '" y2="' + f1(sy(0)) + '"/>';
+        if (x0 < 0 && x1 > 0) s += '<line class="axis" x1="' + f1(sx(0)) + '" x2="' + f1(sx(0)) + '" y1="' + Tm + '" y2="' + (Hh - Bm) + '"/>';
+        let d = ''; for (let i = 0; i <= 240; i++) { const x = x0 + (x1 - x0) * i / 240; d += (i ? 'L' : 'M') + f1(sx(x)) + ' ' + f1(sy(f(x))); }
+        s += '<g clip-path="url(#qdClip)">';
+        if (!m.lin) s += '<path class="curve-b" d="M' + f1(sx(mid)) + ' ' + Tm + 'V' + (Hh - Bm) + '"/>';
+        s += '<path class="curve" d="' + d + '"/></g>';
+        if (!m.lin) {
+          const vy = f(mid), up = m.a > 0;
+          s += '<circle class="dot2" cx="' + f1(sx(mid)) + '" cy="' + f1(sy(vy)) + '" r="4.5"/><text class="dot-label" x="' + f1(sx(mid) + 8) + '" y="' + f1(sy(vy) + (up ? 18 : -10)) + '">vertex</text>';
+          if (m.real) {
+            const rs = m.s > 1e-9 ? [mid - m.s, mid + m.s] : [mid];
+            rs.forEach((r, i) => {
+              s += '<circle class="dot" cx="' + f1(sx(r)) + '" cy="' + f1(sy(0)) + '" r="4.5"/>';
+              s += '<text class="dot-label qd-rl" x="' + f1(sx(r)) + '" y="' + f1(sy(0) + (up ? -10 : 18)) + '" text-anchor="middle">x = ' + fm(r) + '</text>';
+            });
+          }
+        } else if (Math.abs(m.b) > 1e-12) {
+          const r = -m.c / m.b; if (r > x0 && r < x1) s += '<circle class="dot" cx="' + f1(sx(r)) + '" cy="' + f1(sy(0)) + '" r="4.5"/>';
+        }
+        gsvg.innerHTML = s;
+        // two roots close together: stack the second label one line further from the axis
+        const rl = gsvg.querySelectorAll('.qd-rl');
+        if (rl.length === 2) {
+          const A = rl[0].getBBox(), B = rl[1].getBBox();
+          if (A.x + A.width + 6 > B.x) rl[1].setAttribute('y', f1(+rl[1].getAttribute('y') + (m.a > 0 ? -1 : 1) * (A.height + 2)));
+        }
+      }
+
+      // ----- text: the derivation, this step's numbers, the results -----
+      function numbers(m) {
+        const p = m.p, q = m.q, h = m.h, sq = fm(h * h);
+        const lhs3 = 'x²' + (Math.abs(h) < 1e-12 ? '' : (h > 0 ? ' + ' : ' − ') + '2·(' + fm(Math.abs(h)) + ')·x');
+        const roots = !m.real ? 'x = ' + fm(-h) + ' ± ' + fm(m.s) + 'i (no real roots)' : m.s < 1e-9 ? 'x = ' + fm(-h) + ' (one repeated root)' : 'x = ' + fm(-h) + ' ± ' + fm(m.s) + ' → x = ' + fm(-h - m.s) + ' or x = ' + fm(-h + m.s);
+        return [
+          poly(m.a, m.b, m.c) + ' = 0',
+          poly(1, p, q) + ' = 0',
+          poly(1, p, 0) + ' = ' + fm(-q),
+          lhs3 + ' = ' + fm(-q),
+          lhs3 + ' + ' + sq + ' = ' + sq + (q > 0 ? ' − ' : ' + ') + fm(Math.abs(q)) + ' = ' + fm(m.s2),
+          '(' + shift(h) + ')² = ' + fm(m.s2),
+          m.real ? shift(h) + ' = ±' + fm(m.s) : shift(h) + ' = ±√(' + fm(m.s2) + '): no real square root',
+          roots
+        ][step];
+      }
+      function caption(m) {
+        let t = STEPS[step][1];
+        if (step === 0 && Math.abs(m.a - 1) > 1e-12) t += ' (The picture is already divided by a = ' + fm(m.a) + ', as in the next step.)';
+        if (step >= 2 && step <= 4 && !m.classic) t += ' With these numbers −c/a is not a positive area, so no positive x fits the picture. It shows the shape with a sample x; the numbers below are the real ones.';
+        if (step >= 1 && step <= 5 && m.mirror) t += ' Here b/2a is negative, so the picture is drawn for −x to keep every length positive. It is the mirror image of the same equation.';
+        if ((step === 5 || step === 6) && !m.real) t += ' Here b² − 4ac is negative. No real square has negative area, so there are no real solutions, only complex ones.';
+        if ((step === 5 || step === 6) && m.real && m.s < 1e-9) t += ' Here b² − 4ac = 0, so the square has zero size and there is exactly one root.';
+        return t;
+      }
+      function results(m) {
+        if (m.lin) { show($('qdResults'), [['a = 0', 'not a quadratic: bx + c = 0 is a straight line'], ['Its root', Math.abs(m.b) > 1e-12 ? 'x = ' + fm(-m.c / m.b) : 'none']]); return; }
+        const f = x => m.a * x * x + m.b * x + m.c;
+        const rows = [['Discriminant b² − 4ac', fm(m.D), true],
+          ['What it says', m.D > 1e-9 ? 'two real roots' : Math.abs(m.D) <= 1e-9 ? 'one repeated root' : 'no real roots, two complex ones'],
+          ['Roots', !m.real ? fm(-m.h) + ' ± ' + fm(m.s) + 'i' : m.s < 1e-9 ? fm(-m.h) : fm(-m.h - m.s) + ' and ' + fm(-m.h + m.s), true],
+          ['Middle line x = −b/2a', fm(-m.h)],
+          ['Distance from the middle √(b² − 4ac)/2|a|', m.real ? fm(m.s) : fm(m.s) + 'i'],
+          ['Vertex', '(' + fm(-m.h) + ', ' + fm(f(-m.h)) + ')']];
+        if (m.real) rows.push(['Check: ax² + bx + c at the roots', [-1, 1].map(sg => fm(f(-m.h + sg * m.s))).filter((v, i, a) => a.indexOf(v) === i).join(', ')]);
+        show($('qdResults'), rows);
+      }
+
+      function render(animate) {
+        M = model();
+        $('qdAo').textContent = fm(M.a); $('qdBo').textContent = fm(M.b); $('qdCo').textContent = fm(M.c);
+        graph(M); results(M);
+        const li = $('qdSteps').children;
+        if (M.lin) {
+          cancelAnimationFrame(anim); pg.style.opacity = 0; lg.innerHTML = '<text class="qd-warn" x="290" y="170" text-anchor="middle">a = 0: there is no x² square, so nothing to complete</text>'; lg.style.opacity = 1;
+          $('qdCap').textContent = 'With a = 0 the equation is bx + c = 0, a straight line. Move a away from zero.'; $('qdNum').textContent = '';
+          [...li].forEach(e => e.classList.remove('on')); setText('qdStepNo', ''); return;
+        }
+        pg.style.opacity = 1;
+        // fit the figure's height to the tallest step for these numbers
+        const ext = Math.max(Math.max(M.X + 16 + M.Q, M.X + M.H, M.s, M.Q, M.H) * M.k, M.real ? 0 : Math.max(M.Q, M.H) * M.k + 84);
+        svg.setAttribute('viewBox', '0 0 580 ' + Math.round(clamp(L0[1] + ext + 56, 222, 380)));
+        const target = layout(M, step);
+        if (animate && cur) tween(target); else { cancelAnimationFrame(anim); cur = target; paint(cur); labels(); lg.style.opacity = 1; }
+        $('qdCap').textContent = caption(M);
+        $('qdNum').textContent = 'with your numbers:  ' + numbers(M);
+        [...li].forEach((e, i) => e.classList.toggle('on', i === step));
+        setText('qdStepNo', 'step ' + (step + 1) + ' of ' + STEPS.length);
+        $('qdPrev').disabled = step === 0; $('qdNext').disabled = step === STEPS.length - 1;
+      }
+      const go = n => { step = clamp(n, 0, STEPS.length - 1); render(true); };
+      const stop = () => { clearInterval(playing); playing = 0; $('qdPlay').textContent = 'play all'; };
+
+      STEPS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = '<span>' + s[0] + '</span>'; li.addEventListener('click', () => { stop(); go(i); }); $('qdSteps').append(li); });
+      $('qdPrev').addEventListener('click', () => { stop(); go(step - 1); });
+      $('qdNext').addEventListener('click', () => { stop(); go(step + 1); });
+      $('qdPlay').addEventListener('click', () => {
+        if (playing) { stop(); return; }
+        go(0); $('qdPlay').textContent = 'stop';
+        playing = setInterval(() => { if (step >= STEPS.length - 1) stop(); else go(step + 1); }, 2600);
+      });
+      [sA, sB, sC].forEach(sl => sl.addEventListener('input', () => render(false)));
+      render(false);
+    })();
+/*END quad-js*/
+  </script>
+
+</body>
+</html>
