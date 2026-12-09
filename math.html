@@ -13,7 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Math and physics ideas drawn out so you can see why they work: completing the square and the quadratic formula. Built by Logan Calloway.">
+  <meta name="description" content="Math and physics ideas drawn out so you can see why they work: completing the square and the quadratic formula, and calculus built up from slope to the fundamental theorem. Built by Logan Calloway.">
   <title>Math — Logan Calloway</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -300,6 +300,45 @@
     .qd-steps li:hover { color: var(--ink); }
     .qd-steps li.on { color: var(--ink); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
+    /* Calculus from the ground up */
+    .ca-fig [hidden] { display: none !important; }
+    .ca-fig svg { cursor: ew-resize; touch-action: pan-y; max-width: 620px; }
+    .ca-fig .diagram-bar { padding-top: 12px; }
+    .ca-fig .ca-nav { padding-top: 18px; }
+    .ca-bl { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+    #caRowB { justify-content: flex-start; flex-wrap: wrap; }
+    .ca-head { font-size: 1.05rem; font-weight: 400; color: var(--ink); padding: 16px 8px 0; }
+    .diagram .ca-grid { stroke: var(--border); stroke-width: 1; }
+    .diagram .ca-axis { stroke: var(--muted); stroke-width: 1.2; }
+    .diagram .ca-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+    .diagram .ca-ghost { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 4; }
+    .diagram .ca-sec { stroke: var(--warm); stroke-width: 1.8; }
+    .diagram .ca-tan { stroke: var(--ink); stroke-width: 1.6; }
+    .diagram .ca-run { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+    .diagram .ca-rise { stroke: var(--warm); stroke-width: 4; stroke-linecap: round; }
+    .diagram .ca-sweep { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
+    .diagram .ca-area { fill: var(--accent); fill-opacity: 0.22; }
+    .diagram .ca-b1 { fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); stroke-width: 1; }
+    .diagram .ca-b2 { fill: var(--accent); fill-opacity: 0.36; stroke: var(--accent); stroke-width: 1; }
+    .diagram .ca-bcur { fill: var(--warm); fill-opacity: 0.55; }
+    .diagram .ca-bnext { fill: none; stroke: var(--warm); stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .diagram .ca-bfut { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+    .diagram .thin { stroke: none; }
+    .diagram .ca-piece { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+    .diagram .ca-pcur { fill: none; stroke: var(--warm); stroke-width: 3.2; stroke-linecap: round; }
+    .diagram .ca-joint { fill: var(--accent); }
+    .diagram .ca-box { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+    .diagram .ca-inset { fill: var(--bg); fill-opacity: 0.85; stroke: var(--ink); stroke-width: 1.2; }
+    .diagram .ca-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+    .diagram .ca-dot2 { fill: var(--warm); stroke: var(--bg); stroke-width: 2; }
+    .diagram .ca-tick { fill: var(--muted); font-size: 11px; }
+    .diagram .ca-title { fill: var(--ink); font-size: 12.5px; }
+    .diagram .ca-lab, .diagram .ca-labk, .diagram .ca-mut, .diagram .ca-num { font-size: 12.5px; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+    .diagram .ca-lab { fill: var(--warm); font-weight: 500; }
+    .diagram .ca-labk { fill: var(--ink); font-weight: 500; }
+    .diagram .ca-mut { fill: var(--muted); }
+    .diagram .ca-num { fill: var(--ink); font-size: 11.5px; stroke-width: 3px; }
+
     @media (max-width: 768px) {
       body { padding: 56px 20px; }
       .calc-body { grid-template-columns: 1fr; }
@@ -316,6 +355,9 @@
       .diagram .qd-tick { font-size: 15px; }
       .diagram .qd-eq { font-size: 32px; }
       .qd-steps li { font-size: 0.76rem; padding: 7px 10px; }
+      .diagram .ca-tick { font-size: 15px; }
+      .diagram .ca-title, .diagram .ca-lab, .diagram .ca-labk, .diagram .ca-mut { font-size: 16px; }
+      .diagram .ca-num { font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) { .diagram .qd-labels { transition: none; } }
   </style>
@@ -342,6 +384,7 @@
     <p class="page-intro">My favorite ideas from math and physics, drawn out so you can see why they work, not just what the formula is. Move the sliders and step through. The engineering calculators are on the <a href="/tools" style="color: var(--accent); text-decoration: none;">tools page</a>.</p>
     <nav class="jump" aria-label="Jump to a topic">
       <div class="jump-group"><span class="jump-label">algebra</span><a href="#quad">quadratic formula</a></div>
+      <div class="jump-group"><span class="jump-label">calculus</span><a href="#calc">calculus from the ground up</a></div>
     </nav>
 
     <div class="divider"></div>
@@ -382,6 +425,45 @@
     </section>
 <!--END quad-->
 
+<!--BEGIN calc-->
+    <!-- Calculus from the ground up -->
+    <section class="calc" id="calc">
+      <p class="calc-course">CALCULUS</p>
+      <h2>Calculus from the ground up</h2>
+      <p class="calc-note">Calculus answers two questions: how fast is something changing right now, and how much has built up so far. Both come from one idea, slope. Follow a single car trip through eight steps, from rise over run all the way to the fundamental theorem of calculus.</p>
+      <p class="formula">derivative: how fast it is changing &nbsp;·&nbsp; integral: how much has built up</p>
+      <figure class="diagram ca-fig">
+        <svg id="caSvg" viewBox="0 0 580 282" role="img" aria-label="Graphs for the current calculus step"></svg>
+        <div class="diagram-bar slider-bar ca-ctl">
+          <label class="slider-row">time t <input class="slider" id="caT" type="range" min="0" max="1000" step="1" value="375"><output id="caTo"></output></label>
+          <button class="clear" id="caSweep" type="button">sweep</button>
+        </div>
+        <div class="diagram-bar slider-bar ca-ctl" id="caRowC">
+          <label class="slider-row">speed <input class="slider" id="caC" type="range" min="10" max="80" step="1" value="60"><output id="caCo"></output></label>
+        </div>
+        <div class="diagram-bar slider-bar ca-ctl" id="caRowH">
+          <label class="slider-row">gap h <input class="slider" id="caH" type="range" min="0" max="1000" step="1" value="850"><output id="caHo"></output></label>
+        </div>
+        <div class="diagram-bar ca-ctl" id="caRowB">
+          <span class="ca-bl">block width</span><div class="buttons" id="caBlocks"></div>
+        </div>
+        <div class="diagram-bar ca-nav">
+          <div class="buttons">
+            <button class="clear" id="caPrev" type="button">← back</button>
+            <button class="clear" id="caNext" type="button">next →</button>
+          </div>
+          <p class="plot-note" id="caStepNo"></p>
+        </div>
+        <p class="ca-head" id="caHead"></p>
+        <p class="qd-cap" id="caCap"></p>
+      </figure>
+      <div class="calc-body">
+        <ol class="qd-steps" id="caSteps"></ol>
+        <dl class="results" id="caResults" aria-live="polite"></dl>
+      </div>
+    </section>
+<!--END calc-->
+
     <footer>
       <span class="footer-copy">© 2026 Logan Calloway</span>
     </footer>
@@ -401,6 +483,10 @@
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const setText = (id, t) => { $(id).textContent = t; };
     const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 4 significant figures with a real minus sign
+    const fm = v => { v = Number(v.toPrecision(4)); if (Math.abs(v) < 1e-9) v = 0; return (v < 0 ? '−' : '') + Math.abs(v); };
+    // a round tick spacing that gives about n ticks over the range
+    function niceStep(range, n) { const raw = range / n, e = Math.pow(10, Math.floor(Math.log10(raw))); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= raw * 0.999) return f * e; return 10 * e; }
     function show(dl, rows) {
       dl.innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="hit"' : '') + '>' + r[1] + '</dd></div>').join('');
     }
@@ -422,7 +508,6 @@
       ];
       let step = 0, M = null, cur = null, anim = 0, playing = 0;
 
-      const fm = v => { v = Number(v.toPrecision(4)); if (Math.abs(v) < 1e-9) v = 0; return (v < 0 ? '−' : '') + Math.abs(v); };
       const term = (v, body, first) => {
         if (Math.abs(v) < 1e-12) return '';
         const mag = Math.abs(v), coef = body && Math.abs(mag - 1) < 1e-12 ? '' : fm(mag);
@@ -452,8 +537,9 @@
         const cqCls = (n < 2 ? m.q >= 0 : m.q <= 0) ? 'qp-cp' : 'qp-cn';
         const t = {
           SQ: box(lx, ly, X, X, 1, 'qp-sq'),
-          S1: box(lx + X, ly, H, X, H > 0 ? 1 : 0, 'qp-st'),
-          S2: box(lx + X + H, ly, H, X, H > 0 ? 1 : 0, 'qp-st'),
+          // one whole strip until step 4 cuts it; the second half only appears when it is cut off and folded down
+          S1: box(lx + X, ly, n < 3 ? 2 * H : H, X, H > 0 ? 1 : 0, 'qp-st'),
+          S2: box(lx + X + H, ly, H, X, 0, 'qp-st'),
           CO: box(lx + X, ly + X, H, H, 0, 'qp-co'),
           CQ: box(lx, ly + X + 16, Q, Q, Q > 0 ? 1 : 0, cqCls),
           CO2: box(rx + (Q > 0 ? Q + 16 : 0), ry, H, H, 0, 'qp-co')
@@ -591,7 +677,6 @@
         }
         return s;
       }
-      function niceStep(range, n) { const raw = range / n, e = Math.pow(10, Math.floor(Math.log10(raw))); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= raw * 0.999) return f * e; return 10 * e; }
 
       // ----- the parabola -----
       function graph(m) {
@@ -708,6 +793,243 @@
       render(false);
     })();
 /*END quad-js*/
+/*BEGIN calc-js*/
+    // ---------- Calculus from the ground up ----------
+    (function () {
+      const svg = $('caSvg'), sT = $('caT'), sC = $('caC'), sH = $('caH');
+      const T = 4;                                          // the trip lasts 4 hours
+      const D = t => 30 * t * t - 5 * t * t * t;            // distance, miles
+      const V = t => 60 * t - 15 * t * t;                   // speed, mph: the derivative of D
+      const BLOCKS = [[1, '1 h'], [0.5, '½ h'], [0.25, '¼ h'], [0.1, '0.1 h'], [0.02, 'smooth']];
+      const STEPS = [
+        ['Slope is a rate', c => 'Start with the simplest kind of change: a car driving at a steady ' + c + ' mph. Every hour it goes ' + c + ' more miles, so a graph of distance against time is a straight line. Its steepness is rise ÷ run: ' + c + ' miles ÷ 1 hour = ' + c + ' mph. That is all slope means: how fast one thing changes as another goes up. Move the speed slider and watch the line tilt.'],
+        ['A curve’s slope keeps changing', () => 'Real trips speed up and slow down. This car starts from rest, speeds up, then slows to a stop at 4 hours. Distance is now a curve: steep where the car is fast, flat where it is slow, so there is no single slope. A line through two points h hours apart gives the average speed between them, Δd ÷ Δt. Move t and h and watch the average change.'],
+        ['Zoom in: the derivative', () => 'Shrink the gap h toward zero. The second point slides onto the first, and the line through them settles onto one line that just touches the curve: the tangent. The zoomed-in box shows why this works. Up close a smooth curve looks straight, so at a single instant it does have one slope. That slope is the derivative, d′(t): the speed at that instant, what the speedometer reads.'],
+        ['The derivative is a graph', () => 'Find that slope at every moment and plot it underneath. Steep parts of the distance graph become high speeds, and the flat part at the end becomes zero speed. The new graph is the derivative of distance, d′(t) = 60t − 15t². It answers “how fast is distance changing right now?” for every t. Press sweep to watch it being drawn.'],
+        ['Backwards: area under a constant', c => 'Now flip the question: if you only know the speed, how far did you go? At a steady ' + c + ' mph, distance = speed × time, which is the area of the rectangle under the speed graph. Every hour adds the same ' + c + '-mile slice of area, so the distance graph below climbs in a straight line, and its slope is the speed: ' + c + ' more miles for every hour.'],
+        ['Changing speed: add up blocks', () => 'When the speed changes, chop the trip into short blocks of time and treat the speed as steady inside each one. Each block is a rectangle, and its area, speed × time, is the distance covered in that block. Add the blocks up as you go. Inside each block the distance grows at that block’s steady speed, so the graph below is built from straight pieces, each as steep as its block is tall.'],
+        ['Thinner blocks: the integral', () => 'Make the blocks thinner. The straight pieces get shorter and blend into a smooth curve, and the total settles on one exact number: the area under the speed graph. That exact area is the integral, written ∫₀ᵗ v dt. The ∫ is a stretched S for “sum”: add up speed × dt over infinitely thin slices of time.'],
+        ['They undo each other', () => 'Put it together. Going down, the integral adds up the area under the speed graph to get the distance. Going up, the derivative takes the slope of the distance graph to get the speed back. At every t the slope of the bottom graph equals the height of the top graph. This is the Fundamental Theorem of Calculus: the derivative and the integral undo each other.']
+      ];
+      let step = 0, dt = 1, playing = 0, drag = false, main = null;
+      let s = '', labels = [], clipN = 0;
+
+      // ----- drawing kit: every line drawn in a panel is remembered so labels can keep clear of it -----
+      function panel(l, r, t, b, x0, x1, lo, hi) {
+        const P = { l, r, t, b, x0, x1, lo, hi, obs: [], clip: 'caClip' + (clipN++) };
+        P.x = v => l + (v - x0) / (x1 - x0) * (r - l); P.y = v => b - (v - lo) / (hi - lo) * (b - t);
+        s += '<clipPath id="' + P.clip + '"><rect x="' + l + '" y="' + t + '" width="' + (r - l) + '" height="' + (b - t) + '"/></clipPath>';
+        return P;
+      }
+      const sample = (P, x1, y1, x2, y2) => { const m = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2)); for (let i = 0; i <= m; i++) P.obs.push([x1 + (x2 - x1) * i / m, y1 + (y2 - y1) * i / m]); };
+      function axes(P, title) {
+        const ys = niceStep(P.hi - P.lo, 4);
+        for (let v = Math.ceil(P.lo / ys) * ys; v <= P.hi + 1e-9; v += ys) {
+          const y = P.y(v); s += '<line class="ca-grid" x1="' + P.l + '" x2="' + P.r + '" y1="' + f1(y) + '" y2="' + f1(y) + '"/>';
+          if (y < P.b - 10) s += '<text class="ca-tick" x="' + (P.l - 6) + '" y="' + f1(y + 4) + '" text-anchor="end">' + fm(v) + '</text>';
+        }
+        for (let v = 0; v <= P.x1 + 1e-9; v += 1) s += '<line class="ca-grid" x1="' + f1(P.x(v)) + '" x2="' + f1(P.x(v)) + '" y1="' + P.t + '" y2="' + P.b + '"/><text class="ca-tick" x="' + f1(P.x(v)) + '" y="' + (P.b + 18) + '" text-anchor="middle">' + v + '</text>';
+        s += '<line class="ca-axis" x1="' + P.l + '" x2="' + P.r + '" y1="' + P.b + '" y2="' + P.b + '"/><line class="ca-axis" x1="' + P.l + '" x2="' + P.l + '" y1="' + P.t + '" y2="' + P.b + '"/>';
+        s += '<text class="ca-title" x="' + P.l + '" y="' + (P.t - 14) + '">' + title + '</text>';
+      }
+      function line(P, a, va, b, vb, cls, keep) {
+        const x1 = P.x(a), y1 = P.y(va), x2 = P.x(b), y2 = P.y(vb);
+        s += '<line class="' + cls + '" clip-path="url(#' + P.clip + ')" x1="' + f1(x1) + '" y1="' + f1(y1) + '" x2="' + f1(x2) + '" y2="' + f1(y2) + '"/>';
+        if (keep !== false) sample(P, x1, y1, x2, y2);
+      }
+      function curve(P, g, a, b, cls) {
+        let d = '';
+        for (let i = 0; i <= 300; i++) { const t = a + (b - a) * i / 300, x = P.x(t), y = P.y(g(t)); d += (i ? 'L' : 'M') + f1(x) + ' ' + f1(y); P.obs.push([x, y]); }
+        s += '<path class="' + cls + '" clip-path="url(#' + P.clip + ')" d="' + d + '"/>';
+      }
+      function area(P, g, a, b) {
+        let d = 'M' + f1(P.x(a)) + ' ' + f1(P.y(0));
+        for (let i = 0; i <= 160; i++) { const t = a + (b - a) * i / 160; d += 'L' + f1(P.x(t)) + ' ' + f1(P.y(g(t))); }
+        s += '<path class="ca-area" clip-path="url(#' + P.clip + ')" d="' + d + 'L' + f1(P.x(b)) + ' ' + f1(P.y(0)) + 'Z"/>';
+      }
+      function box(P, a, b, h, cls, keep) {
+        const x = P.x(a), w = P.x(b) - x, y = Math.min(P.y(h), P.y(0)), hh = Math.abs(P.y(h) - P.y(0));
+        s += '<rect class="' + cls + '" clip-path="url(#' + P.clip + ')" x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(w) + '" height="' + f1(hh) + '"/>';
+        if (keep) { sample(P, x, y, x + w, y); sample(P, x, y, x, y + hh); sample(P, x + w, y, x + w, y + hh); }
+      }
+      const dot = (P, a, v, cls) => { s += '<circle class="' + (cls || 'ca-dot') + '" cx="' + f1(P.x(a)) + '" cy="' + f1(P.y(v)) + '" r="4.5"/>'; };
+      // a label wants to sit near (a, v); it tries spots around that point, then the panel's corners
+      const label = (P, a, v, text, cls) => labels.push({ P, ax: P.x(a), ay: P.y(v), text, cls: cls || 'ca-lab' });
+      function placeLabels() {
+        labels.forEach((L, i) => {
+          const t = svg.querySelector('#caL' + i), P = L.P, ax = L.ax, ay = L.ay;
+          const cands = L.only ? [L.only] : [[ax + 10, ay - 8, 'start'], [ax + 10, ay + 18, 'start'], [ax - 10, ay - 8, 'end'], [ax - 10, ay + 18, 'end'], [ax, ay - 14, 'middle'], [ax, ay + 26, 'middle'],
+            [ax + 10, ay - 30, 'start'], [ax - 10, ay - 30, 'end'], [ax + 10, ay + 40, 'start'], [ax - 10, ay + 40, 'end'], [ax + 10, ay - 52, 'start'], [ax - 10, ay + 62, 'end'],
+            [P.r - 6, P.t + 21, 'end'], [P.l + 8, P.t + 21, 'start'], [P.r - 6, P.b - 8, 'end'], [P.l + 8, P.b - 8, 'start']];
+          let best = null;
+          for (const [cx, cy, an] of cands) {
+            t.setAttribute('x', f1(cx)); t.setAttribute('y', f1(cy)); t.setAttribute('text-anchor', an);
+            const b = t.getBBox();
+            if (b.x < P.l + 2 || b.x + b.width > P.r - 2 || b.y < P.t + 2 || b.y + b.height > P.b - 2) continue;
+            const hits = P.obs.filter(q => q[0] > b.x - 3 && q[0] < b.x + b.width + 3 && q[1] > b.y - 2 && q[1] < b.y + b.height + 2).length;
+            if (!best || hits < best[0]) best = [hits, cx, cy, an];
+            if (!hits) break;
+          }
+          if (best) { t.setAttribute('x', f1(best[1])); t.setAttribute('y', f1(best[2])); t.setAttribute('text-anchor', best[3]); }
+          // later labels keep clear of this one
+          const b = t.getBBox(); for (let x = b.x; x <= b.x + b.width; x += 3) for (let y = b.y; y <= b.y + b.height; y += 3) P.obs.push([x, y]);
+        });
+      }
+
+      // ----- the blocks for steps 6 and 7: speed held steady inside each block, at its middle value -----
+      function blocks() {
+        const out = []; let sum = 0;
+        for (let a = 0; a < T - 1e-9; a += dt) { const b = Math.min(T, a + dt), h = V((a + b) / 2); out.push({ a, b, h, start: sum }); sum += h * (b - a); }
+        return out;
+      }
+      const blockSum = (bl, t) => { const k = Math.min(bl.length - 1, Math.floor(t / dt + 1e-9)), B = bl[k]; return B.start + B.h * (Math.min(t, B.b) - B.a); };
+
+      // ----- each step's picture -----
+      function draw() {
+        const c = +sC.value, h = Number((0.02 * Math.pow(100, +sH.value / 1000)).toPrecision(2)), t = +sT.value / 1000 * T;
+        s = '<defs></defs>'; labels = []; clipN = 0;
+        const one = step < 3, H = one ? 282 : 474;
+        let rows = [];
+        if (one) {
+          const P = main = panel(60, step === 2 ? 380 : 566, 34, 250, 0, T, 0, step === 0 ? 352 : 176);
+          axes(P, step === 2 ? 'distance (miles) over time (hours)' : 'distance d (miles) over time t (hours)');
+          if (step === 0) {
+            const a = Math.min(t, T - 1);
+            curve(P, u => c * u, 0, T, 'ca-curve');
+            line(P, a, c * a, a + 1, c * a, 'ca-run'); line(P, a + 1, c * a, a + 1, c * (a + 1), 'ca-rise');
+            dot(P, a, c * a); dot(P, a + 1, c * (a + 1));
+            label(P, a + 0.5, c * a, '1 hour', 'ca-mut'); label(P, a + 1, c * (a + 0.5), '+' + c + ' miles');
+            rows = [['Speed', c + ' mph'], ['Time t', fm(a) + ' h'], ['Distance = speed × time', fm(c * a) + ' miles', true], ['Slope = rise ÷ run', c + ' miles ÷ 1 hour = ' + c + ' mph', true]];
+          } else {
+            const a = Math.min(t, T - h), b = a + h, m = (D(b) - D(a)) / h;
+            curve(P, D, 0, T, 'ca-curve');
+            line(P, a - 0.7, D(a) - m * 0.7, b + 0.7, D(b) + m * 0.7, 'ca-sec');
+            line(P, a, D(a), b, D(a), 'ca-run'); line(P, b, D(a), b, D(b), 'ca-rise');
+            if (step === 2) line(P, a - 0.8, D(a) - V(a) * 0.8, a + 0.8, D(a) + V(a) * 0.8, 'ca-tan');
+            dot(P, b, D(b), 'ca-dot2'); dot(P, a, D(a));
+            if (step === 1) {
+              label(P, b + 0.35, D(b) + m * 0.35, 'slope ' + fm(m) + ' mph');
+              rows = [['From t to t + h', fm(a) + ' h to ' + fm(b) + ' h'], ['Δd, distance covered', fm(D(b) - D(a)) + ' miles'], ['Δt = h', fm(h) + ' h'], ['Average speed Δd ÷ Δt', fm(m) + ' mph', true]];
+            } else {
+              // the zoom box on the graph, and the zoomed-in view beside it
+              const wz = 0.1, yr = Math.max(Math.abs(V(a)) * wz * 1.3, 0.8);
+              s += '<rect class="ca-box" x="' + f1(P.x(a - wz)) + '" y="' + f1(P.y(D(a) + yr)) + '" width="' + f1(P.x(a + wz) - P.x(a - wz)) + '" height="' + f1(P.y(D(a) - yr) - P.y(D(a) + yr)) + '"/>';
+              label(P, a + 0.5, D(a) + V(a) * 0.5, 'tangent ' + fm(V(a)) + ' mph', 'ca-labk');
+              label(P, b + 0.35, D(b) + m * 0.35, 'secant ' + fm(m) + ' mph');
+              s += '<rect class="ca-inset" x="404" y="58" width="162" height="162"/>';
+              const Z = panel(404, 566, 58, 220, a - wz, a + wz, D(a) - yr, D(a) + yr);
+              s += '<text class="ca-title" x="404" y="44">zoomed in 20×</text>';
+              curve(Z, D, a - wz, a + wz, 'ca-curve');
+              line(Z, a - wz, D(a) - m * wz, a + wz, D(a) + m * wz, 'ca-sec');
+              line(Z, a - wz, D(a) - V(a) * wz, a + wz, D(a) + V(a) * wz, 'ca-tan');
+              dot(Z, a, D(a)); if (h < wz) dot(Z, b, D(b), 'ca-dot2');
+              rows = [['Gap h', fm(h) + ' h'], ['Average speed over the gap (secant)', fm(m) + ' mph'], ['Speed at t (tangent slope), d′(t)', fm(V(a)) + ' mph', true], ['Difference', fm(Math.abs(m - V(a))) + ' mph']];
+            }
+          }
+        } else {
+          const P1 = main = panel(60, 566, 34, 200, 0, T, 0, step === 3 ? 176 : step === 4 ? 88 : 66);
+          const P2 = panel(60, 566, 276, 442, 0, T, 0, step === 3 ? 66 : step === 4 ? 352 : 176);
+          if (step === 3) {
+            axes(P1, 'distance d (miles)'); axes(P2, 'speed (mph): the slope of the graph above');
+            curve(P1, D, 0, T, 'ca-curve'); line(P1, t - 0.7, D(t) - V(t) * 0.7, t + 0.7, D(t) + V(t) * 0.7, 'ca-tan');
+            curve(P2, V, 0, T, 'ca-ghost'); if (t > 0) curve(P2, V, 0, t, 'ca-curve');
+            label(P1, t + 0.45, D(t) + V(t) * 0.45, 'slope ' + fm(V(t)) + ' mph'); label(P2, t, V(t), 'speed ' + fm(V(t)) + ' mph');
+            rows = [['Time t', fm(t) + ' h'], ['Distance d(t) = 30t² − 5t³', fm(D(t)) + ' miles'], ['Its slope = speed d′(t) = 60t − 15t²', fm(V(t)) + ' mph', true]];
+          } else if (step === 4) {
+            axes(P1, 'speed (mph)'); axes(P2, 'distance (miles): the area so far');
+            box(P1, 0, t, c, 'ca-area'); curve(P1, () => c, 0, T, 'ca-curve');
+            const a = Math.min(t, T - 1);
+            curve(P2, u => c * u, 0, T, 'ca-ghost'); if (t > 0) curve(P2, u => c * u, 0, t, 'ca-curve');
+            line(P2, a, c * a, a + 1, c * a, 'ca-run'); line(P2, a + 1, c * a, a + 1, c * (a + 1), 'ca-rise');
+            if (t > 0.05) labels.push({ P: P1, ax: P1.x(t / 2), ay: P1.y(c / 2), text: fm(c) + ' × ' + fm(t) + ' = ' + fm(c * t), cls: 'ca-labk' });
+            label(P2, a + 1, c * (a + 0.5), '+' + c + ' miles each hour');
+            rows = [['Speed', c + ' mph'], ['Time t', fm(t) + ' h'], ['Area = speed × time = distance', fm(c * t) + ' miles', true], ['Slope of the distance graph', c + ' mph, the speed', true]];
+          } else if (step === 5 || step === 6) {
+            axes(P1, 'speed (mph), chopped into blocks'); axes(P2, 'distance (miles): the blocks added up');
+            const bl = blocks(), k = Math.min(bl.length - 1, Math.floor(t / dt + 1e-9)), thin = dt < 0.1 ? ' thin' : '';
+            bl.forEach((B, i) => {
+              if (i < k) box(P1, B.a, B.b, B.h, (i % 2 ? 'ca-b2' : 'ca-b1') + thin);
+              else if (i === k) { box(P1, B.a, t, B.h, 'ca-bcur'); box(P1, B.a, B.b, B.h, 'ca-bnext', true); }
+              else if (!thin) box(P1, B.a, B.b, B.h, 'ca-bfut');
+            });
+            curve(P1, V, 0, T, 'ca-curve');
+            if (dt === 1) bl.forEach((B, i) => { if (i < k && P1.y(0) - P1.y(B.h) > 26) labels.push({ P: P1, only: [P1.x((B.a + B.b) / 2), P1.y(B.h / 2) + 5, 'middle'], ax: 0, ay: 0, text: '+' + fm(B.h * (B.b - B.a)), cls: 'ca-num' }); });
+            curve(P2, D, 0, T, 'ca-ghost');
+            let d = 'M' + f1(P2.x(0)) + ' ' + f1(P2.y(0));
+            for (let i = 0; i < k; i++) { d += 'L' + f1(P2.x(bl[i].b)) + ' ' + f1(P2.y(bl[i].start + bl[i].h * (bl[i].b - bl[i].a))); sample(P2, P2.x(bl[i].a), P2.y(bl[i].start), P2.x(bl[i].b), P2.y(bl[i].start + bl[i].h * (bl[i].b - bl[i].a))); }
+            s += '<path class="ca-piece" clip-path="url(#' + P2.clip + ')" d="' + d + '"/>';
+            const B = bl[k], Bt = blockSum(bl, t);
+            line(P2, B.a, B.start, t, Bt, 'ca-pcur');
+            if (dt >= 0.25) for (let i = 1; i <= k; i++) s += '<circle class="ca-joint" cx="' + f1(P2.x(bl[i].a)) + '" cy="' + f1(P2.y(bl[i].start)) + '" r="2.6"/>';
+            label(P1, (B.a + B.b) / 2, B.h, 'speed ' + fm(B.h)); label(P2, Math.max(t, B.a + 0.01), Bt, 'slope ' + fm(B.h));
+            rows = [['Block width', fm(dt) + ' h'], ['This block’s speed (height)', fm(B.h) + ' mph'], ['Distance from the blocks', fm(Bt) + ' miles', true], ['Exact distance, area under the curve', fm(D(t)) + ' miles']];
+            if (step === 6) rows.push(['Blocks are off by', D(t) > 1e-9 ? fm(Math.abs(Bt - D(t))) + ' miles (' + fm(Math.abs(Bt - D(t)) / D(t) * 100) + ' %)' : '0']);
+          } else {
+            axes(P1, 'speed v(t) (mph)'); axes(P2, 'distance d(t) (miles) = area under v up to t');
+            if (t > 0) area(P1, V, 0, t);
+            curve(P1, V, 0, T, 'ca-curve');
+            curve(P2, D, 0, T, 'ca-ghost'); if (t > 0) curve(P2, D, 0, t, 'ca-curve');
+            line(P2, t - 0.6, D(t) - V(t) * 0.6, t + 0.6, D(t) + V(t) * 0.6, 'ca-tan');
+            label(P1, t, V(t), 'height ' + fm(V(t)) + ' mph'); label(P2, t + 0.4, D(t) + V(t) * 0.4, 'slope ' + fm(V(t)) + ' mph');
+            rows = [['Time t', fm(t) + ' h'], ['Height of the speed graph, v(t)', fm(V(t)) + ' mph'], ['Area so far = distance d(t)', fm(D(t)) + ' miles'], ['Slope of the distance graph at t', fm(V(t)) + ' mph, the height above', true]];
+          }
+          // the time line through both graphs, and the dots on it
+          const x = P1.x(t); s += '<line class="ca-sweep" x1="' + f1(x) + '" x2="' + f1(x) + '" y1="' + P1.t + '" y2="' + P2.b + '"/>';
+          sample(P1, x, P1.t, x, P1.b); sample(P2, x, P2.t, x, P2.b);
+          const v1 = step === 3 ? D(t) : step === 4 ? c : V(t), v2 = step === 3 ? V(t) : step === 4 ? c * t : step === 7 ? D(t) : blockSum(blocks(), t);
+          if (step !== 5 && step !== 6) dot(P1, t, v1);
+          dot(P2, t, v2);
+        }
+        s += labels.map((L, i) => '<text id="caL' + i + '" class="' + L.cls + '">' + L.text + '</text>').join('');
+        svg.setAttribute('viewBox', '0 0 580 ' + H);
+        svg.innerHTML = s;
+        placeLabels();
+
+        // controls and text
+        $('caRowC').hidden = !(step === 0 || step === 4);
+        $('caRowH').hidden = !(step === 1 || step === 2);
+        $('caRowB').hidden = !(step === 5 || step === 6);
+        [...$('caBlocks').children].forEach(b => { b.hidden = step === 5 && +b.dataset.w < 0.25; b.classList.toggle('active', +b.dataset.w === dt); });
+        $('caTo').textContent = fm(t) + ' h'; $('caCo').textContent = c + ' mph'; $('caHo').textContent = fm(h) + ' h';
+        $('caHead').textContent = (step + 1) + '. ' + STEPS[step][0];
+        $('caCap').textContent = STEPS[step][1](c);
+        setText('caStepNo', 'step ' + (step + 1) + ' of ' + STEPS.length);
+        $('caPrev').disabled = step === 0; $('caNext').disabled = step === STEPS.length - 1;
+        [...$('caSteps').children].forEach((e, i) => e.classList.toggle('on', i === step));
+        show($('caResults'), rows);
+      }
+
+      // ----- controls -----
+      const stop = () => { cancelAnimationFrame(playing); playing = 0; $('caSweep').textContent = 'sweep'; };
+      const go = n => { stop(); step = clamp(n, 0, STEPS.length - 1); draw(); };
+      STEPS.forEach((st, i) => { const li = document.createElement('li'); li.innerHTML = '<span>' + st[0] + '</span>'; li.addEventListener('click', () => go(i)); $('caSteps').append(li); });
+      BLOCKS.forEach(([w, name]) => {
+        const b = document.createElement('button'); b.className = 'clear'; b.type = 'button'; b.textContent = name; b.dataset.w = w;
+        b.addEventListener('click', () => { dt = w; draw(); }); $('caBlocks').append(b);
+      });
+      $('caPrev').addEventListener('click', () => go(step - 1));
+      $('caNext').addEventListener('click', () => go(step + 1));
+      const toT = e => {
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        if (main) { sT.value = clamp(Math.round((p.x - main.l) / (main.r - main.l) * 1000), 0, 1000); draw(); }
+      };
+      svg.addEventListener('pointerdown', e => { stop(); drag = true; svg.setPointerCapture(e.pointerId); toT(e); });
+      svg.addEventListener('pointermove', e => { if (drag) toT(e); });
+      svg.addEventListener('pointerup', () => { drag = false; });
+      svg.addEventListener('pointercancel', () => { drag = false; });
+      $('caSweep').addEventListener('click', () => {
+        if (playing) { stop(); return; }
+        $('caSweep').textContent = 'stop';
+        const t0 = performance.now(), dur = 6000;
+        const frame = now => { const u = Math.min(1, (now - t0) / dur); sT.value = Math.round(u * 1000); draw(); if (u < 1) playing = requestAnimationFrame(frame); else stop(); };
+        playing = requestAnimationFrame(frame);
+      });
+      sT.addEventListener('input', () => { stop(); draw(); });
+      [sC, sH].forEach(sl => sl.addEventListener('input', draw));
+      draw();
+    })();
+/*END calc-js*/
   </script>
 
 </body>
